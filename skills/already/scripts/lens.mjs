@@ -79,7 +79,8 @@ export function check(story, list, before) {
     if (!s.text || !s.because?.length) out.push(`"${s.text}" has no reasons.`)
     for (const r of s.because ?? []) {
       const at = `"${r.text}"`
-      for (const k of Object.keys(r)) if (!['text', 'counts', 'makes', 'groundwork', 'missing', 'gap', 'stuck', 'breaks', 'trouble', 'limit', 'quotes'].includes(k)) out.push(`${at}: "${k}" is not something the agent may decide.`)
+      for (const k of Object.keys(r)) if (!['text', 'more', 'counts', 'makes', 'groundwork', 'missing', 'gap', 'stuck', 'breaks', 'trouble', 'limit', 'quotes'].includes(k)) out.push(`${at}: "${k}" is not something the agent may decide.`)
+      if (r.more && r.more.split(/\s+/).length > 30) out.push(`${at}: "more" is one sentence of at most 30 words.`)
       if (!r.counts) out.push(`${at}: say what counts as progress.`)
       if (!r.makes?.length && !r.missing) out.push(`${at}: no ticket would make this true, so say what is missing.`)
       for (const k of [...(r.makes ?? []), ...(r.groundwork ?? []), ...(r.trouble ?? []), ...(r.breaks ?? [])]) use(k, at)

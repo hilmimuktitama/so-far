@@ -66,6 +66,7 @@ There is no import. Write `tickets.json` yourself through whatever access you ha
       "because": [
         {
           "text": "a saved card can be used again",
+          "more": "The second time, there is no form to fill in and no card to look for.",
           "counts": "A customer with a saved card pays without typing it.",
           "makes": ["SHOP-12"],
           "groundwork": ["SHOP-9"],
@@ -92,6 +93,7 @@ Leave out any field you do not need.
 | `release` | Tickets that put the work in people's hands. Without them, `shipped` dates decide |
 | `text` | One sentence of the paragraph, with its punctuation. In a reason, a short phrase that also makes sense alone |
 | `scene` | `true` for a sentence that only sets the scene. It has no reasons. At most 2 |
+| `more` | The reason told as the next line of the story, at most 30 words. Read when the sentence is opened |
 | `counts` | What someone would see if the reason were true |
 | `makes` | When these are done and out, the reason is true |
 | `groundwork` | Needed, but a user would notice nothing |

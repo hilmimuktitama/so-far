@@ -49,6 +49,17 @@ A story:
 
 **Test it.** Shuffle the sentences. If nothing is lost, it is still a list: write it again. Then read it aloud once. Then check that every promise from step 3 is in there, and that no pretty phrase promises something the project did not.
 
+## The layers beneath
+
+The paragraph opens in place, one layer at a time, and the reader sets the pace. Each layer must be worth the step.
+
+1. **The paragraph.** Enough on its own. Someone who stops here has understood.
+2. **`more`**: one sentence for each reason, at most 30 words. It tells the same moment again, more slowly: what the person does, sees or no longer worries about. Read them one after another. Together they must sound like the next few lines of the same story, not like a list of features.
+3. **`counts`**: what it looks like when it is true, in one plain sentence. The page adds where it stands, in words.
+4. **The tickets.** The page shows a few at a time.
+
+Never repeat a layer in the next one. If you have nothing to add, leave `more` out. The page then uses the reason's `text`.
+
 ## Under way
 
 If the release is a ticket, name it in `release`. Otherwise the version dates decide.

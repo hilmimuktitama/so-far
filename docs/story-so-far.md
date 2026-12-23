@@ -34,7 +34,9 @@ Claude wrote a first draft and Gemini Neon challenged it for three rounds.
 
 - Whether a person understands the paragraph. AI readers cannot settle that.
 - No owner has checked a story. One agent chose the sentences and the tickets behind them.
-- Trello has no import. Linear has one, but the script's own fetch has not been run live. An earlier version of the same queries was.
+- Trello has no import. Linear has one, run live on two made-up or small projects.
+- The page has not been tried with a screen reader, and only in Chrome.
+- The reader test has not been run since the page learned to open in layers.
 - A finished project needs a wide search for moved tickets and later problems. A miss there makes the story look better than it is.
 - Usable depends on release dates in the tracker, or a named release ticket.
 
