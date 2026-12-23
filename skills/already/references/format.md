@@ -36,7 +36,18 @@ node SKILL/scripts/lens.mjs from-jira https://your-site.atlassian.net search1.js
 
 It writes `tickets.json`. If a tool only shows you tickets and cannot save them, write `tickets.json` yourself in the shape above. New Jira sites return descriptions as nested objects. Turn those into plain text first.
 
-### Linear, Trello and others
+### Linear
+
+If the person gives you a read-only API key, keep it in a file or in `LINEAR_API_KEY`, never in the chat or in a command. In the project folder:
+
+```sh
+node SKILL/scripts/linear.mjs list KEY_FILE
+node SKILL/scripts/linear.mjs get KEY_FILE "Team key or project name"
+```
+
+Write `env` instead of `KEY_FILE` to use `LINEAR_API_KEY`. If you reach Linear another way, write `tickets.json` yourself. Linear does not know when work was released, so name the launch ticket in `release`. If there is none, ask the person what "out" means here.
+
+### Trello and others
 
 There is no import. Write `tickets.json` yourself through whatever access you have. In Trello, a list is a state and card activity is the history. Ask the person what each list means if the name does not say.
 
@@ -86,6 +97,7 @@ Leave out any field you do not need.
 | `groundwork` | Needed, but a user would notice nothing |
 | `missing` | What no ticket covers. Start with "a ticket for" |
 | `gap` | The same in at most 10 plain words, read after "Nobody is on:". Needed with `missing`. Also useful when the work got its ticket late |
+| `stuck` | Work that is waiting on something: `[["SHOP-52", "the bank's approval"]]`. Ticket, then at most 10 plain words read after "Stuck:". Shown until that ticket is over |
 | `breaks` | An open problem that stops `counts` from holding. It takes the bold away. Needs a quote |
 | `trouble` | Any other problem reported. Shown while open. Does not change the weight |
 | `limit` | A known limit on something that does work |

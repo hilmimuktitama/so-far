@@ -37,6 +37,7 @@ The product is one skill, `skills/already/`. It must work alone when copied some
 - `SKILL.md`: the rules, and which job to read about. Keep it short.
 - `references/`: `write.md`, `refresh.md`, `readers.md` (the three jobs) and `format.md` (the two files).
 - `scripts/lens.mjs`: Jira import, checks, progress and the full story page.
+- `scripts/linear.mjs`: Linear import. Read only.
 - `scripts/paragraph.mjs`: the whole project in one paragraph.
 
 Outside the skill:

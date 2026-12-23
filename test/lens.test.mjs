@@ -33,7 +33,7 @@ test('earlier promises cannot be reworded or dropped quietly', () => {
   assert.ok(check(s('small promise'), [F.S], old)[0].includes('was promised before')); assert.deepEqual(check(s('small promise', { was: [e] }), [F.S], old), []); assert.deepEqual(check(s('other', {}, { gone: [e] }), [F.S], old), []); assert.ok(check(s('other'), [F.S], s('other', {}, { gone: [e] })).length) })
 test('the paragraph marks what nobody is on and what has a known problem', async () => {
   const { data } = await import('../skills/already/scripts/paragraph.mjs'), s = { title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], trouble: ['B'] }] }, { text: 'b', because: [{ text: 'r', counts: 'c', missing: 'x', gap: 'g' }] }] }
-  const at = d => data(s, [F.S, F.B], d).frames.at(-1).s; assert.deepEqual(at('2026-01-23'), [{ level: 4, gaps: [], known: true }, { level: 0, gaps: ['g'], known: false }]); assert.equal(at('2026-01-26')[0].known, false) })
+  const at = d => data(s, [F.S, F.B], d).frames.at(-1).s; assert.deepEqual(at('2026-01-23'), [{ level: 4, gaps: [], stuck: [], known: true }, { level: 0, gaps: ['g'], stuck: [], known: false }]); assert.equal(at('2026-01-26')[0].known, false) })
 test('a sentence can set the scene without promising anything, but not hide a promise', () => {
   const real = { text: 'now it works', because: [{ text: 'r', counts: 'c', makes: ['S'] }] }, sc = { text: 'once it did not', scene: true }, c = (...s) => check({ title: 't', sentences: s }, [F.S]).join()
   assert.equal(c(sc, real), ''); assert.ok(c({ ...real, scene: true }, real).includes('no reasons')); assert.ok(c(sc, sc, sc, real).includes('At most 2')); assert.ok(c(sc).includes('promises nothing'))
@@ -42,3 +42,11 @@ test('a gap has a short name', () => { const c = gap => check({ title: 't', sent
 test('a fixed problem still counts until the fix is out', () => {
   const at = (b, d) => progress({ makes: ['S'], breaks: ['Z'] }, { ...F, Z: { ...F.B, ...b } }, [], '2026-02-' + d).word
   assert.equal(at({ unreleased: true }, '01'), 'broken'); assert.equal(at({ shipped: '2026-02-10' }, '01'), 'broken'); assert.equal(at({ shipped: '2026-02-10' }, '10'), 'usable'); assert.equal(at({}, '01'), 'usable') })
+test('Linear: states, reviews, cancelled work and today winning over history', async () => {
+  const { fromLinear } = await import('../skills/already/scripts/linear.mjs'), st = (name, type) => ({ name, type }), i = (state, history = [], more = {}) => ({ identifier: 'L-1', url: 'u', title: 't', description: 'd', createdAt: '2026-01-01T0', updatedAt: '2026-01-09T0', state, history: { nodes: history }, labels: { nodes: [] }, comments: { nodes: [{ body: 'note' }] }, ...more })
+  const h = (d, a, b) => ({ createdAt: `2026-01-0${d}T0`, fromState: a, toState: b }), todo = st('Todo', 'unstarted'), rev = st('In Review', 'started'), done = st('Done', 'completed')
+  assert.deepEqual(fromLinear([i(done, [h(5, rev, done), { createdAt: '2026-01-04T0' }, h(3, todo, rev)])])[0].history, [['2026-01-01', 'todo'], ['2026-01-03', 'review'], ['2026-01-05', 'done']])
+  assert.deepEqual(fromLinear([i(st('Canceled', 'canceled'), [], { canceledAt: '2026-01-07T0' })])[0].history.at(-1), ['2026-01-07', 'dropped']); assert.equal(fromLinear([i(todo)])[0].text, 'd\n\nnote') })
+test('stuck work is named while its ticket is open', async () => {
+  const { data } = await import('../skills/already/scripts/paragraph.mjs'), s = { title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], stuck: [['B', 'the contract']] }] }] }
+  const at = d => data(s, [F.S, F.B], d).frames.at(-1).s[0].stuck; assert.deepEqual(at('2026-01-23'), ['the contract']); assert.deepEqual(at('2026-01-26'), []) })

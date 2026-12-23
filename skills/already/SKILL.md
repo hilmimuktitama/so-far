@@ -43,7 +43,7 @@ Use the folder the person names. Otherwise make `already/<epic or project>/` in 
 Your whole answer fits on one screen:
 
 1. The paragraph as text, with the sentences that work today in bold.
-2. One or two lines on what needs their attention: what nobody is on, or a problem that took the bold away. If nothing does, say so.
+2. One or two lines on what needs their attention: what is stuck, what nobody is on, or a problem that took the bold away. If nothing does, say so.
 3. At most two questions, only where their answer would change the paragraph. Include anything important you could not read or check.
 4. Where to open `paragraph.html`.
 

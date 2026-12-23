@@ -79,10 +79,11 @@ export function check(story, list, before) {
     if (!s.text || !s.because?.length) out.push(`"${s.text}" has no reasons.`)
     for (const r of s.because ?? []) {
       const at = `"${r.text}"`
-      for (const k of Object.keys(r)) if (!['text', 'counts', 'makes', 'groundwork', 'missing', 'gap', 'breaks', 'trouble', 'limit', 'quotes'].includes(k)) out.push(`${at}: "${k}" is not something the agent may decide.`)
+      for (const k of Object.keys(r)) if (!['text', 'counts', 'makes', 'groundwork', 'missing', 'gap', 'stuck', 'breaks', 'trouble', 'limit', 'quotes'].includes(k)) out.push(`${at}: "${k}" is not something the agent may decide.`)
       if (!r.counts) out.push(`${at}: say what counts as progress.`)
       if (!r.makes?.length && !r.missing) out.push(`${at}: no ticket would make this true, so say what is missing.`)
       for (const k of [...(r.makes ?? []), ...(r.groundwork ?? []), ...(r.trouble ?? []), ...(r.breaks ?? [])]) use(k, at)
+      for (const [k, name] of r.stuck ?? []) { use(k, at); if (!name || name.split(/\s+/).length > 10) out.push(`${at}: say what is stuck in ${k} in at most 10 words.`) }
       if (r.missing && !(r.gap && r.gap.split(/\s+/).length <= 10)) out.push(`${at}: name the gap in at most 10 words. It is read after "Nobody is on:".`)
       for (const k of r.breaks ?? []) if (!r.quotes?.some(q => q[0] === k)) out.push(`${at}: quote the part of ${k} that shows the promise does not hold.`)
       for (const [k, q] of r.quotes ?? []) if (!T[k] || !squash(T[k].title + ' ' + T[k].text).includes(squash(q))) out.push(`${at}: ${k} does not say "${q}".`)

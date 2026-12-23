@@ -44,4 +44,4 @@ Styling, hosting and marketing wait for milestone 1.
 | The test | Not passed yet. Round 2: three of five AI readers got everything right. See `docs/story-so-far.md` |
 | Goal 1 | Built: problems, limits, gaps and what is left out are all shown. Not checked by an owner |
 | Goal 2 | Earlier wording is kept. Not used for a real update yet |
-| Goal 3 | Jira only, from exported search results |
+| Goal 3 | Jira from exported search results. Linear has an import, run once on a made-up workspace. No Trello |

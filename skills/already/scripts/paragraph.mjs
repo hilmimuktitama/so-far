@@ -10,12 +10,13 @@ export function data(S, L, today) {
   const T = Object.fromEntries(L.map(t => [t.key, t])), shut = closed(S, T, today), P = (r, d) => progress(r, T, S.release ?? [], d)
   const look = d => S.sentences.map(s => s.scene ? { scene: true } : ({ level: sentence(s, T, S.release ?? [], d),
     gaps: s.because.filter(r => r.missing || P(r, d).word === 'no ticket yet').map(r => r.gap ?? r.text),
+    stuck: s.because.flatMap(r => (r.stuck ?? []).filter(([k]) => stateOn(T[k], d) && !over(T[k], d)).map(([, name]) => name)),
     known: s.because.some(r => P(r, d).trouble || P(r, d).broken || (r.limit && P(r, d).level === 4)) }))
   const every = [...new Set(L.flatMap(t => [...t.history.map(h => h[0]), t.shipped]))].filter(d => d && d <= today).sort()
   const days = [...new Set([every[0], ...every.filter((d, i) => i && JSON.stringify(look(d)) !== JSON.stringify(look(every[i - 1]))), shut, today])].filter(Boolean).sort()
   const title = k => T[k].title, link = k => ({ k, t: title(k), u: T[k].url, history: T[k].history, shipped: T[k].shipped, unreleased: T[k].unreleased })
   return { title: S.title, shut, frames: days.map(d => ({ d, s: look(d) })),
-    s: S.sentences.map(s => ({ t: s.text, was: s.was ?? [], because: (s.because ?? []).map(r => ({ text: r.text, missing: r.missing, limit: r.limit, makes: [...r.makes ?? [], ...r.groundwork ?? []].map(link), problems: [...r.breaks ?? [], ...r.trouble ?? []].map(link) })) })),
+    s: S.sentences.map(s => ({ t: s.text, was: s.was ?? [], because: (s.because ?? []).map(r => ({ text: r.text, missing: r.missing, limit: r.limit, stuck: (r.stuck ?? []).map(([k, name]) => ({ ...link(k), name })), makes: [...r.makes ?? [], ...r.groundwork ?? []].map(link), problems: [...r.breaks ?? [], ...r.trouble ?? []].map(link) })) })),
     gone: S.gone ?? [], aside: Object.entries(Object.groupBy(Object.entries(S.aside ?? {}), ([, why]) => why)).map(([why, l]) => ({ why, l: l.map(([k]) => link(k)) })) }
 }
 
@@ -32,13 +33,15 @@ const PAGE = () => {
     // Two looks only. Bold works today, light does not yet. Anything else is said in words.
     spans.forEach((e, i) => { const s = f.s[i]; if (s.scene) return; const on = s.level === 4; e.className = on ? 'on' : ''; e.textContent = stop(D.s[i].t); e.setAttribute('aria-expanded', open === i); e.setAttribute('aria-label', `${stop(D.s[i].t)} ${on ? 'Works today.' : 'Does not work yet.'}`) })
     $('date').textContent = say(f.d); $('shut').textContent = f.d === D.shut ? ' The tracker says: done.' : ''
-    const real = f.s.filter(s => !s.scene), on = real.filter(s => s.level === 4), bad = on.filter(s => s.known).length, gaps = real.flatMap(s => s.gaps)
+    const real = f.s.filter(s => !s.scene), on = real.filter(s => s.level === 4), bad = on.filter(s => s.known).length, gaps = real.flatMap(s => s.gaps), stuck = [...new Set(real.flatMap(s => s.stuck))]
     $('key').replaceChildren(...(on.length === real.length ? [el('b', 'All of this works today.')] : !on.length ? ['None of this works yet.'] : [el('b', 'Bold works today.'), ' ', el('i', 'Light does not yet.')]), bad ? ` ${bad === 1 ? 'One bold sentence has' : `${bad} bold sentences have`} known problems. Click to see them.` : '')
+    $('stuck').textContent = stuck.length ? `Stuck: ${stuck.slice(0, 3).join('; ')}${stuck.length > 3 ? `; and ${stuck.length - 3} more` : ''}.` : ''
     $('gaps').textContent = gaps.length ? `Nobody is on: ${gaps.slice(0, 3).join('; ')}${gaps.length > 3 ? `; and ${gaps.length - 3} more. Click a sentence to see its gaps` : ''}.` : ''
     const m = $('more'); m.replaceChildren(); if (open < 0) return
     for (const w of D.s[open].was) m.append(el('p', `Until ${say(w.until)} it said: “${w.text}” ${w.why}`))
     for (const r of D.s[open].because) {
       m.append(el('p', 'Because ' + r.text + '.')); const makes = r.makes.filter(x => stateOn(x, f.d)), bad = r.problems.filter(x => !over(x, f.d))
+      const held = r.stuck.filter(x => stateOn(x, f.d) && !over(x, f.d)); if (held.length) m.append(el('p', 'Stuck:'), list(held))
       if (r.missing) m.append(el('p', 'Missing: ' + r.missing)); if (r.limit) m.append(el('p', 'Known limit: ' + r.limit))
       if (bad.length) m.append(el('p', 'Known problems:'), list(bad)); if (makes.length) m.append(el('details', '', el('summary', `The work (${makes.length})`), list(makes, f.d)))
     }
@@ -51,7 +54,7 @@ const PAGE = () => {
 
 export const page = (S, L, today) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])}</title><style>
 body{font-family:system-ui,sans-serif;line-height:1.5}main{max-width:42em}#p{font-size:clamp(1.25rem,4.4vw,1.7rem);line-height:1.5;margin:0 0 .8em}#p span,#key i{font-weight:300;opacity:.7}#p span{cursor:pointer;transition:font-weight .4s,opacity .4s}#p .on{font-weight:750;opacity:1}#p span:hover,#p span:focus-visible,#p span[aria-expanded=true]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}#key i{font-style:normal}#p em{opacity:.75}p:empty{display:none}input{width:100%}ul{padding-left:1.2em}a{color:inherit}summary{cursor:pointer}@media(prefers-reduced-motion:reduce){#p span{transition:none}}</style></head><body><main>
-<p id="p"></p><p id="key"></p><p id="gaps"></p><div id="more"></div><details><summary>How it got here</summary><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p></details><div id="out"></div></main><script>
+<p id="p"></p><p id="key"></p><p id="stuck"></p><p id="gaps"></p><div id="more"></div><details><summary>How it got here</summary><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p></details><div id="out"></div></main><script>
 const D=${JSON.stringify(data(S, L, today)).replace(/</g, '\\u003c')};
 ${stateOn}
 ${over}

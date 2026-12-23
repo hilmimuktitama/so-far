@@ -8,6 +8,7 @@
    Then give each sentence its reasons, and for each reason write `counts`.
 5. **Sort the tickets under the reasons.** Read their full text, not only the title. A closed ticket may only add a button that answers "not supported". That is `groundwork`. If a ticket has no text, judge by the design and the tickets it links to. If still unsure, choose `groundwork` and tell the person.
 6. **Look for what no ticket covers.** Search the whole tracker first, then write `missing`. Name it in `gap`, in at most 10 plain words that read well after "Nobody is on:", such as "refunds for expired cards". A sentence is as true as its weakest reason, so one gap keeps it light.
+   Also name what is `stuck`: tickets marked blocked, or whose text says they wait on something.
 7. **Sort the open problems.** Read the comments too. Ask: does `counts` still hold for a user today? If not, `breaks`. If so, `trouble`, and `limit` if it only works under a condition.
 8. **Put the rest in `aside`.** Every ticket must be somewhere.
 9. **Check and build**, in the project folder. Fix what `check` reports. Do not work around it.
