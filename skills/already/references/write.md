@@ -4,7 +4,7 @@
 2. **Look wider than the epic.** Read the design or product document it links to. Then search the tracker for the feature's name, its commands and its screens. You are looking for work that was moved out, follow-up epics and problems reported later. Add those that matter.
 3. **Find the promises.** Take them from what the project told its users it would do, not from the ticket titles.
    Make a plain list for yourself, as if finished, in words a user of the product would recognise. Include the promises that have no ticket.
-4. **Tell them as one story.** See "The paragraph" below. This is what people will read, so give it real care.
+4. **Write the paragraph.** See "The paragraph" below. This is what people will read, so give it real care.
    Then give each sentence its reasons, and for each reason write `counts`.
 5. **Sort the tickets under the reasons.** Read their full text, not only the title. A closed ticket may only add a button that answers "not supported". That is `groundwork`. If a ticket has no text, judge by the design and the tickets it links to. If still unsure, choose `groundwork` and tell the person.
 6. **Look for what no ticket covers.** Search the whole tracker first, then write `missing`. Name it in `gap`, in at most 10 plain words that read well after "Nobody is on:", such as "refunds for expired cards". A sentence is as true as its weakest reason, so one gap keeps it light.
@@ -24,37 +24,38 @@
 
 ## The paragraph
 
-The reader is busy and new to this. They should finish it in under a minute and be able to tell someone else.
+Write it the way a good colleague explains a project to someone who just joined: plain, connected and quick to follow. "Story" means that it has an order and each sentence follows from the last. It does not mean fiction.
 
-The list from step 3 is not the paragraph. Write a short story that a stranger would want to finish, and let the promises live inside it.
-
-- **Begin with a situation**: what life was like before, or the moment someone needs this. One or two sentences may only set the scene. Mark them `"scene": true`. They must be true too: take them from the design's own reasons for the project.
-- **Follow one person** who uses the product: an operator, a customer, a nurse. Give them a role, not an invented name.
-- **Let each sentence lead to the next**: something happens, so something follows. Use time, cause and contrast.
-- **Order by the person's experience**, not by tickets, teams or release dates.
-- **End somewhere**: with what is different for them now.
-- Vary the length and the openings. No two neighbours should start the same way. Do not begin sentence after sentence with "A user can".
-- No ticket numbers, team names, internal names or abbreviations. If a word needs the project to explain it, use another.
-- Stay plain and concrete. No slogans and no praise such as "seamless" or "powerful".
-- At most 7 sentences and 100 words. Join promises that belong to the same moment. A joined sentence is only as true as its weakest part, so keep promises apart if one is done and the other is far away.
+- **Start with the problem**, in one factual sentence: what was hard or missing before. Mark it `"scene": true`. Take it from the design's own reasons for the project. Leave it out if you have no source for it.
+- **Then what the project does about it**, then what that lets people do, then what else it covers. Put the most important thing first.
+- **Connect the sentences** with ordinary words: now, if, so, also, because. Each one should answer the question the last one raises.
+- **Say who does what.** Use the real names of things a newcomer would know, and real roles: operators, customers, shops. Name the product.
+- Use everyday verbs and exact facts: "one command", "twice the expected traffic", "Spanish and Portuguese".
+- **No literary effects.** No invented scenes, characters, weather or nights. No suspense, metaphors, moods, slogans or clever endings. No praise such as "seamless".
+- No ticket numbers, team names, internal names or unexplained abbreviations.
+- At most 7 sentences and 100 words. Join promises that belong together. A joined sentence is only as true as its weakest part, so keep promises apart if one is done and the other is far away.
 - Tell it as if everything is finished. The weight says what is not. Never write "soon", "will" or "partly".
 
-A list:
+A list, with nothing holding it together:
 
 > A customer can pay with a saved card. A customer can get a refund. A customer can see past orders.
 
-A story:
+Too much:
 
-> *Buying a second time used to feel like buying the first.* Now a returning customer pays with one tap, because the shop remembers their card. If the shoes don't fit, the money is back before the parcel is. And next spring, when they want the same pair, it is still there in their orders.
+> Once, buying a second time felt like buying the first. But the shop remembers, and with one tap the shoes are on their way.
 
-**Test it.** Shuffle the sentences. If nothing is lost, it is still a list: write it again. Then read it aloud once. Then check that every promise from step 3 is in there, and that no pretty phrase promises something the project did not.
+Right:
+
+> *Returning customers had to enter their card for every order.* Now the shop saves the card, so a repeat order takes one tap. If something doesn't fit, they can ask for a refund from the same page. Past orders are kept there too, which makes it easy to buy the same thing again.
+
+**Test it.** Say it out loud to an imaginary colleague. If you would feel silly, it is too literary. If you could shuffle the sentences, it is a list. Then check that every promise from step 3 is in there, and that nothing promises more than the project did.
 
 ## The layers beneath
 
 The paragraph opens in place, one layer at a time, and the reader sets the pace. Each layer must be worth the step.
 
 1. **The paragraph.** Enough on its own. Someone who stops here has understood.
-2. **`more`**: one sentence for each reason, at most 30 words. It tells the same moment again, more slowly: what the person does, sees or no longer worries about. Read them one after another. Together they must sound like the next few lines of the same story, not like a list of features.
+2. **`more`**: one sentence for each reason, at most 30 words. It adds the next thing a curious colleague would ask: how it works, for whom, or how far it goes. Add a fact, not a mood. Read one after another, they should sound like the same person still explaining.
 3. **`counts`**: what it looks like when it is true, in one plain sentence. The page adds where it stands, in words.
 4. **The tickets.** The page shows a few at a time.
 

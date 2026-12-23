@@ -9,7 +9,7 @@
 5. **One paragraph** as the way to show it to people: "The whole project lives in this one paragraph."
 
 6. **A skill any AI can run**, so the scoring stays in code and the reading and writing move to whichever AI the person has.
-7. **A story, not a series of statements**, for people drowning in context. The first version of the paragraph could be shuffled without losing anything.
+7. **A story, not a series of statements**, for people drowning in context. The first version of the paragraph could be shuffled without losing anything. The second went too far the other way and read like a poem. The voice is now a colleague explaining.
 
 ## What the examples showed
 

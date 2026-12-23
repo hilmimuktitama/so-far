@@ -26,7 +26,7 @@ Already keeps the tracker and changes the view: a few sentences a user of the pr
 5. **Quotes are word for word.** `check` compares them with the ticket.
 6. **Closed is not true, and built is not usable.** Usable means it is out.
 7. **Read only.** Never write to anyone's tracker.
-8. **The story is the product, and it is a story.** One paragraph with a situation, a person and a flow, not a series of statements. The agent is the layer beneath it. Do not turn this into a chat, an editor or a board.
+8. **The story is the product, and it is a story.** One connected paragraph, in the voice of a colleague who explains the project. Not a series of statements, and not literature. The agent is the layer beneath it. Do not turn this into a chat, an editor or a board.
 9. **Never narrow a promise to make it bold.** If the promise really changes, keep the earlier wording visible.
 10. **The reader sets the pace.** They never leave the paragraph. One touch opens one layer, where it stands. What they are reading does not move. Nothing plays, pops up or opens by itself, and one way back always works.
 11. **Finesse, not decoration.** Font weight carries meaning. Spacing, quiet and motion may help someone keep their place. Colour, icons and ornament wait until the first milestone passes.

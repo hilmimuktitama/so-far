@@ -3,28 +3,11 @@
  "closes": "KAFKA-14094",
  "sentences": [
   {
-   "text": "Changing the controllers behind a Kafka cluster used to mean stopping them all.",
+   "text": "Changing the controllers that run a Kafka cluster used to mean shutting them all down.",
    "scene": true
   },
   {
-   "text": "Now an operator starts with one and lets the cluster grow.",
-   "because": [
-    {
-     "text": "one command prepares the first controller",
-     "counts": "A single controller starts and more can be added to it.",
-     "makes": [
-      "KAFKA-16518",
-      "KAFKA-16532",
-      "KAFKA-17794"
-     ],
-     "trouble": [
-      "KAFKA-18028"
-     ]
-    }
-   ]
-  },
-  {
-   "text": "As it grows, they add controllers, or retire one, even the leader, while everything keeps running.",
+   "text": "Now operators can add or remove controllers, including the active one, while the cluster keeps running.",
    "because": [
     {
      "text": "one command adds a controller",
@@ -96,7 +79,24 @@
    ]
   },
   {
-   "text": "When a disk dies, a blank one takes its place; when a machine moves, the others follow it.",
+   "text": "That means a new cluster can start with one controller and grow.",
+   "because": [
+    {
+     "text": "one command prepares the first controller",
+     "counts": "A single controller starts and more can be added to it.",
+     "makes": [
+      "KAFKA-16518",
+      "KAFKA-16532",
+      "KAFKA-17794"
+     ],
+     "trouble": [
+      "KAFKA-18028"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "It also covers repairs: a controller with a failed disk can be replaced, and one can move to a new address.",
    "because": [
     {
      "text": "a blank disk is never mistaken for the old one",
@@ -143,7 +143,7 @@
    ]
   },
   {
-   "text": "All along, they can see who leads and how each controller is doing.",
+   "text": "Operators can check which controller is in charge and monitor the others.",
    "because": [
     {
      "text": "one command lists them",
@@ -172,7 +172,7 @@
    ]
   },
   {
-   "text": "Older clusters cross over with a single upgrade.",
+   "text": "Clusters set up the old way can switch over with one upgrade command.",
    "because": [
     {
      "text": "one upgrade command turns it on",
@@ -202,7 +202,7 @@
    ]
   },
   {
-   "text": "In the end, a new controller doesn't even wait to be asked: it joins by itself.",
+   "text": "New controllers can also be set to join on their own.",
    "because": [
     {
      "text": "a setting makes it add itself",

@@ -59,14 +59,14 @@ There is no import. Write `tickets.json` yourself through whatever access you ha
   "closes": "SHOP-1",
   "release": ["SHOP-40"],
   "sentences": [
-    { "text": "Buying a second time used to feel like buying the first.", "scene": true },
+    { "text": "Returning customers had to enter their card for every order.", "scene": true },
     {
-      "text": "Now a returning customer pays with one tap, because the shop remembers their card.",
-      "was": [{ "text": "Now anyone pays with one tap.", "until": "2026-02-03", "why": "Guests were moved to a later project." }],
+      "text": "Now the shop saves the card, so a repeat order takes one tap.",
+      "was": [{ "text": "Now the shop saves every card, so any order takes one tap.", "until": "2026-02-03", "why": "Guests were moved to a later project." }],
       "because": [
         {
           "text": "a saved card can be used again",
-          "more": "The second time, there is no form to fill in and no card to look for.",
+          "more": "The card is saved after the first order, and customers can remove it.",
           "counts": "A customer with a saved card pays without typing it.",
           "makes": ["SHOP-12"],
           "groundwork": ["SHOP-9"],
@@ -93,7 +93,7 @@ Leave out any field you do not need.
 | `release` | Tickets that put the work in people's hands. Without them, `shipped` dates decide |
 | `text` | One sentence of the paragraph, with its punctuation. In a reason, a short phrase that also makes sense alone |
 | `scene` | `true` for a sentence that only sets the scene. It has no reasons. At most 2 |
-| `more` | The reason told as the next line of the story, at most 30 words. Read when the sentence is opened |
+| `more` | The next thing a curious colleague would ask, in one sentence of at most 30 words. Read when the sentence is opened |
 | `counts` | What someone would see if the reason were true |
 | `makes` | When these are done and out, the reason is true |
 | `groundwork` | Needed, but a user would notice nothing |

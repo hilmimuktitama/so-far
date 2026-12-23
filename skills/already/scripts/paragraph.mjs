@@ -135,7 +135,7 @@ details{margin-top:.6rem}summary{cursor:pointer;opacity:.7}summary:hover{opacity
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}`
 
 export const page = (S, L, today) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])}</title><style>${STYLE}</style></head><body><main id="read">
-<div id="p"></div><div id="foot"><p id="key"></p><p id="stuck"></p><p id="gaps"></p><p id="hint">Touch any sentence to go a little deeper.</p><details id="past"><summary>How it got here</summary><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p></details><div id="out"></div></div></main><script>
+<div id="p"></div><div id="foot"><p id="key"></p><p id="stuck"></p><p id="gaps"></p><p id="hint">Click a sentence for more detail.</p><details id="past"><summary>How it got here</summary><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p></details><div id="out"></div></div></main><script>
 const D=${JSON.stringify(data(S, L, today)).replace(/</g, '\\u003c')};
 ${stateOn}
 ${over}

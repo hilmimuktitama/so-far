@@ -5,11 +5,11 @@
  ],
  "sentences": [
   {
-   "text": "One night, a whole Kafka cluster goes dark.",
+   "text": "Companies that can't afford to lose a Kafka cluster keep a second one as a backup.",
    "scene": true
   },
   {
-   "text": "Nobody panics, because a second cluster has kept a live copy all along.",
+   "text": "With this project, Kafka keeps that second cluster up to date itself.",
    "because": [
     {
      "text": "one command sets the copy up",
@@ -59,7 +59,7 @@
    ]
   },
   {
-   "text": "Applications simply carry on there, right where they left off.",
+   "text": "If the first cluster fails, applications switch to the second and continue from where they stopped.",
    "because": [
     {
      "text": "consumers continue from where they were",
@@ -88,7 +88,7 @@
    ]
   },
   {
-   "text": "The operator had been watching how far behind the copy was, and knew it was close.",
+   "text": "Operators can see how far behind the copy is.",
    "because": [
     {
      "text": "every mirror and how far behind it is can be listed",
@@ -118,7 +118,7 @@
    ]
   },
   {
-   "text": "They could always pause it, resume it or change it without stopping anything.",
+   "text": "They can also pause it, resume it or change its settings without a restart.",
    "because": [
     {
      "text": "a topic can be started, paused, resumed and stopped",
@@ -171,7 +171,7 @@
    ]
   },
   {
-   "text": "It never got in the way, and nobody could break it by accident.",
+   "text": "Copying is limited so that it doesn't slow normal traffic, and only people with permission can change it.",
    "because": [
     {
      "text": "it stays off until someone turns it on",
@@ -221,7 +221,7 @@
    ]
   },
   {
-   "text": "That is why they had trusted it with the real thing.",
+   "text": "It is documented, stable and supported for production use.",
    "because": [
     {
      "text": "anyone can try it",
