@@ -1,49 +1,47 @@
 # North star
 
-Status: **proposed on 24 December 2026. Not locked.** When the owner agrees, change this line to "locked" with the date.
-After that, only the owner changes it.
+Status: **locked by the owner on 24 December 2026.** Only the owner changes it.
+The text came from a debate between Claude and Gemini Neon. The test without people was the owner's change afterwards.
 
 ## The one sentence
 
-> Anyone can read one paragraph and know what is true about a project.
+> Anyone can read one paragraph and know what a project promises and which parts are already real.
 
 ## The one test
 
-Give the paragraph to someone who has never seen the project. After 60 seconds they answer three questions:
-What can people use now? What can they not use yet? What is nobody working on?
+Five fresh AI readers each see only a picture of the paragraph, at most 7 sentences and 100 words. They get no tracker, no story file and no earlier conversation.
+They say what it promises, what people can use now, and what is unbuilt or has nobody on it.
+**All five get all three right.** The answers are written from the real project before any reader sees the paragraph.
 
-**Goal: 4 of 5 people get all three right.**
+This shows that the paragraph holds the answers. It does not show that a person understands it in a minute.
+Until people have tried it, do not claim that they do. The test for later: five people new to the project, 60 seconds, four of five right.
 
 ## Goals
 
-| | Goal | Holds when |
-|---|---|---|
-| 1 | **Bold means true** | The project's owner finds no bold sentence that is false. One is a failure. |
-| 2 | **It finds what the tracker hides** | On each real project, the owner learns at least one thing they agree matters and had not seen. |
-| 3 | **It works on the tracker you have** | Jira, Linear and Trello work with read access only. Nobody changes how they work. |
-| 4 | **It works at any stage** | Not started, under way and finished projects all pass goal 1. |
-| 5 | **The first paragraph is quick** | From naming an epic to a paragraph the owner accepts: 10 minutes, with no more than 2 sentences rewritten. |
-
 If two goals conflict, the lower number wins.
+
+1. **Weight matches reality.** For work in progress and finished projects, the paragraph covers the main promises the project made to its users, and the view lists what it leaves out. Every bold sentence holds for a user today, and every sentence that holds is bold. An open problem that stops a sentence from holding removes the bold. Any other open problem or known limit is shown and does not change the weight. This is checked against the product or its release, not the owner's word alone.
+2. **It replaces a status update.** For two weeks running, without a reminder, the owner uses the paragraph instead of an update they would have written or asked for. Refreshing takes them less time than writing that update. Sentences change only when the promise changes, and the earlier wording stays visible. A promise is never narrowed to make it bold.
+3. **Nothing changes for the team.** It works on Jira, Linear and Trello with read access only.
 
 ## What it will not be
 
-- A place to create, assign or move tickets. The tracker does that.
-- An AI that says how the project is going. The agent decides meaning; code works out progress.
-- A dashboard. No points, velocity, percentages or scores for people.
+- A place to manage tickets.
+- An AI summary that guesses how the project is going.
+- A dashboard with points, percentages or scores for people.
 
-## First milestone
+## Milestones
 
-Three real projects that the owner knows well: one not started, one under way, one finished. Goals 1 and 2 pass on all three.
-Styling, a hosted version and marketing wait for this.
+1. Two real projects the owner knows well, on Jira. One in progress, followed for two weeks. One finished. The test and goal 1 pass on both, and goal 2 on the one in progress.
+2. The same on Linear or Trello.
+
+Styling, hosting and marketing wait for milestone 1.
 
 ## Where we are
 
-| Goal | Today |
+| | Today |
 |---|---|
-| The one test | Not tried with anyone |
-| 1 | Not checked by an owner. The examples are other people's projects |
-| 2 | Promising: see `docs/story-so-far.md`. No owner has confirmed it |
-| 3 | Jira only, from exported search results |
-| 4 | Under way and finished have examples. Not started has none |
-| 5 | Not measured |
+| The test | Not run. The paragraph does not show work that nobody is on, so it would fail |
+| Goal 1 | Not met. The code never removes bold for an open problem, and the paragraph does not show problems or limits. It gives only a count of the tickets left out |
+| Goal 2 | Not tried. Earlier wording is not kept |
+| Goal 3 | Jira only, from exported search results |

@@ -16,8 +16,20 @@
 
 Moving work out of an epic is normal. The point is that the epic does not show it.
 
+## How the north star was settled
+
+Claude wrote a first draft and Gemini Neon challenged it for three rounds.
+
+- "It finds what the tracker hides" was dropped as a goal. It is a strong demo, but an honest project may hide nothing. Repeat use replaced it.
+- "Not started" and "10 minutes" were dropped. The owner had asked for neither.
+- Goal 1 now fails a story that is too cautious, not only one that claims too much.
+- An open problem removes the bold only if it stops the sentence from holding. Otherwise no shipped software would ever be bold.
+- The rule against narrowing a promise came from KAFKA-20427: a controller can move to a new address, but moving all of them at once can fail.
+- Afterwards the owner ruled out testing with other people for now. AI readers stand in, and the owner is the one who uses it for goal 2.
+
 ## Not proven
 
+- Whether a person understands the paragraph. AI readers cannot settle that.
 - No owner has checked a story. One agent chose the sentences and the tickets behind them.
 - Linear and Trello have no import. The agent would have to write `tickets.json` itself.
 - A finished project needs a wide search for moved tickets and later problems. A miss there makes the story look better than it is.

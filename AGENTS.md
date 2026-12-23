@@ -25,7 +25,8 @@ Already keeps the tracker and changes the view: a few sentences a user of the pr
 6. **Closed is not true, and built is not usable.** Usable means it is out.
 7. **Read only.** Never write to anyone's tracker.
 8. **The story is the product.** The agent is the layer beneath it. Do not turn this into a chat, an editor or a board.
-9. **Styling waits.** Font weight carries meaning. Leave the rest plain until the first milestone passes.
+9. **Never narrow a promise to make it bold.** If the promise really changes, keep the earlier wording visible.
+10. **Styling waits.** Font weight carries meaning. Leave the rest plain until the first milestone passes.
 
 ## Files
 
