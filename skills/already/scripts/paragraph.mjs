@@ -111,7 +111,7 @@ const PAGE = () => {
 
 const STYLE = `
 :root{color-scheme:light dark}
-body{font-family:var(--font-sans,system-ui),sans-serif;background:var(--background,Canvas);color:var(--foreground,CanvasText);line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
+body{font-family:system-ui,sans-serif;background:var(--background,Canvas);color:var(--foreground,CanvasText);line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
 main{max-width:38rem;margin:clamp(1.5rem,7vw,5rem) auto;padding:0 1.25rem}
 #p{font-size:clamp(1.3rem,1.1rem + 1.1vw,1.625rem);line-height:1.55;letter-spacing:-.011em;text-wrap:pretty}
 .ask{cursor:pointer;border-radius:3px;font-weight:300;color:color-mix(in srgb,currentColor 78%,transparent);transition:color .35s,opacity .45s;text-decoration:underline transparent 1px;text-underline-offset:.24em;transition-property:color,opacity,text-decoration-color}
