@@ -1,0 +1,25 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { progress, check, fromJira, reopened, page, moments, closed } from './lens.mjs'
+const T = { G: { key: 'G', title: 'g', text: 'plumbing only', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-05', 'done']] }, M: { key: 'M', title: 'm', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-06', 'doing'], ['2026-01-08', 'done'], ['2026-01-10', 'todo']] }, R: { key: 'R', title: 'r', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-09', 'done']] }, X: { key: 'X', title: 'x', text: '', url: 'u', history: [['2026-01-01', 'dropped']] } }
+const at = (r, d, rel = ['R']) => progress(r, T, rel, d).level
+test('groundwork never makes a sentence true', () => assert.equal(at({ groundwork: ['G'] }, '2026-02-01'), 1))
+test('progress follows the day, including a reopened ticket', () => { const r = { makes: ['M'], groundwork: ['G'] }; assert.deepEqual(['01-02', '01-05', '01-06', '01-08', '01-09'].map(d => at(r, '2026-' + d)), [0, 1, 2, 3, 4]); assert.equal(at(r, '2026-01-10'), 1); assert.ok(reopened(T.M, '2026-01-10')); assert.ok(!reopened(T.M, '2026-01-08')) })
+test('a missing piece caps it, a dropped ticket does not count', () => { assert.equal(at({ makes: ['M'], missing: 'x' }, '2026-01-09'), 2); assert.equal(at({ makes: ['X'] }, '2026-02-01'), 0) })
+test('the agent cannot invent tickets, quotes or a status, or leave tickets out', () => {
+  const s = { title: 't', sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['M', 'NOPE'], quotes: [['G', 'it works']], status: 'done' }] }] }, e = check(s, Object.values(T)).join('\n')
+  for (const x of ['no ticket NOPE', 'does not say "it works"', '"status" is not', 'R is not in the story']) assert.ok(e.includes(x), x) })
+test('Jira: unknown status names fall back to the category, and won’t do is not done', () => {
+  const j = (n, c, res) => ({ key: n, fields: { summary: n, status: { name: n, statusCategory: { key: c } }, resolution: res && { name: res }, created: '2026-01-01T0', updated: '2026-01-02T0' } })
+  assert.deepEqual(fromJira({ issues: [j('Bereit', 'new'), j('Läuft', 'indeterminate'), j('Fertig', 'done', 'Done'), j('Zu', 'done', "Won't Do")] }, 's').map(t => t.history.at(-1)[1]), ['todo', 'doing', 'done', 'dropped']) })
+test('ticket text cannot break out of the page', () => { const h = page({ title: '</script><b>', sentences: [], aside: {} }, [{ ...T.G, title: '</script><img>' }], '2026-01-01'); assert.equal(h.split('</script>').length, 2); assert.ok(!h.includes('<img>') && !h.includes('<b>"')) })
+
+const F = { ...T, S: { key: 'S', title: 's', text: '', url: 'u', shipped: '2026-01-20', history: [['2026-01-12', 'todo'], ['2026-01-15', 'done']] }, B: { key: 'B', title: 'b', text: '', url: 'u', history: [['2026-01-22', 'todo'], ['2026-01-25', 'done']] }, E: { key: 'E', title: 'e', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-14', 'done']] } }
+test('finished: usable only once the version is out, and never for a ticket in no version', () => { const w = d => progress({ makes: ['S'] }, F, [], d).word; assert.deepEqual(['01-05', '01-12', '01-15', '01-20'].map(d => w('2026-' + d)), ['no ticket yet', 'not started', 'built', 'usable']); assert.equal(progress({ makes: ['R'] }, F, [], '2026-02-01').word, 'built') })
+test('finished: work that was dropped says so', () => assert.equal(progress({ makes: ['X'] }, F, [], '2026-02-01').word, 'dropped'))
+test('finished: a reported problem is counted while open and does not undo a release', () => { const p = d => { const { level, trouble } = progress({ makes: ['S'], trouble: ['B'] }, F, [], '2026-01-' + d); return [level, trouble] }; assert.deepEqual([p('21'), p('23'), p('26')], [[4, 0], [4, 1], [4, 0]]) })
+test('finished: the day the epic closed and the days sentences came true are separate', () => { const s = { closes: 'E', sentences: [{ text: 's', because: [{ makes: ['S'] }] }] }; assert.equal(closed(s, F, '2026-01-13'), null); assert.equal(closed(s, F, '2026-02-01'), '2026-01-14'); assert.deepEqual(moments(s, F, '2026-02-01'), [['2026-01-15', 0, 0, 3], ['2026-01-20', 0, 3, 4]]) })
+test('Jira: release dates and tickets that left the epic are read', () => {
+  const j = (key, moves, v) => ({ key, fields: { summary: key, status: { name: 'Done', statusCategory: { key: 'done' } }, resolution: { name: 'Fixed' }, created: '2026-01-01T0', updated: '2026-01-02T0', resolutiondate: '2026-01-02T0', fixVersions: v }, changelog: { histories: moves.map(([d, a, b]) => ({ created: d, items: [{ field: 'Parent', fromString: a, toString: b }] })) } })
+  const [a, b] = fromJira({ issues: [j('A', [['2026-01-03T0', 'E', null], ['2026-01-03T1', null, 'F']], [{ released: true, releaseDate: '2026-03-01' }, { released: true, releaseDate: '2026-02-01' }, { released: false, releaseDate: '2025-01-01' }]), j('B', [['2026-01-03T0', 'E', null], ['2026-01-04T0', null, 'E']], [])] }, 's')
+  assert.deepEqual([a.shipped, a.left, b.shipped, b.left], ['2026-02-01', { E: '2026-01-03' }, undefined, undefined]) })

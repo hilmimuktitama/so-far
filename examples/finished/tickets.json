@@ -1,0 +1,2010 @@
+[
+ {
+  "key": "KAFKA-14094",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-14094",
+  "title": "KIP-853: KRaft controller membership changes",
+  "text": "https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2022-07-21",
+    "todo"
+   ],
+   [
+    "2024-08-15",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16207",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16207",
+  "title": "KRaft internal listener for KRaftVersionRecord and VotersRecord",
+  "text": "",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-01-29",
+    "todo"
+   ],
+   [
+    "2024-03-22",
+    "doing"
+   ],
+   [
+    "2024-04-17",
+    "review"
+   ],
+   [
+    "2024-05-06",
+    "done"
+   ]
+  ],
+  "shipped": "2024-07-29"
+ },
+ {
+  "key": "KAFKA-16515",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16515",
+  "title": "Fix the ZK Metadata cache use of voter static configuration",
+  "text": "Looks like because of ZK migration to KRaft the ZK Metadata cache was changed to read the voter static configuration. This needs to change to use the voter nodes reported by  the raft manager or the kraft client.\r\n\r\nThe injection code is in KafkaServer where it constructs MetadataCache.zkMetadata.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-05-28",
+    "done"
+   ]
+  ],
+  "shipped": "2024-07-29"
+ },
+ {
+  "key": "KAFKA-16516",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16516",
+  "title": "Fix the controller node provider for broker to control channel",
+  "text": "The broker to controller channel gets the set of voters directly from the static configuration. This needs to change so that the leader nodes comes from the kraft client/manager.\r\n\r\nThe code is in KafkaServer where it construct the RaftControllerNodeProvider.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-05-28",
+    "done"
+   ]
+  ],
+  "shipped": "2024-07-29"
+ },
+ {
+  "key": "KAFKA-16518",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16518",
+  "title": "Storage tool changes for KIP-853",
+  "text": "https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes#KIP853:KRaftControllerMembershipChanges-kafka-storage",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-05-29",
+    "doing"
+   ],
+   [
+    "2024-08-02",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16519",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16519",
+  "title": "Expose the supported and finalized kraft.version in ApiVersions response",
+  "text": "",
+  "status": "Resolved, Duplicate",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-07-22",
+    "dropped"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-16520",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16520",
+  "title": "Changes to DescribeQuorum response",
+  "text": "",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-05-27",
+    "doing"
+   ],
+   [
+    "2024-05-29",
+    "review"
+   ],
+   [
+    "2024-06-12",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16521",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16521",
+  "title": "kafka-metadata-quorum describe changes for KIP-853",
+  "text": "# [https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes#KIP853:KRaftControllerMembershipChanges-describe--status]\r\n # [https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes#KIP853:KRaftControllerMembershipChanges-describe--replication]\r\n",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-05-23",
+    "doing"
+   ],
+   [
+    "2024-08-01",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16522",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16522",
+  "title": "Admin client changes for adding and removing voters",
+  "text": "https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes#KIP853:KRaftControllerMembershipChanges-Admin",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-06-05",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16523",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16523",
+  "title": "kafka-metadata-quorum add voter and remove voter changes",
+  "text": "# https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes#KIP853:KRaftControllerMembershipChanges-add-controller–config%3Cserver.properties%3E\r\n # https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes#KIP853:KRaftControllerMembershipChanges-remove-controller--controller-id%3Ccontroller-id%3E--controller-uuid%3Ccontroller-uuid%3E",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-08-07",
+    "review"
+   ],
+   [
+    "2024-08-09",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16525",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16525",
+  "title": "Request manager and raft channel discover node endpoints",
+  "text": "The RequestManager and RaftChannel implementation assume that nodes are always voters and are static. This needs to change so that it can discover this nodes dynamically and correctly handle when nodes are added or removed.\r\n\r\nThis also involves adding support for bootstrap servers for observers.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-05-06",
+    "doing"
+   ],
+   [
+    "2024-05-28",
+    "review"
+   ],
+   [
+    "2024-06-04",
+    "done"
+   ]
+  ],
+  "shipped": "2024-07-29"
+ },
+ {
+  "key": "KAFKA-16526",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16526",
+  "title": "Change to quorum state for KIP-853",
+  "text": "QuorumState needs to integrates with the internal partition listener. Need to support reading and writing both versions. There were some fields that were removed. Need to remove the assumption that voters are static.\r\n\r\n \r\n\r\nhttps://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes#KIP853:KRaftControllerMembershipChanges-Quorumstate",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-04-17",
+    "doing"
+   ],
+   [
+    "2024-05-06",
+    "review"
+   ],
+   [
+    "2024-05-16",
+    "done"
+   ]
+  ],
+  "shipped": "2024-07-29"
+ },
+ {
+  "key": "KAFKA-16527",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16527",
+  "title": "Update to existing KRaft RPCs and request handling",
+  "text": "Make changes to the RPC for KIP-853 for the following RPCs:\r\n # Vote\r\n # BeginQuorumEpoch\r\n # EndQuorumEpoch\r\n # Fetch\r\n # FetchSnapshot\r\n\r\nThis must also include the handling of these requests. This change will allow followers (voters and observers) discover the leader's endpoint.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-05-27",
+    "doing"
+   ],
+   [
+    "2024-06-13",
+    "review"
+   ],
+   [
+    "2024-06-29",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16529",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16529",
+  "title": "Response handling and request sending for KRaft RPCs",
+  "text": "Implement response handling and request sending for the following RPCs:\r\n # Vote\r\n # BeginQuorumEpoch\r\n # EndQuorumEpoch\r\n # Fetch\r\n # FetchSnapshot\r\n\r\nWhen loading the leader from the quorum-state file don't assume that the leader is in the voter set.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-06-13",
+    "doing"
+   ],
+   [
+    "2024-07-01",
+    "review"
+   ],
+   [
+    "2024-07-03",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16530",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16530",
+  "title": "Fix high-watermark calculation to not assume the leader is in the voter set",
+  "text": "When the leader is being removed from the voter set, the leader may not be in the voter set. This means that kraft should not assume that the leader is part of the high-watermark calculation.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-06-04",
+    "review"
+   ],
+   [
+    "2024-06-06",
+    "done"
+   ]
+  ],
+  "shipped": "2024-07-29"
+ },
+ {
+  "key": "KAFKA-16531",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16531",
+  "title": "Fix check-quorum calculation to not assume that the leader is in the voter set",
+  "text": "In the check-quorum calculation, the leader should not assume that it is part of the voter set. This may happen when the leader is removing itself from the voter set.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-06-21",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16532",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16532",
+  "title": "Support for first leader bootstrapping the voter set",
+  "text": "Need to include the following changes:\r\n # replicas can read the bootstrapping checkpoint at 0-0.checkpoint\r\n # the leader will write the set of voters and kraft.version to the log if it hasn't been done before. The leader should these two control records in one batch if possible.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-07-09",
+    "review"
+   ],
+   [
+    "2024-07-15",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16533",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16533",
+  "title": "UpdateVoter RPC and request handling",
+  "text": "The request handling for UpdateVoter request needs to support the case when the kraft.version is 0 or 1.\r\n # When the kraft.version is 1 the leader should write to the log and update its in-memory state.\r\n\r\nhttps://issues.apache.org/jira/browse/KAFKA-16538 is going to implement this for kraft.version 0: when the kraft.version is 0 the leader should just update it in-memory state.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-07-28",
+    "doing"
+   ],
+   [
+    "2024-08-07",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16534",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16534",
+  "title": "Sending UpdateVoter request and response handling",
+  "text": "",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-08-05",
+    "doing"
+   ],
+   [
+    "2024-08-08",
+    "review"
+   ],
+   [
+    "2024-08-09",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16535",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16535",
+  "title": "AddVoter RPC and request handling",
+  "text": "Implement adding a voter to the voters set. That includes the AddVoter request handling and increasing the voters set by the internal listener. Send BeginQuorumEpoch to the new voter.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-06-30",
+    "doing"
+   ],
+   [
+    "2024-07-18",
+    "review"
+   ],
+   [
+    "2024-07-26",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16536",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16536",
+  "title": "Use BeginQuorumEpoch as the leader's heartbeat",
+  "text": "Change the leader's implementation of the BeginQuorumEpoch to behave more like a heartbeat mechanism. The first implementation can just send the request at some interval (half the fetch timeout).\r\n\r\nFuture implementations can conserve resource by tracking fetch timeouts per remote voter.\r\n\r\nThis change is needed because voters discover the leader and the leader's endpoints through the BeginQuorumEpoch RPC. The leader id is persisted in quorum-state but the leader's endpoints are not persisted to disk. That means that if the voter restarts it needs to rediscover the leader through the BeginQuorumEpoch RPC.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-06-24",
+    "review"
+   ],
+   [
+    "2024-06-29",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16537",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16537",
+  "title": "RemoveVoter RPC and request handling",
+  "text": "Implement removing a voter from the voters set. That includes RemoveVoter request handling and decreasing the voters set by the internal listener. Triggering a new election when removing the leader (calling EndQuorumEpoch RPC).",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-07-18",
+    "doing"
+   ],
+   [
+    "2024-07-26",
+    "review"
+   ],
+   [
+    "2024-07-28",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16772",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16772",
+  "title": "Introduce a type for kraft.version",
+  "text": "Instead of using a \"short\" to represent the kraft.version introduce a class or enum to provide a better abstraction.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-05-15",
+    "todo"
+   ],
+   [
+    "2024-07-22",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16915",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16915",
+  "title": "Update leader change message",
+  "text": "It would be good to include the schema changes as part of 3.9 event if they are not populated. It would make it compatible with kraft.version 1.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-07",
+    "todo"
+   ],
+   [
+    "2024-07-28",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16953",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16953",
+  "title": "Properly implement the sending of DescribeQuorumResponse",
+  "text": "The current implement doesn't accurately implement the different version of the response. I removed the buggy code in [https://github.com/apache/kafka/pull/16454]\r\n\r\nThis needs to get reimplemented properly.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-13",
+    "todo"
+   ],
+   [
+    "2024-07-22",
+    "review"
+   ],
+   [
+    "2024-07-29",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17018",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17018",
+  "title": "Metadata version 3.9 should return Fetch version 17",
+  "text": "MetadataVersion.fetchRequestVersion() should return 17 for version 3.9",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-21",
+    "todo"
+   ],
+   [
+    "2024-08-09",
+    "review"
+   ],
+   [
+    "2024-08-14",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17055",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17055",
+  "title": "Use random replica ids in KafkaRaftClientTest and KafkaRaftClientSnapshotTest",
+  "text": "All of the tests in KafkakRaftClientTest and KafkaRaftClientSnapshotTest use well known ids like 0, 1, etc. Because of this those tests were not able to catch a bug in the BeginQuorumEpoch schema were the default value for VoterId was 0 instead of -1.\r\n\r\nImprove those tests by using random positive numbers to lower the probability that they will match the default value of a schema.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-29",
+    "todo"
+   ],
+   [
+    "2024-07-12",
+    "doing"
+   ],
+   [
+    "2024-07-16",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17067",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17067",
+  "title": "Fix the transition to CandidateState",
+  "text": "Only voters should be able to transition to CandidateState. The current code allows VotedState to transition to CandidateState. Not all VotedState are voters.\r\n\r\nThis was relaxed as part of KIP-853. No-voters are allowed to vote for leaders even though they locally think they are not voters.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-07-03",
+    "todo"
+   ],
+   [
+    "2024-08-07",
+    "review"
+   ],
+   [
+    "2024-08-10",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17276",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17276",
+  "title": "Add \"ignorable=true\" to `replicaDirectoryId` (FetchSnapshotRequest and FetchRequest) to make it work with older version",
+  "text": "see discussion: https://github.com/apache/kafka/pull/16235#discussion_r1706045071",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-06",
+    "todo"
+   ],
+   [
+    "2024-08-07",
+    "review"
+   ],
+   [
+    "2024-08-08",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-16517",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16517",
+  "title": "Do not decode metadata records in the internal kraft partition listener",
+  "text": "The implementation for the internal partition listener for kraft reads and decodes the data record. This is not required and it is only done because it is easier to implement with the current code.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2026-08-12",
+    "done"
+   ]
+  ],
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16524",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16524",
+  "title": "Metrics for KIP-853",
+  "text": "https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes#KIP853:KRaftControllerMembershipChanges-Monitoring",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2024-09-03",
+    "doing"
+   ],
+   [
+    "2025-01-30",
+    "done"
+   ]
+  ],
+  "shipped": "2025-09-02",
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16538",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16538",
+  "title": "Support UpdateFeatures for kraft.version so we can go from static quorums to dynamic",
+  "text": "Should:\r\n # Route request to cluster metadata kraft client.\r\n # KRaft leader should check the supported version of all voters and observers\r\n ## voter information comes from VoterSet\r\n ## observer information is push down to kraft by the metadata controller\r\n # Persist both the kraft.version and voter set in one control batch\r\n\r\nWe need to allow for the kraft.version to succeed while the metadata controller changes may fail. This is needed because there will be two batches for this updates. One control record batch which includes kraft.version and voter set, and one metadata batch which includes the feature records.\r\n\r\n \r\n\r\nThis change should also improve the handling of UpdateVoter to allow the request when the kraft.version is 0.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-11",
+    "todo"
+   ],
+   [
+    "2025-03-12",
+    "doing"
+   ],
+   [
+    "2025-04-24",
+    "done"
+   ]
+  ],
+  "shipped": "2025-09-02",
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16580",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16580",
+  "title": "Write simulation tests for kraft membership change",
+  "text": "Update RaftEventSimulationTest to validate kraft.version 1 and changes made for membership change.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-17",
+    "todo"
+   ]
+  ],
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16581",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16581",
+  "title": "Implement KafkaRaftClient unittest for membership change",
+  "text": "Add a new test suite like KafkaRaftClientTest and KafkaRaftClientSnapshotTest that validates the implementation.\r\n\r\nIn addition KafkaRaftClientTest and KafkaRaftClientSnapshotTest should work with all versions for the RPCs.\r\n\r\nTest upgrades from kraft.version 0 to 1.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-04-17",
+    "todo"
+   ],
+   [
+    "2024-08-21",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07",
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16653",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16653",
+  "title": "Remove delayed initialization because of static voter set",
+  "text": "Once KRaft supports the AddVoter RPC, the QuorumTestHarness and KRaftClusterTestKit can be reimplemented to use dynamic voters instead of the static voter set.\r\n\r\nThis should allow us to remove KRaft's support for delay static voter set initialization.\r\n\r\nThis should also include updates to KRaftClusterTestKit to take advantage to the controller bootstrap servers.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2024-05-01",
+    "todo"
+   ]
+  ],
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16839",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16839",
+  "title": "Replace KafkaRaftClient's voterNode with leadeNode",
+  "text": "The id passed to KafkaRaftClient.voterNode is always the leader id.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2024-05-24",
+    "todo"
+   ]
+  ],
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16842",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16842",
+  "title": "Fix KafkaConfig validation and support unknown voters",
+  "text": "1. controller.quorum.bootstrap.server is only allowed to be empty when controller.quorum.voter is set.\r\n\r\n2. controller.quorum.voter can be empty if the 0-0.checkpoint contains a voter set. This means that we can't really validate this property in KafkaConfig. It needs to be done by the KafkaRaftClient.\r\n\r\n3. Fix the KafkaRaftClient implementation to allow unknown voters by adding and user VoterSet#empty.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-05-25",
+    "todo"
+   ],
+   [
+    "2024-08-08",
+    "doing"
+   ],
+   [
+    "2024-08-15",
+    "review"
+   ],
+   [
+    "2024-08-16",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07",
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16907",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16907",
+  "title": "Fix RaftUtil's type complexity",
+  "text": "Remove the following warning suppressions from RaftUtil:\r\n # ClassDataAbstractionCoupling\r\n # ClassFanOutComplexity",
+  "status": "In Progress",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-06",
+    "todo"
+   ],
+   [
+    "2024-08-05",
+    "doing"
+   ]
+  ],
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16926",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16926",
+  "title": "Optimize BeginQuorumEpoch heartbeat",
+  "text": "Instead of sending out BeginQuorum requests to every voter on a cadence, we can save on some requests by only sending to those which have not fetched within the fetch timeout.\r\n\r\nSplit from KAFKA-16536",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-10",
+    "todo"
+   ],
+   [
+    "2025-10-27",
+    "done"
+   ]
+  ],
+  "shipped": "2026-02-17",
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16927",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16927",
+  "title": "Handle expanding leader endpoints",
+  "text": "Restarting an inactive controller fails to start if the active leader has more endpoint than the latest voter set. The easiest to reproduce is with the following configuration\r\n{code:java}\r\ncat kafka.properties | grep controller.quorum\r\ncontroller.quorum.voters=0@controller-0:1234,1@controller-1:1234,2@controller-2:1234{code}\r\nThis is what is executed in the QuorumState loading code:\r\n{code:java}\r\n              if (leaderEndpoints.isEmpty()) {\r\n                  ...\r\n              } else {\r\n                  initialState = new FollowerState(\r\n                      time,\r\n                      election.epoch(),\r\n                      election.leaderId(),\r\n                      leaderEndpoints,\r\n                      voters.voterIds(),\r\n                      Optional.empty(),\r\n                      fetchTimeoutMs,\r\n                      logContext\r\n                  );\r\n              }{code}\r\nIf the leader has two endpoints it will send the following BEGIN_QUORUM_EPOCH request:\r\n{code:java}\r\n \"leaderEndpoints\":[{\"name\":\"CONTROLLER_PLAINTEXT\",\"host\":\"controller-0\",\"port\":1234},{\"name\":\"CONTROLLER\",\"host\":\"controller-0\",\"port\":4321}]{code}\r\nAnd this code doesn't handle that correctly:\r\n{code:java}\r\n          } else if (\r\n                  leaderId.isPresent() &&\r\n                  (!quorum.hasLeader() || leaderEndpoints.size() > quorum.leaderEndpoints().size())\r\n          ) {\r\n              // The request or response indicates the leader of the current epoch\r\n              // which are currently unknown or the replica has discovered more endpoints\r\n              transitionToFollower(epoch, leaderId.getAsInt(), leaderEndpoints, currentTimeMs);\r\n          }{code}\r\nAfter adding a test for this, the test fails with the following:\r\n{code:java}\r\nGradle Test Run :raft:test > Gradle Test Executor 44 > KafkaRaftClientTest > testHandleBeginQuorumRequestMoreEndpoints() FAILED\r\n    java.lang.AssertionError: Assertion failed with an exception\r\n        at org.apache.kafka.test.TestUtils.retryOnExceptionWithTimeout(TestUtils.java:453)\r\n        at org.apache.kafka.test.TestUtils.waitForCondition(TestUtils.java:393)\r\n        at org.apache.kafka.test.TestUtils.waitForCondition(TestUtils.java:377)\r\n        at org.apache.kafka.test.TestUtils.waitForCondition(TestUtils.java:367)\r\n        at org.apache.kafka.raft.RaftClientTestContext.pollUntil(RaftClientTestContext.java:617)\r\n        at org.apache.kafka.raft.RaftClientTestContext.pollUntilResponse(RaftClientTestContext.java:624)\r\n        at org.apache.kafka.raft.KafkaRaftClientTest.testHandleBeginQuorumRequestMoreEndpoints(KafkaRaftClientTest.java:993)\r\n\r\n        Caused by:\r\n        java.lang.IllegalStateException: Cannot transition to Follower with leader 829 and epoch 3 from state FollowerState(fetchTimeoutMs=50000, epoch=3, leader=829, leaderEndpoints=Endpoints(endpoints={ListenerName(LISTENER)=localhost/<unresolved>:10819}), voters=[828, 829], highWatermark=Optional.empty, fetchingSnapshot=Optional.empty)\r\n            at org.apache.kafka.raft.QuorumState.transitionToFollower(QuorumState.java:480)\r\n            at org.apache.kafka.raft.KafkaRaftClient.transitionToFollower(KafkaRaftClient.java:732)\r\n            at org.apache.kafka.raft.KafkaRaftClient.maybeTransition(KafkaRaftClient.java:2434)\r\n            at org.apache.kafka.raft.KafkaRaftClient.handleBeginQuorumEpochRequest(KafkaRaftClient.java:1018)\r\n            at org.apache.kafka.raft.KafkaRaftClient.handleRequest(KafkaRaftClient.java:2565)\r\n            at org.apache.kafka.raft.KafkaRaftClient.handleInboundMessage(KafkaRaftClient.java:2613)\r\n            at org.apache.kafka.raft.KafkaRaftClient.poll(KafkaRaftClient.java:3314)\r\n            at org.apache.kafka.raft.RaftClientTestContext.lambda$pollUntil$1(RaftClientTestContext.java:618)\r\n            at org.apache.kafka.test.TestUtils.lambda$waitForCondition$3(TestUtils.java:396)\r\n            at org.apache.kafka.test.TestUtils.retryOnExceptionWithTimeout(TestUtils.java:444)\r\n            ... 6 more\r\n\r\n1 test completed, 1 failed {code}",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-10",
+    "todo"
+   ],
+   [
+    "2024-10-02",
+    "doing"
+   ],
+   [
+    "2024-10-04",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07",
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16928",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16928",
+  "title": "Test all of the request and response methods in RaftUtil",
+  "text": "Add a RaftUtilTest test suite that checks that the request and response constructed by RaftUtil can be serialized to all of the support KRaft RPC versions.\r\n\r\nThe RPCs are:\r\n # Fetch\r\n # FetchSnapshot\r\n # Vote\r\n # BeginQuorumEpoch\r\n # EndQuorumEpoch\r\n\r\nAt the moment some of the RPCs are missing this should be worked after RaftUtil implements the creation of all KRaft RPCs.",
+  "status": "Resolved, Resolved",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-10",
+    "todo"
+   ],
+   [
+    "2024-09-17",
+    "done"
+   ]
+  ],
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16963",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16963",
+  "title": "System tests for adding and removing voters",
+  "text": "Add a system tests that adds and removes controllers and checks some invariant.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-14",
+    "todo"
+   ],
+   [
+    "2024-09-05",
+    "review"
+   ],
+   [
+    "2024-09-26",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07",
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-16964",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-16964",
+  "title": "Integration tests for adding and removing voters",
+  "text": "Add integration tests that add and remove controllers.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-14",
+    "todo"
+   ],
+   [
+    "2024-11-04",
+    "done"
+   ]
+  ],
+  "shipped": "2025-03-18",
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-17030",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17030",
+  "title": "Voters should not assume that the leader will send them BeginQuorumEpoch requests",
+  "text": "This issues depends on implementing https://issues.apache.org/jira/browse/KAFKA-16164\r\n\r\nBecause of reconfiguration it is possible for a local replica to think that they are a voter but the KRaft leader doesn't have them in the voter set. Think a voter removal that committed before it was replicated to the removed voter.\r\n\r\nTo address this issue KIP-853 suggest using Pre-Vote to fence the local replica from increasing their epoch. But in this state the local replica will be stuck because it will never discover the new leader. To fix this, voters must send Fetch requests to the bootstrap server and or the known leader while in the prospective state. This is similar to how observer discover the leader in the unattached and follower state.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-24",
+    "todo"
+   ],
+   [
+    "2024-12-06",
+    "review"
+   ],
+   [
+    "2024-12-11",
+    "done"
+   ]
+  ],
+  "shipped": "2025-05-21",
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-17033",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17033",
+  "title": "Consider replacing the type of the ReplicaKey directory id field.",
+  "text": "The current type for directoryId field in ReplicaKey is Optional<Uuid>. The field is Optional.empty when the directory id is Uuuid.ZERO_UUID. This nice because if forces KRaft to handle the empty care differently.\r\n\r\nThe issue with this modeling is that anytime KRaft needs to serialize the directory it does an explicit conversion to the zero uuid when the option is empty.\r\n\r\nIt is possible that adding a type like DirectoryId could improve the user experience when dealing with the directory uuid.",
+  "status": "Open",
+  "assigned": false,
+  "history": [
+   [
+    "2024-06-25",
+    "todo"
+   ]
+  ],
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-17048",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17048",
+  "title": "Document how to use KIP-853",
+  "text": "This should include\r\n # Changes to the quick start\r\n # Operational changes in the Apache Kafka documentation\r\n # Recommended configuration for KIP-853\r\n # Commands and runbook for creating a cluster\r\n # Commands and metrics for monitoring a kraft cluster with KIP-853\r\n\r\n \r\n\r\nMake sure to take a look at docs/security.html and docs/ops.html.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-06-27",
+    "todo"
+   ],
+   [
+    "2024-08-26",
+    "doing"
+   ],
+   [
+    "2024-09-03",
+    "review"
+   ],
+   [
+    "2024-09-18",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07",
+  "left": {
+   "KAFKA-14094": "2024-08-15"
+  }
+ },
+ {
+  "key": "KAFKA-17147",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17147",
+  "title": "Improve KRaft add voter handling to tolerate waiting for delayed operations",
+  "text": "The current implementation for AddVoter returns an REQUEST_TIMED_OUT error anytime it needs to wait for an invariant to be satisfied. From [https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes#KIP853:KRaftControllerMembershipChanges-Handling.3:]\r\n\r\n \r\n # Wait until there are no uncommitted VotersRecord. Note that the implementation may just return a {{REQUEST_TIMED_OUT}} error if there are pending operations.\r\n # Wait for the LeaderChangeMessage control record from the current epoch to get committed. Note that the implementation may just return a {{REQUEST_TIMED_OUT}} error if there are pending operations.\r\n # ...\r\n\r\nThis algorithm could be improved to wait for the invariant to become true instead of returning a timeout immediately. ",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2024-07-16",
+    "todo"
+   ]
+  ],
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-17156",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17156",
+  "title": "Metadata controller to provide the KafkaRaftClient with the broker's supported kraft.version",
+  "text": "",
+  "status": "Resolved, Won't Fix",
+  "assigned": true,
+  "history": [
+   [
+    "2024-07-17",
+    "todo"
+   ],
+   [
+    "2024-08-01",
+    "review"
+   ],
+   [
+    "2024-08-01",
+    "done"
+   ],
+   [
+    "2024-08-01",
+    "todo"
+   ],
+   [
+    "2025-04-20",
+    "dropped"
+   ]
+  ],
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-17169",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17169",
+  "title": "Add an EndpointsTest suite that test all of the public methods",
+  "text": "",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-07-19",
+    "todo"
+   ],
+   [
+    "2024-08-12",
+    "review"
+   ],
+   [
+    "2024-08-21",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07",
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-17196",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17196",
+  "title": "KRaft should consider not using wall-clock for computing timer expiration",
+  "text": "Using wall clock may affect timer expiration if the user substantially changes the local time. KRaft must still use wall-clock time when computing the records' append time.",
+  "status": "Open",
+  "assigned": false,
+  "history": [
+   [
+    "2024-07-24",
+    "todo"
+   ]
+  ],
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-17197",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17197",
+  "title": "Return a better message when the user provides invalid cluster ids",
+  "text": "When the cluster id is invalid KRaft should return the valid and invalid cluster id in the returned error message.",
+  "status": "Open",
+  "assigned": false,
+  "history": [
+   [
+    "2024-07-24",
+    "todo"
+   ]
+  ],
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-17238",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17238",
+  "title": "Move VoterSet and ReplicaKey from raft.internals to raft",
+  "text": "VoterSet should be part of the public API since it is used by the Formatter and it is exposed in the RecordsSnapshotWriter.Builder.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-01",
+    "todo"
+   ],
+   [
+    "2024-08-15",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07",
+  "left": {
+   "KAFKA-14094": "2024-08-01"
+  }
+ },
+ {
+  "key": "KAFKA-17243",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17243",
+  "title": "MetadataQuorumCommand describe to include CommittedVoters",
+  "text": "kafka-metadata-quorum describe --status output should include CommittedVoters information, formatted similarly to Voters and Observers\r\n\r\nKIP:\r\n[https://cwiki.apache.org/confluence/display/KAFKA/KIP-1204%3A+MetadataQuorumCommand+describe+to+include+CommittedVoters]",
+  "status": "In Progress",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-01",
+    "todo"
+   ],
+   [
+    "2024-11-20",
+    "doing"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-17264",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17264",
+  "title": "Audit validation of the new RPCs (AddVoter, RemoveVoter and UpdateVoter)",
+  "text": "It is possible the the kafka raft client driver thread throws uncaught exceptions for some inputs. KRaft should instead be catching this validation errors and returning INVALID_REQUEST errors in the response.",
+  "status": "Patch Available",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-05",
+    "todo"
+   ],
+   [
+    "2024-08-18",
+    "review"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-17278",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17278",
+  "title": "Add compatibility tests for FETCH and FETCH_SNAPSHOT kraft requests",
+  "text": "Why wasn't this bug caught in the KafkaRaftClientTest suite: https://issues.apache.org/jira/browse/KAFKA-17276",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-06",
+    "todo"
+   ],
+   [
+    "2024-12-17",
+    "review"
+   ],
+   [
+    "2025-01-06",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-17304",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17304",
+  "title": "QuorumController crashes when kraft writes a control record",
+  "text": "{code:java}\r\n[2024-08-08 18:30:44,022] INFO [RaftManager id=1] Received user request to resign from the current epoch 3 (org.apache.kafka.raft.KafkaRaftClient)\r\n[2024-08-08 18:30:44,023] ERROR Encountered fatal fault: exception while renouncing leadership (org.apache.kafka.server.fault.ProcessTerminatingFaultHandler)\r\njava.lang.RuntimeException: Unable to reset to last stable offset 3798. No in-memory snapshot found for this offset.\r\n        at org.apache.kafka.controller.OffsetControlManager.deactivate(OffsetControlManager.java:268)\r\n        at org.apache.kafka.controller.QuorumController.renounce(QuorumController.java:1271)\r\n        at org.apache.kafka.controller.QuorumController.handleEventException(QuorumController.java:544)\r\n        at org.apache.kafka.controller.QuorumController.access$800(QuorumController.java:179)\r\n        at org.apache.kafka.controller.QuorumController$ControllerWriteEvent.complete(QuorumController.java:876)\r\n        at org.apache.kafka.controller.QuorumController$ControllerWriteEvent.handleException(QuorumController.java:866)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventContext.completeWithException(KafkaEventQueue.java:153)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventContext.run(KafkaEventQueue.java:142)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventHandler.handleEvents(KafkaEventQueue.java:215)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventHandler.run(KafkaEventQueue.java:186)\r\n        at java.base/java.lang.Thread.run(Thread.java:840) {code}\r\nRestarting the crashed controller fixes the issue.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-09",
+    "todo"
+   ],
+   [
+    "2024-08-10",
+    "doing"
+   ],
+   [
+    "2024-08-14",
+    "review"
+   ],
+   [
+    "2024-08-14",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17305",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17305",
+  "title": "Quorum controller should check the finalized kraft.version during broker registration",
+  "text": "",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-09",
+    "todo"
+   ],
+   [
+    "2024-08-10",
+    "review"
+   ],
+   [
+    "2024-08-21",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17332",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17332",
+  "title": "Crash when dynamically removing the active controller",
+  "text": "{code:java}\r\n[2024-08-13 16:12:23,387] ERROR Encountered fatal fault: exception while renouncing leadership (org.apache.kafka.server.fault.ProcessTerminatingFaultHandler)\r\njava.lang.IllegalStateException: Attempt to resign by a non-voter\r\n        at org.apache.kafka.raft.KafkaRaftClient.resign(KafkaRaftClient.java:3344)\r\n        at org.apache.kafka.controller.QuorumController.renounce(QuorumController.java:1263)\r\n        at org.apache.kafka.controller.QuorumController.handleEventException(QuorumController.java:544)\r\n        at org.apache.kafka.controller.QuorumController.access$800(QuorumController.java:179)\r\n        at org.apache.kafka.controller.QuorumController$ControllerWriteEvent.complete(QuorumController.java:874)\r\n        at org.apache.kafka.controller.QuorumController$ControllerWriteEvent.handleException(QuorumController.java:864)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventContext.completeWithException(KafkaEventQueue.java:153)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventContext.run(KafkaEventQueue.java:142)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventHandler.handleEvents(KafkaEventQueue.java:215)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventHandler.run(KafkaEventQueue.java:186)\r\n        at java.base/java.lang.Thread.run(Thread.java:840)\r\n {code}",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-13",
+    "todo"
+   ],
+   [
+    "2024-08-16",
+    "doing"
+   ],
+   [
+    "2024-08-17",
+    "review"
+   ],
+   [
+    "2024-08-20",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17333",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17333",
+  "title": "KRaft notifies the controller of leadership too early",
+  "text": "After a crash the old leader stayed as leader on disk:\r\n{code:java}\r\n$ cat ../__cluster_metadata-0/quorum-state\r\n{\"leaderId\":2,\"leaderEpoch\":77,\"votedId\":-1,\"votedDirectoryId\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"data_version\":1}\r\n{code}\r\nWhile the rest of the qourum move on from epoch 77:\r\n{code:java}\r\n$ bin/kafka-metadata-quorum.sh --bootstrap-controller localhost:9093,localhost:9094,localhost:9095 describe --status\r\n[2024-08-16 14:03:14,897] WARN [AdminClient clientId=adminclient-1] Connection to node -2 (localhost/127.0.0.1:9094) could not be established. Node may not be available. (org.apache.kafka.clients.NetworkClient)\r\nClusterId:              kfalSizvRGOry-gExUTS5A\r\nLeaderId:               1\r\nLeaderEpoch:            78\r\nHighWatermark:          98479\r\n...\r\n{code}\r\nAfter restarting the failed controller it looks like the state machine is notified that it is leader. This should not happen.\r\n{code:java}\r\n[2024-08-16 14:22:22,502] DEBUG [RaftManager id=2] Notifying listener org.apache.kafka.controller.QuorumController$QuorumMetaLogListener@22148336 of leader change LeaderAndEpoch(leaderId=OptionalInt[2], epoch=77) (org.apache.kafka.raft.KafkaRaftClient)\r\n[2024-08-16 14:22:22,508] INFO [controller-2-ThrottledChannelReaper-Fetch]: Starting (kafka.server.ClientQuotaManager$ThrottledChannelReaper)\r\n[2024-08-16 14:22:22,508] INFO [controller-2-ThrottledChannelReaper-Produce]: Starting (kafka.server.ClientQuotaManager$ThrottledChannelReaper)\r\n[2024-08-16 14:22:22,508] TRACE [RaftManager id=2] Received inbound message InboundResponse(correlationId=0, data=EndQuorumEpochResponseData(errorCode=0, topics=[TopicData(topicName='__cluster_metadata', partitions=[PartitionData(partitionIndex=0, errorCode=74, leaderId=3, leaderEpoch=79)])], nodeEndpoints=[NodeEndpoint(nodeId=3, host='localhost', port=9095)]), source=localhost:9093 (id: 1 rack: null)) (org.apache.kafka.raft.KafkaRaftClient)\r\n[2024-08-16 14:22:22,509] TRACE Writing tmp quorum state /tmp/kraft-controller-2-logs/__cluster_metadata-0/quorum-state.tmp (org.apache.kafka.raft.FileQuorumStateStore)\r\n[2024-08-16 14:22:22,510] ERROR Encountered fatal fault: exception while renouncing leadership (org.apache.kafka.server.fault.ProcessTerminatingFaultHandler)\r\njava.lang.IllegalStateException: Attempt to resign by a non-voter\r\n        at org.apache.kafka.raft.KafkaRaftClient.resign(KafkaRaftClient.java:3359)\r\n        at org.apache.kafka.controller.QuorumController.renounce(QuorumController.java:1263)\r\n        at org.apache.kafka.controller.QuorumController.handleEventException(QuorumController.java:544)\r\n        at org.apache.kafka.controller.QuorumController.access$800(QuorumController.java:179)\r\n        at org.apache.kafka.controller.QuorumController$ControllerWriteEvent.complete(QuorumController.java:874)\r\n        at org.apache.kafka.controller.QuorumController$ControllerWriteEvent.handleException(QuorumController.java:864)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventContext.completeWithException(KafkaEventQueue.java:153)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventContext.run(KafkaEventQueue.java:142)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventHandler.handleEvents(KafkaEventQueue.java:215)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventHandler.run(KafkaEventQueue.java:186)\r\n        at java.base/java.lang.Thread.run(Thread.java:840)  {code}\r\nWhile restarting a controller that was leader after a crash the controller gets notify of leadership. This is not correct. The controller should only get notified once it has reached the high-watermark.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-13",
+    "todo"
+   ],
+   [
+    "2024-08-16",
+    "doing"
+   ],
+   [
+    "2024-08-16",
+    "review"
+   ],
+   [
+    "2024-08-21",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17339",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17339",
+  "title": "LocalLogManager should support RaftClient#schedulePreparedAppend",
+  "text": "",
+  "status": "In Progress",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-13",
+    "todo"
+   ],
+   [
+    "2024-11-27",
+    "doing"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-17426",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17426",
+  "title": "KRaft should fail if the directory id is not set",
+  "text": "",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-26",
+    "todo"
+   ],
+   [
+    "2024-08-26",
+    "doing"
+   ],
+   [
+    "2024-08-27",
+    "review"
+   ],
+   [
+    "2024-08-29",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17438",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17438",
+  "title": "Fix raft/README.md to use kraft.version 1",
+  "text": "Need to upated both raft/README.md and raft/config/kraft.properties. Making sure that it works of course.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2024-08-28",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-17517",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17517",
+  "title": "Fix and document the kraft metrics in ops.html",
+  "text": "",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2024-09-10",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-17576",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17576",
+  "title": "Fix all references to kraft/server.properties to use reconfig-server.properties",
+  "text": "When this issue was created these are all of the places where server.properties is referenced:\r\n{code:java}\r\nrg \"kraft\\/.*.properties\"\r\ndocker/native/Dockerfile\r\n66:COPY --chown=appuser:root --from=build-native-image /app/kafka/config/kraft/server.properties /etc/kafka/docker/docs/quickstart.html\r\n59:        <pre><code class=\"language-bash\">$ bin/kafka-storage.sh format --standalone -t $KAFKA_CLUSTER_ID -c config/kraft/reconfig-server.properties</code></pre>\r\n62:        <pre><code class=\"language-bash\">$ bin/kafka-server-start.sh config/kraft/reconfig-server.properties</code></pre>docker/docker_official_images/3.7.0/jvm/Dockerfile\r\n81:    cp /opt/kafka/config/kraft/server.properties /etc/kafka/docker/server.properties; \\docker/docker_official_images/3.7.0/jvm/jsa_launch\r\n20:KAFKA_JVM_PERFORMANCE_OPTS=\"-XX:ArchiveClassesAtExit=storage.jsa\" opt/kafka/bin/kafka-storage.sh format -t $KAFKA_CLUSTER_ID -c opt/kafka/config/kraft/server.properties\r\n22:KAFKA_JVM_PERFORMANCE_OPTS=\"-XX:ArchiveClassesAtExit=kafka.jsa\" opt/kafka/bin/kafka-server-start.sh opt/kafka/config/kraft/server.properties &docker/jvm/Dockerfile\r\n81:    cp /opt/kafka/config/kraft/server.properties /etc/kafka/docker/server.properties; \\docker/jvm/jsa_launch\r\n20:KAFKA_JVM_PERFORMANCE_OPTS=\"-XX:ArchiveClassesAtExit=storage.jsa\" opt/kafka/bin/kafka-storage.sh format -t $KAFKA_CLUSTER_ID -c opt/kafka/config/kraft/server.properties\r\n22:KAFKA_JVM_PERFORMANCE_OPTS=\"-XX:ArchiveClassesAtExit=kafka.jsa\" opt/kafka/bin/kafka-server-start.sh opt/kafka/config/kraft/server.properties &README.md\r\n98:    ./bin/kafka-storage.sh format -t $KAFKA_CLUSTER_ID -c config/kraft/server.properties\r\n99:    ./bin/kafka-server-start.sh config/kraft/server.propertiesdocs/streams/quickstart.html\r\n133:<pre><code class=\"language-bash\">$ bin/kafka-storage.sh format -t $KAFKA_CLUSTER_ID -c config/kraft/server.properties</code></pre>\r\n139:<pre><code class=\"language-bash\">$ bin/kafka-server-start.sh config/kraft/server.properties</code></pre>\r\n {code}",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-09-18",
+    "todo"
+   ],
+   [
+    "2024-11-07",
+    "done"
+   ]
+  ],
+  "shipped": "2025-03-18"
+ },
+ {
+  "key": "KAFKA-17700",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17700",
+  "title": "Override the follower's leader endpoint by preferring BEGIN_QUORUM_EPOCH",
+  "text": "",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2024-10-03",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-17973",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17973",
+  "title": "Relax Restriction for Voters Set Change",
+  "text": "Relax the voter set change validation that exists in AK. A voter set can only change by at most one voter before. ",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-11-09",
+    "todo"
+   ],
+   [
+    "2024-12-19",
+    "review"
+   ],
+   [
+    "2025-01-13",
+    "done"
+   ]
+  ],
+  "shipped": "2025-03-18"
+ },
+ {
+  "key": "KAFKA-18385",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-18385",
+  "title": "maybeHandleCommonResponse doesn't seem to handle all cases",
+  "text": "It is possible for a replica to know the leader id but not the leader's endpoint. This can happen when the replica restart and the voter set that includes the leader has not bee replicated in the log.\r\n\r\nIn this case the replica will start as unattached with a leader id. In unattached it will send FETCH request to the bootstrap servers until a bootstrap server provides the leader id and leader's endpoint in the FETCH response.\r\n\r\nThis response is supposed to be handled by maybeHandleCommonResponse but this logic doesn't seem correct:\r\n{code:java}\r\n          } else if (epoch == quorum.epoch()\r\n              && leaderId.isPresent()\r\n              && !quorum.hasLeader()) {              // Since we are transitioning to Follower, we will only forward the\r\n              // request to the handler if there is no error. Otherwise, we will let\r\n              // the request be retried immediately (if needed) after the transition.\r\n              // This handling allows an observer to discover the leader and append\r\n              // to the log in the same Fetch request.\r\n              transitionToFollower(epoch, leaderId.getAsInt(), leaderEndpoints, currentTimeMs);\r\n              if (error == Errors.NONE) {\r\n                  return Optional.empty();\r\n              } else {\r\n                  return Optional.of(value: true);\r\n              }\r\n } {code}\r\nOne possible fix is to check if the locally known leader endpoints is empty in the predicate for the if expression.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2024-12-31",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-18774",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-18774",
+  "title": "Enhance the docs of adding/removing dynamic voter",
+  "text": "in the section \"Add New Controller\" ([https://kafka.apache.org/documentation/#kraft_reconfig_add)] (and subsequent \"Remove Controller\") ,  we should remind users that the node running the command must be able to access the metadata folder defined by the `controller.properties`",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2025-02-11",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-18775",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-18775",
+  "title": "MetadataQuorumCommand `add-controller`/`remove-controller` should get directory id and endpoint by Admin",
+  "text": "Currently, users are required to provide controller.properties to the MetadataQuorumCommand. This necessitates the MetadataQuorumCommand to parse the config to obtain the metadata local path and endpoint for adding or removing voters. This approach has several drawbacks:\r\n\r\n1. Limited Accessibility: The node executing the tool must have direct access to the metadata path of the node being added or removed. This restricts the ability to use node A to manage node B, as node A may not have access to the metadata folder on node B.\r\n2. Dependency on Node Configuration: The tool requires access to the configuration of the node being managed\r\n\r\nHowever, the essential information for these operations – the \"directory UUID\" and the \"endpoints\" – can be obtained through the Admin API.\r\n\r\n1. The Admin#describeMetadataQuorum method can provide the directory UUID.\r\n2. The Admin#describeConfigs method, utilizing the bootstrap.controller address, can be used to retrieve the necessary endpoints.\r\n\r\nBased on this observation, I propose a new, simplified approach for adding/removing voters using the MetadataQuorumCommand.\r\n\r\n```\r\nbin/kafka-metadata-quorum --bootstrap-controller localhost:9092 add-controller --controller-id <id>\r\n```\r\nThis not only simplifies the command line but also enables us to run it on different nodes.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2025-02-11",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-18865",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-18865",
+  "title": "Improve KRaft handling of kraft.version",
+  "text": "Handling of kraft.version is a bit tricky.\r\n\r\nThe kraft.version that is exposed by the kraft client is potentially an uncommitted value.\r\n\r\nIn some cases kraft is interested in the latest value (irrespective of committed vs uncommitted) but in some case kraft should use the latest commit value.\r\n\r\nFor example, kraft should use the latest committed value when exposing it outside of the kraft client and when determining which version of quorum-state to serialize and persist. But KRaft should use the latest value (irrespective of committed vs uncommitted) when determining which control version to persist to the log itself.\r\n * Uses of latest version\r\n ** Most of kraft internal logic. E.g. went to write VotersRecord\r\n ** Controller's use of kraft version. Needed to fence or deny registration that don't support the latest version\r\n * Uses of committed version\r\n ** ApiVersion response\r\n ** Version to use when writing quorum-state file",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2025-02-26",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-19021",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-19021",
+  "title": "Broker should not be allowed to be promoted to controller",
+  "text": "It is possible for the user to add broker as a controller by using \"kafka-metadata-quorum add-controller\". This can be fixed by having the controller check the set of RPC exposed in the ApiVersion response.\r\n\r\nThe leader already makes a call to ApiVersion to check the kraft.version of the new controller. The leader should extend this check to make sure that the node also supports all of the KRaft RPCs. That includes Vote, FetchSnapshot, BeginQuorum, EndQuorum, etc.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2025-03-20",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-19078",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-19078",
+  "title": "Implement automatic controller addition to cluster metadata partition",
+  "text": "Feature design: https://cwiki.apache.org/confluence/pages/viewpage.action?pageId=217391519#KIP853:KRaftControllerMembershipChanges-Controllerautojoining",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2025-04-02",
+    "todo"
+   ],
+   [
+    "2025-08-13",
+    "done"
+   ]
+  ],
+  "shipped": "2026-02-17"
+ },
+ {
+  "key": "KAFKA-19108",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-19108",
+  "title": "Consider improving the UI when describing static voters",
+  "text": "The kafka-metadata-quorum describe tool prints the zero UUID the controller cluster is statically configured.\r\n{code:java}\r\nkafka-metadata-quorum --bootstrap-server ...  describe --replication\r\nNodeId  DirectoryId             LogEndOffset    Lag     LastFetchTimestamp      LastCaughtUpTimestamp   Status\r\n2       AAAAAAAAAAAAAAAAAAAAAA  44871305        0       1743659446547           1743659446547           Leader\r\n1       AAAAAAAAAAAAAAAAAAAAAA  44871305        0       1743659446184           1743659446184           Follower\r\n3       AAAAAAAAAAAAAAAAAAAAAA  44871305        0       1743659446184           1743659446184           Follower\r\n1002    5vgiCabs9tK9OPvBRIdDDA  44871305        0       1743659446183           1743659446183           Observer\r\n1001    Ar8bDr3xvE5biu8dzZyWJg  44871305        0       1743659446183           1743659446183           Observer\r\n1003    _PzCB3U28DKYkW3QkY_Clg  44871305        0       1743659446183           1743659446183           Observer {code}\r\nIt does this because for static controllers there is no directory id in the voter set. The leader knows the voters directory id because it is included in the FETCH request. Consider storing this information in the leader's in-memory state and printing it when requesting the replication status.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2025-04-08",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-19109",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-19109",
+  "title": "Don't print null in kafka-metadata-quorum describe status",
+  "text": "The kafka-metadata-quorum describe --status command prints null for the directory id when the controller cluster is statically configured:\r\n{code:java}\r\n kafka-metadata-quorum --bootstrap-controller ... describe --status\r\n\r\nClusterId:              MkU3OEVBNTcwNTJENDM2Qk\r\nLeaderId:               2\r\nLeaderEpoch:            1\r\nHighWatermark:          959\r\nMaxFollowerLag:         0\r\nMaxFollowerLagTimeMs:   0\r\nCurrentVoters:          [{\"id\": 2, \"directoryId\": null, \"endpoints\": [\"CONTROLLER://controller:9093\"]}]\r\nCurrentObservers:       [{\"id\": 1, \"directoryId\": \"JEOuQuzpox9xlDU0T69OWw\"}]{code}\r\nIt is probably better to instead print the default or zero UUID or don't print the directory id field at all.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2025-04-08",
+    "todo"
+   ],
+   [
+    "2025-04-23",
+    "doing"
+   ],
+   [
+    "2025-05-10",
+    "done"
+   ]
+  ],
+  "shipped": "2025-09-02"
+ },
+ {
+  "key": "KAFKA-19142",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-19142",
+  "title": "TestKitNodes doesn't bootstrap KIP-853 correctly",
+  "text": "In some tests in KRaftClusterTest the kraft version is configured using the TestKitNodes#setFeatureLevel method. That doesn't properly bootstrap a KIP-853 cluster since it records the kraft version using FeatureLevelRecord instead of KRaftVersion control record.\r\n\r\nAny time the kraft.version is 1, it must be guaranteed that the voter set is also persisted in the partition.\r\n\r\nTake a look at `RaftClientTestContext#testDescribeKRaftVersion` for an example on how to configure a cluster with kraft version 1.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2025-04-14",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-19175",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-19175",
+  "title": "Test that KafkaRaftClient property handle all of the leader and leader endpoints in RPC responses",
+  "text": "",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2025-04-18",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-19184",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-19184",
+  "title": "Document kraft version upgrade",
+  "text": "Add specific documentation for how to upgrade from kraft version 0 to 1. Needs to include:\r\n # Configuration changes before the upgrade\r\n # Upgrade command\r\n # Configuration changes after the upgrade",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2025-04-21",
+    "todo"
+   ],
+   [
+    "2025-06-30",
+    "doing"
+   ],
+   [
+    "2025-06-30",
+    "review"
+   ],
+   [
+    "2025-07-09",
+    "done"
+   ]
+  ],
+  "shipped": "2025-09-02"
+ },
+ {
+  "key": "KAFKA-14077",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-14077",
+  "title": "KRaft should support recovery from failed disk",
+  "text": "If one of the nodes in the metadata quorum has a disk failure, there is no way currently to safely bring the node back into the quorum. When we lose disk state, we are at risk of losing committed data even if the failure only affects a minority of the cluster.\r\n\r\nHere is an example. Suppose that a metadata quorum has 3 members: v1, v2, and v3. Initially, v1 is the leader and writes a record at offset 1. After v2 acknowledges replication of the record, it becomes committed. Suppose that v1 fails before v3 has a chance to replicate this record. As long as v1 remains down, the raft protocol guarantees that only v2 can become leader, so the record cannot be lost. The raft protocol expects that when v1 returns, it will still have that record, but what if there is a disk failure, the state cannot be recovered and v1 participates in leader election? Then we would have committed data on a minority of the voters. The main problem here concerns how we recover from this impaired state without risking the loss of this data.\r\n\r\nConsider a naive solution which brings v1 back with an empty disk. Since the node has lost is prior knowledge of the state of the quorum, it will vote for any candidate that comes along. If v3 becomes a candidate, then it will vote for itself and it just needs the vote from v1 to become leader. If that happens, then the committed data on v2 will become lost.\r\n\r\nThis is just one scenario. In general, the invariants that the raft protocol is designed to preserve go out the window when disk state is lost. For example, it is also possible to contrive a scenario where the loss of disk state leads to multiple leaders. There is a good reason why raft requires that any vote cast by a voter is written to disk since otherwise the voter may vote for different candidates in the same epoch.\r\n\r\nMany systems solve this problem with a unique identifier which is generated automatically and stored on disk. This identifier is then committed to the raft log. If a disk changes, we would see a new identifier and we can prevent the node from breaking raft invariants. Then recovery from a failed disk requires a quorum reconfiguration. We need something like this in KRaft to make disk recovery possible.\r\n\r\n \r\n\r\n ",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2022-07-14",
+    "todo"
+   ],
+   [
+    "2024-11-12",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17608",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17608",
+  "title": "KRaft controller crashes when leader is removed from quorum",
+  "text": "After removing the active controller with:\r\n{code:java}\r\nbin/kafka-metadata-quorum.sh --command-config config/kraft/controller2.properties --bootstrap-controller localhost:9093 remove-controller --controller-id 1 --controller-directory-id XvLXb0JPTSKRfsy9t47l-Q\r\nRemoved  KRaft controller 1 with directory id XvLXb0JPTSKRfsy9t47l-Q\r\n{code}\r\nThe active controller fails with:\r\n{code:java}\r\n[2024-09-25 17:35:35,287] ERROR Encountered fatal fault: exception while renouncing leadership (org.apache.kafka.server.fault.ProcessTerminatingFaultHandler)\r\njava.lang.RuntimeException: Unable to reset to last stable offset 11. No in-memory snapshot found for this offset.\r\n        at org.apache.kafka.controller.OffsetControlManager.deactivate(OffsetControlManager.java:268)\r\n        at org.apache.kafka.controller.QuorumController.renounce(QuorumController.java:1281)\r\n        at org.apache.kafka.controller.QuorumController$QuorumMetaLogListener.lambda$handleLeaderChange$2(QuorumController.java:1177)\r\n        at org.apache.kafka.controller.QuorumController$QuorumMetaLogListener.lambda$appendRaftEvent$3(QuorumController.java:1201)\r\n        at org.apache.kafka.controller.QuorumController$ControllerEvent.run(QuorumController.java:585)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventContext.run(KafkaEventQueue.java:132)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventHandler.handleEvents(KafkaEventQueue.java:215)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventHandler.run(KafkaEventQueue.java:186)\r\n        at java.base/java.lang.Thread.run(Thread.java:840)\r\n {code}",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-09-25",
+    "todo"
+   ],
+   [
+    "2024-09-26",
+    "review"
+   ],
+   [
+    "2024-09-26",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17752",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17752",
+  "title": "Contoller crashes when removed if it is an initial controller",
+  "text": "Hey,\r\n\r\nTested using 3.9.0 RC0. The issue only affects kraft.\r\n\r\nIt seems that \"kafka-metadata-quorum.sh remove-controller\" causes the removed controller to crash if it is one of the controllers specified using \"--initial-controllers \"\r\n\r\nSteps to reproduce:\r\n\r\nClean up and setup the environment\r\n\r\nrm -rf /tmp/controllers && \\\r\nmkdir -p /tmp/controllers/c1 && \\\r\nmkdir -p /tmp/controllers/c2 && \\\r\nmkdir -p /tmp/controllers/c3\r\n\r\nexport KAFKA_HOME=<your_kafka_3_9_home>\r\n\r\nFormat the controllers\r\n\r\n$KAFKA_HOME/bin/kafka-storage.sh format --cluster-id 00000000-0000-0000-0000-000000000001 --initial-controllers 1001@localhost:10001:AAAAAAAAAAEAAAAAAAAAAA,1002@localhost:10002:AAAAAAAAAAEAAAAAAAAAAA,1003@localhost:10003:AAAAAAAAAAEAAAAAAAAAAA --config c1.properties\r\n$KAFKA_HOME/bin/kafka-storage.sh format --cluster-id 00000000-0000-0000-0000-000000000001 --initial-controllers 1001@localhost:10001:AAAAAAAAAAEAAAAAAAAAAA,1002@localhost:10002:AAAAAAAAAAEAAAAAAAAAAA,1003@localhost:10003:AAAAAAAAAAEAAAAAAAAAAA --config c2.properties\r\n$KAFKA_HOME/bin/kafka-storage.sh format --cluster-id 00000000-0000-0000-0000-000000000001 --initial-controllers 1001@localhost:10001:AAAAAAAAAAEAAAAAAAAAAA,1002@localhost:10002:AAAAAAAAAAEAAAAAAAAAAA,1003@localhost:10003:AAAAAAAAAAEAAAAAAAAAAA --config c3.properties\r\n\r\nStart the controllers, in separate terminals\r\n\r\n$KAFKA_HOME/bin/kafka-run-class.sh -name kafkaService kafka.Kafka c1.properties\r\n$KAFKA_HOME/bin/kafka-run-class.sh -name kafkaService kafka.Kafka c2.properties\r\n$KAFKA_HOME/bin/kafka-run-class.sh -name kafkaService kafka.Kafka c3.properties\r\n\r\nRemove a controller:\r\n\r\n$KAFKA_HOME/bin/kafka-metadata-quorum.sh --bootstrap-controller localhost:10001,localhost:10002,localhost:10003,localhost:10004 remove-controller --controller-id 1001 --controller-directory-id AAAAAAAAAAEAAAAAAAAAAA\r\n\r\nThe process crashes with the following error:\r\n\r\n[2024-10-09 15:19:15,574] ERROR Encountered fatal fault: exception while renouncing leadership (org.apache.kafka.server.fault.ProcessTerminatingFaultHandler)\r\njava.lang.RuntimeException: Unable to reset to last stable offset 55. No in-memory snapshot found for this offset.\r\n        at org.apache.kafka.controller.OffsetControlManager.deactivate(OffsetControlManager.java:268)\r\n        at org.apache.kafka.controller.QuorumController.renounce(QuorumController.java:1281)\r\n        at org.apache.kafka.controller.QuorumController.handleEventException(QuorumController.java:552)\r\n        at org.apache.kafka.controller.QuorumController.access$800(QuorumController.java:180)\r\n        at org.apache.kafka.controller.QuorumController$ControllerWriteEvent.complete(QuorumController.java:885)\r\n        at org.apache.kafka.controller.QuorumController$ControllerWriteEvent.handleException(QuorumController.java:875)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventContext.completeWithException(KafkaEventQueue.java:153)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventContext.run(KafkaEventQueue.java:142)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventHandler.handleEvents(KafkaEventQueue.java:215)\r\n        at org.apache.kafka.queue.KafkaEventQueue$EventHandler.run(KafkaEventQueue.java:186)\r\n        at java.base/java.lang.Thread.run(Thread.java:840)\r\n\r\nIf the process that died is restarted it joins the cluster and becomes on observer, as expected.\r\n\r\nThe crash doesn't happen in a slightly different case, exact steps missing. But the idea is this:\r\n1. Create a 3-controller cluster as above\r\n2. Format and start a 4rd controller. \r\n3. Add the 4th controller as a voter.\r\n4. Remove the 4th controller to make it an observer. It becomes observer as expected.\r\n\r\nBecause this case works, I'm guessing the crash is somehow related to the controller being one of the initial controllers.\r\n\r\nI didn't dig deeper on why the crash occurs.",
+  "status": "Open",
+  "assigned": false,
+  "history": [
+   [
+    "2024-10-09",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-17794",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17794",
+  "title": "kafka-storage format must require KIP-853 flags unless controller.quorum.voters is set",
+  "text": "kafka-storage format must require KIP-853 flags unless controller.quorum.voters is set",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-10-14",
+    "todo"
+   ],
+   [
+    "2024-10-21",
+    "done"
+   ]
+  ],
+  "shipped": "2024-11-07"
+ },
+ {
+  "key": "KAFKA-17966",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17966",
+  "title": "Controller replacement does not support scaling up before scaling down",
+  "text": "In KRaft, complex quorum changes are implemented as a series of single-controller changes. In this case, it is preferable to add controllers before removing controllers. For example, to replace a controller in a three-controller cluster, adding one controller and then removing the other allows the system to handle one controller failure at all times throughout the whole process. This is currently not possible, as it leads to DuplicateVoterException, so you are forced to do a scale down, followed by a scale up.\r\n\r\nExample:\r\n\r\nThe operator can replace a failed disk with a new one. The replaced disk needs to be formatted with a new directory ID.\r\n\r\n{code}\r\n$ CLUSTER_ID=\"$(bin/kafka-cluster.sh cluster-id --bootstrap-server localhost:9092 | awk -F': ' '{print $2}')\"\r\n\r\n$ bin/kafka-storage.sh format \\\r\n  --config /opt/kafka/server2/config/server.properties \\\r\n  --cluster-id \"$CLUSTER_ID\" \\\r\n  --no-initial-controllers \\\r\n  --ignore-formatted\r\nFormatting metadata directory /opt/kafka/server2/metadata with metadata.version 3.9-IV0.\r\n{code}\r\n\r\nAfter restarting the controller, the quorum will have two nodes with ID two: the original incarnation with a failed disk and an ever growing lag and follower status, plus a new one with a different directory ID and observer status.\r\n\r\n{code}\r\n$ bin/kafka-metadata-quorum.sh --bootstrap-controller localhost:8000 describe --re --hu\r\nNodeId\tDirectoryId           \tLogEndOffset\tLag\tLastFetchTimestamp\tLastCaughtUpTimestamp\tStatus \t \r\n0     \tpbvuBlaTTwKRxS5NLJwRFQ\t535         \t0  \t6 ms ago          \t6 ms ago             \tLeader \t \r\n1     \tQjRpFtVDTtCa8OLXiSbmmA\t535         \t0  \t283 ms ago        \t283 ms ago           \tFollower    \r\n2     \tslcsM5ZAR0SMIF_u__MAeg\t407         \t128\t63307 ms ago      \t63802 ms ago         \tFollower    \r\n2     \twrqMDI1WDsqaooVSOtlgYw\t535         \t0  \t281 ms ago        \t281 ms ago           \tObserver    \r\n8     \taXLz3ixjqzXhCYqKHRD4WQ\t535         \t0  \t284 ms ago        \t284 ms ago           \tObserver    \r\n7     \tKCriHQZm3TlxvEVNgyWKJw\t535         \t0  \t284 ms ago        \t284 ms ago           \tObserver    \r\n9     \tv5nnIwK8r0XqjyqlIPW-aw\t535         \t0  \t284 ms ago        \t284 ms ago           \tObserver\r\n{code}\r\n\r\nOnce the new controller is in sync with the leader, we try to do a scale up.\r\n\r\n{code}\r\n$ bin/kafka-metadata-quorum.sh \\\r\n  --bootstrap-controller localhost:8000 \\\r\n  --command-config /opt/kafka/server2/config/server.properties \\\r\n  add-controller\r\norg.apache.kafka.common.errors.DuplicateVoterException: The voter id for ReplicaKey(id=2, directoryId=Optional[u7e_mCmg0VAIz0zuAOcraA]) is already part of the set of voters [ReplicaKey(id=0, directoryId=Optional[PbEthh6mR8iVNizvUTUVFw]), ReplicaKey(id=1, directoryId=Optional[kIpbbU79QaCIIiOLOyCjJg]), ReplicaKey(id=2, directoryId=Optional[2ab0gajpS5aUf5d-2Jw02w])].\r\njava.util.concurrent.ExecutionException: org.apache.kafka.common.errors.DuplicateVoterException: The voter id for ReplicaKey(id=2, directoryId=Optional[u7e_mCmg0VAIz0zuAOcraA]) is already part of the set of voters [ReplicaKey(id=0, directoryId=Optional[PbEthh6mR8iVNizvUTUVFw]), ReplicaKey(id=1, directoryId=Optional[kIpbbU79QaCIIiOLOyCjJg]), ReplicaKey(id=2, directoryId=Optional[2ab0gajpS5aUf5d-2Jw02w])].\r\n\tat java.base/java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:396)\r\n\tat java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2073)\r\n\tat org.apache.kafka.common.internals.KafkaFutureImpl.get(KafkaFutureImpl.java:165)\r\n\tat org.apache.kafka.tools.MetadataQuorumCommand.handleAddController(MetadataQuorumCommand.java:431)\r\n\tat org.apache.kafka.tools.MetadataQuorumCommand.execute(MetadataQuorumCommand.java:147)\r\n\tat org.apache.kafka.tools.MetadataQuorumCommand.mainNoExit(MetadataQuorumCommand.java:81)\r\n\tat org.apache.kafka.tools.MetadataQuorumCommand.main(MetadataQuorumCommand.java:76)\r\nCaused by: org.apache.kafka.common.errors.DuplicateVoterException: The voter id for ReplicaKey(id=2, directoryId=Optional[u7e_mCmg0VAIz0zuAOcraA]) is already part of the set of voters [ReplicaKey(id=0, directoryId=Optional[PbEthh6mR8iVNizvUTUVFw]), ReplicaKey(id=1, directoryId=Optional[kIpbbU79QaCIIiOLOyCjJg]), ReplicaKey(id=2, directoryId=Optional[2ab0gajpS5aUf5d-2Jw02w])].\r\n{code}\r\n\r\n",
+  "status": "Resolved, Feedback Received",
+  "assigned": false,
+  "history": [
+   [
+    "2024-11-08",
+    "todo"
+   ],
+   [
+    "2025-04-01",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-17996",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-17996",
+  "title": "kafka-metadata-quorum.sh add-controller cause the new added controller to crash with java.lang.IllegalArgumentException",
+  "text": "`kafka-metadata-quorum.sh --bootstrap-server 127.0.0.1:9092 --command-config controller.properties add-controller` update the metadata successfully and if I ran `kafka-metadata-quorum.sh --bootstrap-server 127.0.0.1:9092 describe --status` I can see the new controller get upgraded from observer to voter.\r\nHowever the new added controller crashes immediately once we ran `add-controller` with `java.lang.IllegalArgumentException`\r\n\r\n```\r\n2024-11-12 14:38:21 java.lang.IllegalArgumentException: Unexpected type for requestData: UpdateRaftVoterRequestData(clusterId='3zaK3YKRQtm3deDECgnj3w', currentLeaderEpoch=1, voterId=204, voterDirectoryId=VnSWz2WLHLz6xiY9lA2Z9g, listeners=[Listener(name='CONTROLLER', host='controller-4', port=9093)], kRaftVersionFeature=KRaftVersionFeature(minSupportedVersion=0, maxSupportedVersion=1))\r\n2024-11-12 14:38:21     at org.apache.kafka.raft.KafkaNetworkChannel.buildRequest(KafkaNetworkChannel.java:194)\r\n2024-11-12 14:38:21     at org.apache.kafka.raft.KafkaNetworkChannel.send(KafkaNetworkChannel.java:119)\r\n2024-11-12 14:38:21     at org.apache.kafka.raft.KafkaRaftClient.maybeSendRequest(KafkaRaftClient.java:2664)\r\n2024-11-12 14:38:21     at org.apache.kafka.raft.KafkaRaftClient.maybeSendUpdateVoterRequest(KafkaRaftClient.java:3116)\r\n2024-11-12 14:38:21     at org.apache.kafka.raft.KafkaRaftClient.pollFollowerAsVoter(KafkaRaftClient.java:3042)\r\n2024-11-12 14:38:21     at org.apache.kafka.raft.KafkaRaftClient.pollFollower(KafkaRaftClient.java:3022)\r\n2024-11-12 14:38:21     at org.apache.kafka.raft.KafkaRaftClient.pollCurrentState(KafkaRaftClient.java:3157)\r\n2024-11-12 14:38:21     at org.apache.kafka.raft.KafkaRaftClient.poll(KafkaRaftClient.java:3299)\r\n2024-11-12 14:38:21     at org.apache.kafka.raft.KafkaRaftClientDriver.doWork(KafkaRaftClientDriver.java:64)\r\n2024-11-12 14:38:21     at org.apache.kafka.server.util.ShutdownableThread.run(ShutdownableThread.java:136)\r\n```",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-11-12",
+    "todo"
+   ],
+   [
+    "2024-11-12",
+    "doing"
+   ],
+   [
+    "2024-11-15",
+    "todo"
+   ],
+   [
+    "2025-04-09",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-18028",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-18028",
+  "title": "the effective kraft version of `--no-initial-controllers` should be 1 rather than 0",
+  "text": "`hasDynamicQuorum`  only considers the `initialControllers` [0], which is configured when either `initial-controllers` or `standalone` is specified. It will result in the following unexpected behaviors:\r\n\r\n1. Using the `no-initial-controllers` configuration get `kraft.version=0`\r\n2. This leads to a command error when executing `no-initial-controllers --feature kraft.version=1`\r\n\r\n{quote}\r\nCannot set kraft.version to 1 unless KIP-853 configuration is present. Try removing the --feature flag for kraft.version.\r\n{quote}\r\n\r\n\r\nThis issue is minor because no record is written for no-initial-controllers.\r\n\r\n[0] https://github.com/apache/kafka/blob/trunk/metadata/src/main/java/org/apache/kafka/metadata/storage/Formatter.java#L343",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-11-17",
+    "todo"
+   ],
+   [
+    "2024-11-17",
+    "doing"
+   ],
+   [
+    "2024-11-26",
+    "done"
+   ]
+  ],
+  "shipped": "2025-03-18"
+ },
+ {
+  "key": "KAFKA-18059",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-18059",
+  "title": "kafka-metadata-quorum.sh add-controller subcommand can't recognize argument --config",
+  "text": "In [KIP-853|https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes], it uses following command as adding controller example.\r\n{noformat}\r\nkafka-metadata-quorum --bootstrap-server <endpoints> add-controller --config controller.properties\r\n{noformat}\r\nHowever, it returns \"kafka-metadata-quorum: error: unrecognized arguments: 'config'\". In MetadataQuorumCommand, the \"command-config\" description is \"Property file containing configs to be passed to Admin Client.\". It's *not* controller property file. We should either update description of the \"command-config\", or update the MetadataQuorumCommand to align with KIP.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2024-11-21",
+    "todo"
+   ],
+   [
+    "2024-11-22",
+    "doing"
+   ],
+   [
+    "2024-11-22",
+    "done"
+   ]
+  ],
+  "shipped": "2025-03-18"
+ },
+ {
+  "key": "KAFKA-18602",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-18602",
+  "title": "Incorrect FinalizedVersionLevel reported for dynamic KRaft quorum.",
+  "text": "*Environment:*\r\n * Kafka Version: kafka_2.12-3.9.0\r\n * Cluster Setup: 3-node KRaft controller quorum\r\n * Configuration File: {{dynamic.prop}}\r\n{code:java}\r\nnode.id=1\r\ncontroller.quorum.bootstrap.servers=10.76.72.31:9093,10.76.72.32:9093,10.76.72.33:9093\r\nlisteners=CONTROLLER://:9093\r\nadvertised.listeners=CONTROLLER://10.76.72.31:9093\r\ncontroller.listener.names=CONTROLLER {code}\r\n \r\n\r\nh3. Steps to Reproduce\r\n # Set up a 3-node KRaft controller quorum with the following parameters:\r\n{{cluster_id=\"kr_0N6BSTUGeZdoBYBEpTQ\"}}\r\n{{controller_0_uuid=\"6fK9_aH-QAilLw-TBICXKw\"}}\r\n{{controller_1_uuid=\"twtzspDcQuOneF5cTtDMjQ\"}}\r\n{{controller_2_uuid=\"zytzspDcQuOneE5dTtDMjR\"}}\r\n # Format the storage on each controller node: \r\nkafka-storage.sh format --cluster-id ${cluster_id} --initial-controllers \"1@10.76.72.31:9093:${controller_0_uuid},2@10.76.72.32:9093:${controller_1_uuid},3@10.76.72.33:9093:${controller_2_uuid}\" --config config/kraft/dynamic.prop --feature kraft.version=1\r\n # Start the KRaft controllers.\r\n # Use the {{kafka-features.sh}} script to verify if the quorum is static or dynamic:\r\n\r\n./bin/kafka-features.sh --bootstrap-controller 10.76.72.31:9093 describe\r\nh3. Observed Behavior\r\n\r\nThe FinalizedVersionLevel for kraft.version is reported as 0, even though the established quorum is dynamic:\r\n{code:java}\r\n./bin/kafka-features.sh --bootstrap-controller 10.76.72.31:9093 describe\r\nFeature: kraft.version  SupportedMinVersion: 0  SupportedMaxVersion: 1  FinalizedVersionLevel: 0        Epoch: 6\r\nFeature: metadata.version       SupportedMinVersion: 3.0-IV1    SupportedMaxVersion: 3.9-IV0    FinalizedVersionLevel: 3.9-IV0 Epoch: 6 {code}\r\n * Dynamic quorum operations (e.g., adding/removing controllers) work as expected.\r\n * However, the verification script's output contradicts the expected behavior.\r\n\r\n * Reference: [Apache Kafka|https://kafka.apache.org/documentation/#static_versus_dynamic_kraft_quorums]",
+  "status": "In Progress",
+  "assigned": true,
+  "history": [
+   [
+    "2025-01-20",
+    "todo"
+   ],
+   [
+    "2025-01-23",
+    "doing"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-18979",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-18979",
+  "title": "kraft.version wrongly upgraded to 1 after upgrading to v4.0",
+  "text": "Since KAFKA-16538 is still not implemented, we don't support migration from static quorum to dynamic quorum so far.\r\n\r\nBased on the [doc|https://kafka.apache.org/40/documentation/#static_versus_dynamic_kraft_quorums], when using `controller.quorum.voters` in the config, it'll be \"static KRaft quorum\", and the `kraft.version` will be 0. But after upgrading to v4.0, it's wrongly upgraded to 1. Under the `kraft.version` is set to 1, the dynamic controller addition/removal will fail, which is confusing to users.\r\n\r\n \r\n\r\nSteps to reproduce:\r\n # start a 3.9 controller node with `controller.quorum.voters`, instead of `controller.quorum.bootstrap.servers`\r\n # Verify the `kraft.version` Finalized version is 0\r\n\r\n{code:java}\r\nbin/kafka-features.sh --bootstrap-controller localhost:9093 describe\r\nFeature: kraft.version    SupportedMinVersion: 0    SupportedMaxVersion: 1    FinalizedVersionLevel: 0    Epoch: 4\r\nFeature: metadata.version    SupportedMinVersion: 3.0-IV1    SupportedMaxVersion: 3.9-IV0    FinalizedVersionLevel: 3.9-IV0    Epoch: 4{code}\r\n # Upgrade to v4.0 following this [doc|https://kafka.apache.org/40/documentation/#upgrade_servers_4_0_0]\r\n\r\n{code:java}\r\nbin/kafka-features.sh --bootstrap-controller localhost:9093 upgrade --release-version 4.0\r\n\r\ngroup.version was upgraded to 1.\r\nkraft.version was upgraded to 1.\r\nmetadata.version was upgraded to 25.\r\ntransaction.version was upgraded to 2. {code}\r\n # Verify the `kraft.version` Finalized version is 1 now\r\n\r\n{code:java}\r\n./bin/kafka-features.sh --bootstrap-controller localhost:9093 describe                   \r\nFeature: eligible.leader.replicas.version    SupportedMinVersion: 0    SupportedMaxVersion: 1    FinalizedVersionLevel: 0    Epoch: 245\r\nFeature: group.version    SupportedMinVersion: 0    SupportedMaxVersion: 1    FinalizedVersionLevel: 1    Epoch: 245\r\nFeature: kraft.version    SupportedMinVersion: 0    SupportedMaxVersion: 1    FinalizedVersionLevel: 1    Epoch: 245\r\nFeature: metadata.version    SupportedMinVersion: 3.3-IV3    SupportedMaxVersion: 4.0-IV3    FinalizedVersionLevel: 4.0-IV3    Epoch: 245\r\nFeature: transaction.version    SupportedMinVersion: 0    SupportedMaxVersion: 2    FinalizedVersionLevel: 2    Epoch: 245{code}\r\n # Run dynamically controller addition/removal\r\n\r\n{code:java}\r\nbin/kafka-metadata-quorum.sh --command-config config/kraft/controller4.properties --bootstrap-controller localhost:9093 add-controller \r\norg.apache.kafka.common.errors.UnsupportedVersionException: Cluster doesn't support adding voter because the kraft.version feature is 0\r\njava.util.concurrent.ExecutionException: org.apache.kafka.common.errors.UnsupportedVersionException: Cluster doesn't support adding voter because the kraft.version feature is 0\r\n    at java.base/java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:396)\r\n    at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2073)\r\n    at org.apache.kafka.common.internals.KafkaFutureImpl.get(KafkaFutureImpl.java:155)\r\n    at org.apache.kafka.tools.MetadataQuorumCommand.handleAddController(MetadataQuorumCommand.java:432)\r\n    at org.apache.kafka.tools.MetadataQuorumCommand.execute(MetadataQuorumCommand.java:148)\r\n    at org.apache.kafka.tools.MetadataQuorumCommand.mainNoExit(MetadataQuorumCommand.java:81)\r\n    at org.apache.kafka.tools.MetadataQuorumCommand.main(MetadataQuorumCommand.java:76)\r\nCaused by: org.apache.kafka.common.errors.UnsupportedVersionException: Cluster doesn't support adding voter because the kraft.version feature is 0 {code}\r\n \r\n\r\n \r\n\r\n ",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2025-03-13",
+    "todo"
+   ],
+   [
+    "2025-03-13",
+    "doing"
+   ],
+   [
+    "2025-03-13",
+    "review"
+   ],
+   [
+    "2025-03-13",
+    "done"
+   ]
+  ],
+  "shipped": "2025-03-18"
+ },
+ {
+  "key": "KAFKA-18992",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-18992",
+  "title": "kafka-features.sh wronly output `upgraded kraft.version to 1`",
+  "text": "When using static quorum and upgraded to v4.0, the upgrade command showed `kraft.version was upgraded to 1.`, while the describe output is correctly showed the FinalizedVersionLevel is 0.\r\n\r\n \r\n{code:java}\r\n> bin/kafka-features.sh --bootstrap-server localhost:9094 upgrade --release-version 4.0\r\ngroup.version was upgraded to 1.\r\nkraft.version was upgraded to 1.\r\nmetadata.version was upgraded to 25.\r\ntransaction.version was upgraded to 2.\r\n\r\n\r\n> bin/kafka-features.sh --bootstrap-server localhost:9094 describe\r\nFeature: eligible.leader.replicas.version    SupportedMinVersion: 0    SupportedMaxVersion: 1    FinalizedVersionLevel: 0    Epoch: 3331\r\nFeature: group.version    SupportedMinVersion: 0    SupportedMaxVersion: 1    FinalizedVersionLevel: 1    Epoch: 3331\r\nFeature: kraft.version    SupportedMinVersion: 0    SupportedMaxVersion: 1    FinalizedVersionLevel: 0    Epoch: 3331\r\nFeature: metadata.version    SupportedMinVersion: 3.3-IV3    SupportedMaxVersion: 4.0-IV3    FinalizedVersionLevel: 4.0-IV3    Epoch: 3331\r\nFeature: transaction.version    SupportedMinVersion: 0    SupportedMaxVersion: 2    FinalizedVersionLevel: 2    Epoch: 3331 {code}",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2025-03-15",
+    "todo"
+   ],
+   [
+    "2025-03-17",
+    "doing"
+   ],
+   [
+    "2025-04-24",
+    "done"
+   ]
+  ],
+  "shipped": "2025-09-02"
+ },
+ {
+  "key": "KAFKA-19850",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-19850",
+  "title": "KRaft voter auto join will add a removed voter immediately",
+  "text": "In v4.2.0, we are able to auto join a controller with the configuration `controller.quorum.auto.join.enable=true` set ([KIP-853|https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes#KIP853:KRaftControllerMembershipChanges-Controllerautojoining](KAFKA-19078)). This is a good improvement for controller addition, but it has a UX issue, which is that when a controller is removed via removeVoterRequest, it will be added immediately due to `controller.quorum.auto.join.enable=true`. In the KIP, we also mention you have to stop the controller before removing the controller:\r\n\r\n \r\n{noformat}\r\ncontroller.quorum.auto.join.enable:\r\n\r\nControls whether a KRaft controller should automatically join the cluster \r\nmetadata partition for its cluster id. If the configuration is set to \r\ntrue the controller must be stopped before removing the controller with kafka-metadata-quorum remove-controller.{noformat}\r\n \r\n\r\nThis \"shutdown the to-be-removed controller first\" operation might break the quorum in the worst case. For example, 3 controller nodes quorum (C1, C2, C3), C1 is the leader, C3 is already caught up with C1, C2 is still catching up with the leader. When users want to remove C3, following the guide, users shutdown the C3 first. But at this point of time, the quorum is broken and the kafka cluster is basically unavailable.\r\n\r\nFurthermore, this is not a user friendly behavior. And it will cause many confusion to users and thought there is something wrong in the controller removal. Besides, In the kubernetes environment which is controlled by the operator, it is not the cloud native way to shutdown a node, do some operation, then start it up.\r\n\r\n \r\n\r\nSo, I propose we can improve it by \"the removed controller will not be auto joined before this controller restarted\". That is:\r\n1. Once the controller is removed from voters set, it won't be auto joined even if `controller.quorum.auto.join.enable=true`\r\n\r\n2. The controller can be manually join the voters in this state\r\n\r\n3. The controller node will be auto join the voters set after node restarted.\r\n\r\n \r\n\r\nSo in short, the semantics of auto join is updated as \"a node will be auto-joined only when node startup\". I think it makes more sense to users. Thoughts?\r\n\r\n \r\n\r\n ",
+  "status": "Patch Available",
+  "assigned": true,
+  "history": [
+   [
+    "2025-10-31",
+    "todo"
+   ],
+   [
+    "2025-12-03",
+    "done"
+   ],
+   [
+    "2025-12-03",
+    "todo"
+   ],
+   [
+    "2025-12-03",
+    "review"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-19867",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-19867",
+  "title": "Broker only node sending UpdateVoteRequest when it can't really become a voter",
+  "text": "I am in the process of implementing support for controllers scaling within the Strimzi project (running Apache Kafka on Kubernetes) by also using the Apache Kafka code in the current \"trunk\" branch so the future 4.2.0 release because I want to leverage the auto-join feature.\r\n\r\nWhen scaling down controllers, the auto-join related documentation mentions that you should first shutdown the controller and later running the remove-controller (via the kafka-metadata-quorum tool, or programmatically in a Kubernetes operator case by using the RemoveRaftVoter via the Admin Client API), otherwise it's pretty clear the node enters in a loop where you remove it but it rejoins automatically again. \r\nWhen managing a Kafka cluster running on bare metal/VMs, this approach works fine even in case the controller scale-down is happening by removing the controller role from a mixed node (shutdown the node, run kafka-metadata-quorum tool to remove-controller, restart the node as broker only). But in a cloud-native environment like Kubernetes, the pod rolling is driven by the platform so there is no way to run a RemoveRaftVoter admin call in between the shutdown and restart. For this reason, the remove-controller is done when the node restarts as broker only.\r\n\r\nThe issue I am facing is that when such a node restarts as broker only, but it's still in the quorum voter (because the remove-controller isn't happened yet), I get the following exception:\r\n \r\n{code:java}\r\n2025-10-31 08:01:21 TRACE [kafka-1-raft-io-thread] KafkaRaftClient:2899 - [RaftManager id=1] Sent outbound request: OutboundRequest(correlationId=13, data=UpdateRaftVoterRequestData(clusterId='zsn8QaOzTICYZBhUYQpJBg', currentLeaderEpoch=2, voterId=1, voterDirectoryId=ceZ1jCL9DirrUuCxwsv-jw, listeners=[], kRaftVersionFeature=KRaftVersionFeature(minSupportedVersion=0, maxSupportedVersion=1)), createdTimeMs=1761897681990, destination=my-cluster-broker-0.my-cluster-kafka-brokers.myproject.svc:9090 (id: 0 rack: null isFenced: false))2025-10-31 08:01:21 TRACE [kafka-1-raft-io-thread] KafkaRaftClient:2830 - [RaftManager id=1] Received inbound message InboundResponse(correlationId=13, data=UpdateRaftVoterResponseData(throttleTimeMs=0, errorCode=42, currentLeader=CurrentLeader(leaderId=0, leaderEpoch=2, host='my-cluster-broker-0.my-cluster-kafka-brokers.myproject.svc', port=9090)), source=my-cluster-broker-0.my-cluster-kafka-brokers.myproject.svc:9090 (id: 0 rack: null isFenced: false))2025-10-31 08:01:21 ERROR [kafka-1-raft-io-thread] ProcessTerminatingFaultHandler:46 - Encountered fatal fault: Unexpected error in raft IO threadjava.lang.IllegalStateException: Received unexpected invalid request error\tat org.apache.kafka.raft.KafkaRaftClient.maybeHandleCommonResponse(KafkaRaftClient.java:2679)\tat org.apache.kafka.raft.KafkaRaftClient.handleUpdateVoterResponse(KafkaRaftClient.java:2569)\tat org.apache.kafka.raft.KafkaRaftClient.handleResponse(KafkaRaftClient.java:2737)\tat org.apache.kafka.raft.KafkaRaftClient.handleInboundMessage(KafkaRaftClient.java:2836)\tat org.apache.kafka.raft.KafkaRaftClient.poll(KafkaRaftClient.java:3680)\tat org.apache.kafka.raft.KafkaRaftClientDriver.doWork(KafkaRaftClientDriver.java:64)\tat org.apache.kafka.server.util.ShutdownableThread.run(ShutdownableThread.java:136) {code}\r\n\r\nIt's happening because the node (which is now broker only) is sending a UpdateRaftVoter request (because it sees itself still in the voters list) even if it's not actually a controller and, of course, it's not able to handle the response which is unexpected because it's a broker only node.\r\n\r\nI think, despite the remove-controller was not done yet, the broker-only node should not send such a request even because in any case it's not able to handle the response so it ends in a \"broken\" code path.\r\n\r\nThe code where it's happening is within the {{KafkaRaftClient.shouldSendUpdateVoteRequest}} where it's not checking the {{canBecomeVoter}} flag before sending the request (here https://github.com/apache/kafka/blob/trunk/raft/src/main/java/org/apache/kafka/raft/KafkaRaftClient.java#L3299). Such a check is available in the {{shouldSendAddOrRemoveVoterRequest}} method instead (here https://github.com/apache/kafka/blob/trunk/raft/src/main/java/org/apache/kafka/raft/KafkaRaftClient.java#L3355).\r\n\r\nI think that adding the check would fix the issue because actually the node is not a controller anymore and it can't really become a voter and that flag is, of course, false avoiding the node to send the UpdateRaftVoter request.\r\n\r\nIf accepted, I would be willing to open a PR to fix this.",
+  "status": "Open",
+  "assigned": false,
+  "history": [
+   [
+    "2025-11-05",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-19933",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-19933",
+  "title": "Make new voter caught up criteria strict",
+  "text": "In [KIP-853|https://cwiki.apache.org/confluence/display/KAFKA/KIP-853%3A+KRaft+Controller+Membership+Changes#KIP853:KRaftControllerMembershipChanges-Handling.3], when adding voter, we have to wait for the replica to catch up with the leader. Currently, we consider a replica caught up for add voter, if they have fetched within the last hour ([here|https://github.com/apache/kafka/blob/trunk/raft/src/main/java/org/apache/kafka/raft/internals/AddVoterHandler.java#L283]). This is a loose check and in worst case, the new added voter might have 1 hour of data lagged. \r\n\r\nWe can consider to compare the leader high watermark and the endOffset or lastFetchLeaderLogEndOffset in the follower state, to make sure the follower's log end offset has already exceeded the leader high watermark.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2025-11-27",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-20228",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-20228",
+  "title": "Do not allow add-controller to send localhost as endpoint",
+  "text": "If the user runs `kafka-metadata-quorum add-controller --command-config` to add node X as a KRaft voter, and that configuration's does not specify `advertised.listener`, and the node's `listeners` has no hostname, the `AddVoterRPC` endpoint will be `localhost`. This means the leader sends `API_VERSIONS` to itself and believes the node being added is another ID (X) who's endpoint is the leader itself. Then, it will spam the logs with:\r\n{{Voter key for VOTE or BEGIN_QUORUM_EPOCH request didn't match the receiver's replica key}}\r\n\r\nbecause the leader tries to send requests intended for node X that arrive at itself instead.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-02-26",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-20295",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-20295",
+  "title": "Removed controllers still in metadata, blocking finalizing upgrade to 4.2.0",
+  "text": "While upgrading our kafka clusters to new operating systems I switched to dynamic voter configuration and removed controller instances with {{/opt/kafka/bin/kafka-metadata-quorum.sh}} and the {{remove-controller}} subcommand. Inspecting the cluster with {{describe}} only shows the actual running nodes.\r\nNow during the update to 4.2.0, the final metadata upgrade step complains about\r\n{code:java}\r\nCould not upgrade eligible.leader.replicas.version to 1. The update failed for all features since the following feature had an error: Invalid update version 29 for feature metadata.version. Controller 351 only supports versions 7-27{code}\r\nwith 351 being an ID of an already removed controller. Inspecting a snapshot with {{/opt/kafka/bin/kafka-metadata-shell.sh}} indeed shows all controller ids of already removed controllers:\r\n{code:java}\r\n>> ls image/cluster/controllers/\r\n158 206 351 584 611 686 {code}\r\nwhile other tools only show the expected nodes:\r\n{code:java}\r\n~$ /opt/kafka/bin/kafka-metadata-quorum.sh --bootstrap-controller localhost:9093 describe --replication --human-readable\r\nNodeId DirectoryId LogEndOffset Lag LastFetchTimestamp LastCaughtUpTimestamp Status \r\n158 2gsvOvnT7urpZcA_-LUy5w 196823524 0 7 ms ago 8 ms ago Leader \r\n611 27Ii-xdAZ7ReQBLsvvJb0A 196823524 0 348 ms ago 348 ms ago Follower \r\n206 Q7X9o3XbKxk_3tz4T8torg 196823524 0 348 ms ago 348 ms ago Follower \r\n226 7n6aedUEuytkqhBnbe7ESw 196823524 0 348 ms ago 348 ms ago Observer \r\n181 tZ17VQ8cYpf7R-LyAQWf2w 196823524 0 349 ms ago 349 ms ago Observer \r\n299 P4qXt3K0G5Qg_7w_UdvaNA 196823524 0 348 ms ago 348 ms ago Observer \r\n290 bA0pqZFsUa45lRTB6bS4bg 196823524 0 348 ms ago 348 ms ago Observer \r\n293 Av_12222lURKVYVt-aNKOQ 196823524 0 348 ms ago 348 ms ago Observer \r\n485 glENIgkIng1MYDF8HxxoDQ 196823524 0 349 ms ago 350 ms ago Observer {code}\r\nGrepping through {{bin/kafka-dump-log.sh --cluster-metadata-decoder}} only shows the expected three {{REGISTER_CONTROLLER_RECORD}} entries.\r\n\r\nIs there any clear path for removing those stale nodes?",
+  "status": "Patch Available",
+  "assigned": false,
+  "history": [
+   [
+    "2026-03-11",
+    "todo"
+   ],
+   [
+    "2026-08-03",
+    "review"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-20427",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-20427",
+  "title": "Controllers can't form quorum on restart when hostnames changes with dynamic quorum",
+  "text": "It seems that when using the dynamic quorum, it is not possible to recover a KRaft quorum if the controllers change their hostnames due to any DNS infrastructure changes.\r\nFollowing the test that I ran.\r\n\r\nI start my Apache Kafka cluster with 3 controllers having hostnames like controller-0, controller-1 and controller-2. I use the /etc/hosts to have them pointing to localhost to run all of them on my laptop. Of course, I format all of them by using the --initial-controllers flag and providing the needed information (including the hostnames for each controller within the list). All the controllers have the controller.quorum.bootstrap.servers configuration properly defined with these hostnames. The controllers start up and they form the quorum.\r\n\r\nI shut down all the controllers and let's assume I am making changes to the DNS infrastructure so that the same controllers will have a different hostname, like controller-0-new, controller-1-new and controller-2-new (I was simulating this locally through the /etc/hosts file. Disabling the old hostnames and enabling the new ones to point to localhost). I change the controller.quorum.bootstrap.servers configuration to use the new hostnames. Then I restart all the controllers again. They are not able to form the quorum anymore.\r\n\r\nDuring my investigation, the controllers are going to use the metadata topic as the source of truth for checking what are the voters and how to form the quorum. Of course, the metadata topic contains a VoterSet record with the quorum having the old hostnames. So looking at the log it's clear that each controller loads such a record and then tries to connect to the voters with the old hostnames (which are not reachable anymore). It seems there is no mechanism for the controller to use the new controller.quorum.bootstrap.servers with the new hostnames to try starting a leader election for a new quorum.\r\n\r\n{noformat}\r\n[2026-04-08 14:21:08,500] INFO [RaftManager id=0] Reading KRaft snapshot and log as part of the initialization (org.apache.kafka.raft.KafkaRaftClient)\r\n[2026-04-08 14:21:08,502] INFO [RaftManager id=0] Loading snapshot (OffsetAndEpoch[offset=0, epoch=0]) since log start offset (0) is greater than the internal listener's next offset (-1) (org.apache.kafka.raft.internals.KRaftControlRecordStateMachine)\r\n[2026-04-08 14:21:08,507] INFO [RaftManager id=0] Latest kraft.version is KRAFT_VERSION_1 at offset -1 (org.apache.kafka.raft.internals.KRaftControlRecordStateMachine)\r\n[2026-04-08 14:21:08,508] INFO [RaftManager id=0] Latest set of voters is VoterSet(voters={0=VoterNode(voterKey=ReplicaKey(id=0, directoryId=cCg_WPLrSWaPUCuIhtFHiw), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=controller-0/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 1=VoterNode(voterKey=ReplicaKey(id=1, directoryId=lIZM5Y0ZQ0GNrFywdVIX6w), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=controller-1/<unresolved>:9094}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 2=VoterNode(voterKey=ReplicaKey(id=2, directoryId=CSUAsFqGSJaBcenHEyS2Yg), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=controller-2/<unresolved>:9095}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1])}) at offset -1 (org.apache.kafka.raft.internals.KRaftControlRecordStateMachine)\r\n[2026-04-08 14:21:08,511] INFO [RaftManager id=0] Latest kraft.version is KRAFT_VERSION_1 at offset 1 (org.apache.kafka.raft.internals.KRaftControlRecordStateMachine)\r\n[2026-04-08 14:21:08,512] INFO [RaftManager id=0] Latest set of voters is VoterSet(voters={0=VoterNode(voterKey=ReplicaKey(id=0, directoryId=cCg_WPLrSWaPUCuIhtFHiw), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=controller-0/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 1=VoterNode(voterKey=ReplicaKey(id=1, directoryId=lIZM5Y0ZQ0GNrFywdVIX6w), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=controller-1/<unresolved>:9094}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 2=VoterNode(voterKey=ReplicaKey(id=2, directoryId=CSUAsFqGSJaBcenHEyS2Yg), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=controller-2/<unresolved>:9095}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1])}) at offset 2 (org.apache.kafka.raft.internals.KRaftControlRecordStateMachine)\r\n[2026-04-08 14:21:08,522] INFO [RaftManager id=0] Starting voters are VoterSet(voters={0=VoterNode(voterKey=ReplicaKey(id=0, directoryId=cCg_WPLrSWaPUCuIhtFHiw), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=controller-0/<unresolved>:9093}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 1=VoterNode(voterKey=ReplicaKey(id=1, directoryId=lIZM5Y0ZQ0GNrFywdVIX6w), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=controller-1/<unresolved>:9094}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1]), 2=VoterNode(voterKey=ReplicaKey(id=2, directoryId=CSUAsFqGSJaBcenHEyS2Yg), listeners=Endpoints(endpoints={ListenerName(CONTROLLER)=controller-2/<unresolved>:9095}), supportedKRaftVersion=SupportedVersionRange[min_version:0, max_version:1])}) (org.apache.kafka.raft.KafkaRaftClient)\r\n[2026-04-08 14:21:08,531] INFO [RaftManager id=0] Attempting durable transition to UnattachedState(epoch=2, leaderId=OptionalInt.empty, votedKey=Optional.empty, voters=[0, 1, 2], electionTimeoutMs=1059, highWatermark=Optional.empty) from null (org.apache.kafka.raft.QuorumState)\r\n[2026-04-08 14:21:08,542] INFO [RaftManager id=0] Completed transition to UnattachedState(epoch=2, leaderId=OptionalInt.empty, votedKey=Optional.empty, voters=[0, 1, 2], electionTimeoutMs=1059, highWatermark=Optional.empty) from null (org.apache.kafka.raft.QuorumState)\r\n{noformat}\r\n \r\n{noformat}\r\n[2026-04-08 14:21:13,330] WARN [RaftManager id=0] Error connecting to node controller-2:9095 (id: 2 rack: null isFenced: false) (org.apache.kafka.clients.NetworkClient)java.net.UnknownHostException: controller-2: Name or service not known\tat java.base/java.net.Inet6AddressImpl.lookupAllHostAddr(Native Method)\tat java.base/java.net.Inet6AddressImpl.lookupAllHostAddr(Inet6AddressImpl.java:52)\tat java.base/java.net.InetAddress$PlatformResolver.lookupByName(InetAddress.java:1211)\tat java.base/java.net.InetAddress.getAddressesFromNameService(InetAddress.java:1828)\tat java.base/java.net.InetAddress$NameServiceAddresses.get(InetAddress.java:1139)\tat java.base/java.net.InetAddress.getAllByName0(InetAddress.java:1818)\tat java.base/java.net.InetAddress.getAllByName(InetAddress.java:1688)\tat org.apache.kafka.clients.DefaultHostResolver.resolve(DefaultHostResolver.java:27)\tat org.apache.kafka.clients.ClientUtils.resolve(ClientUtils.java:125)\tat org.apache.kafka.clients.ClusterConnectionStates$NodeConnectionState.resolveAddresses(ClusterConnectionStates.java:536)\tat org.apache.kafka.clients.ClusterConnectionStates$NodeConnectionState.currentAddress(ClusterConnectionStates.java:511)\tat org.apache.kafka.clients.ClusterConnectionStates.currentAddress(ClusterConnectionStates.java:173)\tat org.apache.kafka.clients.NetworkClient.initiateConnect(NetworkClient.java:1140)\tat org.apache.kafka.clients.NetworkClient.ready(NetworkClient.java:368)\tat org.apache.kafka.server.util.InterBrokerSendThread.sendRequests(InterBrokerSendThread.java:146)\tat org.apache.kafka.server.util.InterBrokerSendThread.pollOnce(InterBrokerSendThread.java:109)\tat org.apache.kafka.server.util.InterBrokerSendThread.doWork(InterBrokerSendThread.java:137)\tat org.apache.kafka.server.util.ShutdownableThread.run(ShutdownableThread.java:136){noformat}\r\n\r\nThis result looks like a regression compared to using the static quorum (or ZooKeeper in the past). Doing the same test but using the controller.quorum.voters configuration, on restart, the controllers are using such configuration as the source of truth to reach the voters and, taking into account the new hostnames, they are able to form the quorum again.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-04-09",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21426",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21426",
+  "title": "kafka-features.sh upgrade --release-version upgrades kraft.version and converts static quorums to dynamic",
+  "text": "During an upgrade, after installing the new binaries, we instruct to run the \"bin/kafka-features.sh upgrade --release-version <version>\" command. [0]\r\n\r\nThis command upgrades all features including kraft.version. It means clusters still using a static quorum get upgraded to dynamic quorum automatically and irreversibly.\r\n\r\nThis is unexpected and dangerous as it changes several operation procedures such as adding nodes and changing disks. Also all nodes still have the static configurations controller.quorum.voters, instead of what is expected in dynamic mode.\r\n\r\nUpgrading with the release-version flag should ignore kraft.version if that is currently 0.\r\n\r\nA workaround in the meantime is to explicitly set the feature versions. First retrieve the default feature versions for the new Kafka version using:\r\n\r\nbin/kafka-features.sh version-mapping --release-version <version>\r\n\r\nThen set them using (intentionally skipping kraft.version):\r\n\r\nbin/kafka-features.sh --bootstrap-server localhost:9092 upgrade \\\r\n  --feature metadata.version=<> \\\r\n  --feature transaction.version=<> \\\r\n  --feature group.version=<> \\\r\n  --feature eligible.leader.replicas.version=<> \\\r\n  --feature share.version=<> \\\r\n  --feature streams.version=<>\r\n\r\n\r\n0: https://kafka.apache.org/44/getting-started/upgrade/#upgrading-to-430",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-04",
+    "todo"
+   ]
+  ]
+ }
+]

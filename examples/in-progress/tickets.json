@@ -1,0 +1,818 @@
+[
+ {
+  "key": "KAFKA-21222",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21222",
+  "title": "Add broker-level configs",
+  "text": "Set new configurations as internal configs to avoid exposing to users until early access is ready.\r\n\r\nDo not add them in toString methods.",
+  "status": "Resolved, Resolved",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-06",
+    "todo"
+   ],
+   [
+    "2026-10-06",
+    "doing"
+   ],
+   [
+    "2026-10-12",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21223",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21223",
+  "title": "Add topic-level configs",
+  "text": "Set new configurations as internal configs to avoid exposing to users until early access is ready.\r\n\r\nDo not add them in toString methods.",
+  "status": "Resolved, Done",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-06",
+    "todo"
+   ],
+   [
+    "2026-10-15",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21224",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21224",
+  "title": "Add mirror-level configs",
+  "text": "",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-06",
+    "todo"
+   ],
+   [
+    "2026-11-06",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21225",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21225",
+  "title": "Add mirror exceptions",
+  "text": "Add mirror exceptions.",
+  "status": "Resolved, Done",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-06",
+    "todo"
+   ],
+   [
+    "2026-10-23",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21226",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21226",
+  "title": "Add the cluster mirror Admin API types",
+  "text": "This is the interface layer of the KIP's Admin API, without wire calls. It contains:\r\n  - the nine methods with their convenience overloads;\r\n  - their Options and Result classes;\r\n  - the listing and description types (per-partition state, retry count, error, source and destination offsets, and lag).\r\n\r\nThe methods are default methods that throw `UnsupportedOperationException` until we implements them. `ForwardingAdmin` delegates them, and the test admins follow. The methods and classes carry `@InterfaceStability.Unstable`. The types land early because broker-side components compile against them: loop detection and incremental failback call ListClusterMirrors and DescribeClusterMirrors on the source cluster, and topic discovery starts and stops mirror topics on the destination.",
+  "status": "Reopened",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-06",
+    "todo"
+   ],
+   [
+    "2026-10-19",
+    "done"
+   ],
+   [
+    "2026-12-08",
+    "todo"
+   ],
+   [
+    "2026-12-08",
+    "done"
+   ],
+   [
+    "2026-12-12",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21231",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21231",
+  "title": "GA release: mark production ready",
+  "text": "General availability enables Cluster Mirroring by default once a cluster reaches the corresponding production metadata version, removes the remaining unstable markers from its APIs, and supports it under Kafka's standard compatibility guarantees. The protocol and record schemas are already frozen since Preview.\r\n * Add a production metadata version in the GA release that enables Cluster Mirroring by default for new clusters.\r\n * Make it the bootstrap metadata version of {{{}MV_1{}}}. Clusters formatted at it, or upgraded with {{{}kafka-features.sh upgrade --release-version{}}}, get {{{}mirror.version=1{}}}, while older release versions keep mirroring disabled.\r\n * Remove {{@InterfaceStability.Unstable}} from the Admin API methods and classes, making them regular public API.",
+  "status": "Open",
+  "assigned": false,
+  "history": [
+   [
+    "2026-10-06",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21233",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21233",
+  "title": "Add DynamicClusterMirrorConfig.reconfigure",
+  "text": "Add DynamicClusterMirrorConfig.reconfigure logic when MirrorMetadataManager is available.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-06",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21288",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21288",
+  "title": "Add MirrorPartitionState",
+  "text": "Enum for the mirror partition state machine.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-15",
+    "todo"
+   ],
+   [
+    "2026-10-20",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21304",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21304",
+  "title": "Add mirror.state.topic.min.isr and related configs",
+  "text": "In __transaction_state topic, in addition to `num.partitions` and `replication.factor`, we also have some more configs to control it:\r\n\r\n - transaction.state.log.min.isr\r\n\r\n - transaction.state.log.segment.bytes\r\n\r\n - transaction.state.log.load.buffer.size\r\n\r\n \r\n\r\nWe should add them to __mirror_state topic.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-19",
+    "todo"
+   ],
+   [
+    "2026-11-06",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21378",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21378",
+  "title": "Add \"leaderEpoch\" field in PartitionChangeRecord",
+  "text": "To support \"bumpLeaderEpoch\" RPC in the future, we should add a \"leaderEpoch\" field in PartitionChangeRecord, and move the leader epoch calculation logic from currently each node calculate the leader epoch when replying PartitionChangeRecord in PartitionRegistration class, to each time the PartitionChangeRecord creates, and each node only needs to take the leaderEpoch in the PartitionChangeRecord.\r\n\r\n \r\n\r\nWe should also consider the backward compatibility in this change.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-28",
+    "todo"
+   ],
+   [
+    "2026-11-20",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21379",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21379",
+  "title": "Add mirror coordinator record schemas and serde",
+  "text": "Add the version 0 MirrorPartitionState and LastMirrorEpochs  key/value schemas for __mirror_state, as specified by [KIP-1279|https://cwiki.apache.org/confluence/spaces/KAFKA/pages/406620973/KIP-1279+Cluster+Mirroring].",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-28",
+    "todo"
+   ],
+   [
+    "2026-10-30",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21403",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21403",
+  "title": "Add --mirror-state-decoder support to kafka-dump-log.sh",
+  "text": "Extend {{kafka-dump-log.sh}} with a {{--mirror-state-decoder}} flag to decode records from the {{__mirror_state}} internal topic.\r\n\r\n[https://cwiki.apache.org/confluence/spaces/KAFKA/pages/406620973/KIP-1279+Cluster+Mirroring#KIP1279:ClusterMirroring-Debugging]",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-30",
+    "todo"
+   ],
+   [
+    "2026-11-05",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21404",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21404",
+  "title": "Add MirrorStateMessageFormatter",
+  "text": "Add MirrorStateMessageFormatter for consuming __mirror_state records.\r\n\r\n[https://cwiki.apache.org/confluence/spaces/KAFKA/pages/406620973/KIP-1279+Cluster+Mirroring#KIP1279:ClusterMirroring-Debugging]",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-10-30",
+    "todo"
+   ],
+   [
+    "2026-11-05",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21464",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21464",
+  "title": "Add mirror.version feature flag",
+  "text": "A new feature gate called mirror.version controls whether Cluster Mirroring is enabled. When mirror.version is 0 (the default), all mirroring APIs are rejected with UNSUPPORTED_VERSION. Setting mirror.version to 1 enables the feature. The mirror.version feature gate requires the new metadata version as its minimum. ",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-10",
+    "todo"
+   ],
+   [
+    "2026-11-25",
+    "review"
+   ],
+   [
+    "2026-11-25",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21494",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21494",
+  "title": "Add LeaderEpoch and StateEpoch to LastMirrorEpochsValue",
+  "text": "The LastMirrorEpochsValue record currently carries only position data without any fencing or versioning metadata. This creates two gaps in the coordinator's cache coherence model.\r\n\r\nWithout LeaderEpoch, the coordinator cannot reject a stale LME write from a leader that lost leadership mid-flight during the STOPPING sequence.\r\n\r\nWithout StateEpoch, the coordinator does not version LME writes. The local partition leader cache cannot reliably distinguish between concurrent LME writes from the same state revision, and the coordinator writes stale metadata to the topic rather than rejecting them upfront. Adding StateEpoch lets the coordinator validate, bump, and persist a monotonic epoch on each LME write.\r\n\r\n ",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-13",
+    "todo"
+   ],
+   [
+    "2026-11-17",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21495",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21495",
+  "title": "Add ResourceType.CLUSTER_MIRROR ACL resource",
+  "text": "KIP-1279 introduces native cluster mirroring, which requires a dedicated ACL resource type to authorize mirror operations independently from existing resource types.\r\n\r\nAdd CLUSTER_MIRROR to org.apache.kafka.common.resource.ResourceType. This allows administrators to grant or deny permissions on cluster mirror resources through the standard ACL APIs, controlling which principals can create, start, stop, pause, resume, or delete cluster mirrors.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-13",
+    "todo"
+   ],
+   [
+    "2026-11-16",
+    "doing"
+   ],
+   [
+    "2026-11-23",
+    "review"
+   ],
+   [
+    "2026-11-23",
+    "doing"
+   ],
+   [
+    "2026-11-23",
+    "review"
+   ],
+   [
+    "2026-12-11",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21496",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21496",
+  "title": "Add ConfigResource.Type.CLUSTER_MIRROR config resource type",
+  "text": "KIP-1279 introduces native cluster mirroring, which requires dynamic configuration of cluster mirrors through the existing AlterConfigs / DescribeConfigs API surface.\r\n\r\nAdd CLUSTER_MIRROR to org.apache.kafka.common.config.ConfigResource.Type. This enables clients to manage mirror-specific configuration using the standard config APIs, following the same pattern as broker and topic configs.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-13",
+    "todo"
+   ],
+   [
+    "2026-11-16",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21497",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21497",
+  "title": "Add cluster-mirrors support to kafka-configs.sh",
+  "text": "KIP-1279 introduces native cluster mirroring, which requires a server-side config type string that maps to the client-facing ConfigResource.Type.CLUSTER_MIRROR.\r\n\r\nAdd CLUSTER_MIRROR with value \"cluster-mirrors\" to org.apache.kafka.server.config.ConfigType. This is used in the broker's config handling layer to route dynamic config operations for cluster mirrors.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-13",
+    "todo"
+   ],
+   [
+    "2026-11-16",
+    "doing"
+   ],
+   [
+    "2026-11-23",
+    "review"
+   ],
+   [
+    "2026-11-24",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21498",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21498",
+  "title": "Add QuotaType.MIRROR_REPLICATION quota type",
+  "text": "KIP-1279 introduces native cluster mirroring with built-in fetcher threads that replicate data from a source cluster. To prevent mirror replication from saturating the destination cluster's network or disk I/O, a dedicated quota type is needed.\r\n\r\nAdd MIRROR_REPLICATION with value \"MirrorReplication\" to org.apache.kafka.server.quota.QuotaType. This enables operators to configure throttling limits on mirror replication traffic independently from client-facing and inter-broker replication quotas.",
+  "status": "Resolved, Duplicate",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-13",
+    "todo"
+   ],
+   [
+    "2026-12-12",
+    "dropped"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21499",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21499",
+  "title": "Add EntityType.MIRROR_NAME for RPC schema validation",
+  "text": "KIP-1279 introduces several new RPCs that include a mirror name field. The message generator needs a corresponding entity type to validate these fields consistently at the schema level.\r\n\r\nAdd MIRROR_NAME to org.apache.kafka.message.EntityType. This ensures mirror name fields in request/response schemas are validated using the same framework as existing entity types like topic name and group id.",
+  "status": "Resolved, Implemented",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-13",
+    "todo"
+   ],
+   [
+    "2026-11-16",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21500",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21500",
+  "title": "Add Topic.MIRROR_STATE_TOPIC_NAME internal topic constant",
+  "text": "KIP-1279 introduces a mirror coordinator that persists mirror partition states in a dedicated internal compacted topic.\r\n\r\nAdd MIRROR_STATE_TOPIC_NAME with value \"__mirror_state\" to org.apache.kafka.common.internals.Topic. This constant is used by AutoTopicCreationManager to auto-create the internal topic (following the same pattern as __consumer_offsets and __transaction_state).\r\n\r\nThe topic is created lazily on the first CreateClusterMirror request, not at broker startup. This is the same pattern used by __consumer_offsets, __transaction_state, and __share_group_state. We don't need this logic ow because the topic config is in the coordinator class that will be introduced later.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-13",
+    "todo"
+   ],
+   [
+    "2026-11-16",
+    "doing"
+   ],
+   [
+    "2026-11-19",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21501",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21501",
+  "title": "Add MirrorTopicStateChangeRecord and mirror state tracking in metadata images",
+  "text": "KIP-1279 requires the KRaft metadata log to track per-topic mirror state transitions, so that all brokers in the cluster can observe when a topic's desired mirror state changes (e.g. from MIRRORING to PAUSED or STOPPED).\r\n\r\nDefine a new MirrorTopicStateChangeRecord schema in the metadata module. This record captures the mirror name and the desired mirror state for a given topic, and is written to the metadata log whenever an operator issues a mirror lifecycle command.\r\n\r\nThread mirror state through the existing metadata image/delta pipeline so that mirror name and desired state are available in topic images, replayed correctly through deltas, and surfaced as replica changes for broker-side components to act on.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-13",
+    "todo"
+   ],
+   [
+    "2026-11-16",
+    "doing"
+   ],
+   [
+    "2026-11-20",
+    "review"
+   ],
+   [
+    "2026-12-09",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21502",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21502",
+  "title": "Add MirrorPidResetRecord control record and producer state expiry",
+  "text": "KIP-1279 requires a mechanism to reset producer state on mirror partitions. When a mirror topics is stopped, the existing producer id (PID) entries from source producers are no longer valid and must be cleared to avoid conflicts with the source cluster's producer state.\r\n\r\nDefine a new MIRROR_PID_RESET control record type and its corresponding record schema (MirrorPidResetRecord). Add a deserializer so the log layer can interpret this record type, and provide an API in MemoryRecords for writing it.\r\n\r\nWhen UnifiedLog encounters this control record during append or replay, it should expire all existing producer entries in ProducerStateManager, effectively resetting the partition's producer state to a clean slate.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-13",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21503",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21503",
+  "title": "Add MirrorPartition record type",
+  "text": "KIP-1279 needs a canonical key type to uniquely identify a mirror partition across the system. Coordinator state lookups, RPC payloads, and partition assignment all reference the same (mirrorName, topicId, partition) triple.\r\n\r\nAdd a MirrorPartition record in org.apache.kafka.server.mirror within the server-common module. This class will be referenced from multiple modules (core, metadata, mirror-coordinator) and server-common is the lowest common dependency that avoids circular module dependencies.\r\n\r\nThe record should validate the mirror name (non-empty, max 249 characters, ASCII alphanumeric plus ._-, rejecting \".\" and \"..\", following the same constraints as topic names).",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-13",
+    "todo"
+   ],
+   [
+    "2026-11-20",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21504",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21504",
+  "title": "Add MirrorPartitionMetadata record type",
+  "text": "KIP-1279 needs an immutable snapshot type to carry per-partition mirror metadata throughout the system. The coordinator persists it, the broker acts on it, and various components read it to make state transition decisions.\r\n\r\nAdd a MirrorPartitionMetadata record in org.apache.kafka.server.mirror within the server-common module. This class is referenced from multiple modules (core, metadata, mirror-coordinator) and server-common is the lowest common dependency that avoids circular module dependencies.\r\n\r\nThe record holds the partition's current mirror state, state epoch, last mirrored epoch and offset, error information, retry attempt, and previous state.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-13",
+    "todo"
+   ],
+   [
+    "2026-11-25",
+    "review"
+   ],
+   [
+    "2026-11-25",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21530",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21530",
+  "title": "Add CLUSTER_MIRROR support to ListConfigResources API",
+  "text": "KIP-1279 introduces CLUSTER_MIRROR as a new config resource type, but the ListConfigResources API does not yet include it. A new API version should be added to ListConfigResources that includes CLUSTER_MIRROR in the set of supported resource types. When the broker receives a request at this version with CLUSTER_MIRROR in the requested resource types (or with an empty list), it should return the names of all cluster mirror config resources known to the metadata cache. Older versions must preserve their existing behavior and return UNSUPPORTED_VERSION if CLUSTER_MIRROR is requested.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21533",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21533",
+  "title": "Add CREATE_CLUSTER_MIRROR RPC protocol layer",
+  "text": "Add the protocol layer for the CREATE_CLUSTER_MIRROR RPC as specified in KIP-1279. This RPC validates mirror name and creates a new cluster mirror definition. It is forwarded from the broker to the controller.\r\n\r\nIn the full implementation, the handler also triggers auto-creation of the __mirror_state internal topic before forwarding. Leave a placeholder for this until AutoTopicCreationManager wiring is available.\r\n\r\nControllerApis handler should check MirrorVersion.isEnabled(), authorize (Create on ClusterMirror resource), and return UNSUPPORTED_VERSION until controller logic is implemented in a future task. Leave a placeholder for the authorization check until the CLUSTER_MIRROR authorization resource type is available.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ],
+   [
+    "2026-12-13",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21534",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21534",
+  "title": "Add DELETE_CLUSTER_MIRROR RPC protocol layer",
+  "text": "Add the protocol layer for the DELETE_CLUSTER_MIRROR RPC as specified in KIP-1279. This RPC deletes an existing cluster mirror definition. It is forwarded from the broker to the controller.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), then forward to the controller via forwardingManager.forwardRequest().\r\n\r\nControllerApis handler should check MirrorVersion.isEnabled(), authorize (Delete on ClusterMirror resource), and return UNSUPPORTED_VERSION until controller logic is implemented in a future task.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21535",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21535",
+  "title": "Add START_MIRROR_TOPICS RPC protocol layer",
+  "text": "Add the protocol layer for the START_MIRROR_TOPICS RPC as specified in KIP-1279. This RPC initiates mirroring for one or more topics within a cluster mirror. It is forwarded from the broker to the controller.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), then forward to the controller via forwardingManager.forwardRequest().\r\n\r\nControllerApis handler should check MirrorVersion.isEnabled(), authorize (Alter on ClusterMirror resource, plus Create and AlterConfigs on each Topic), and return UNSUPPORTED_VERSION until controller logic is implemented in a future task.",
+  "status": "Patch Available",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ],
+   [
+    "2026-12-14",
+    "review"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21536",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21536",
+  "title": "Add STOP_MIRROR_TOPICS RPC protocol layer",
+  "text": "Add the protocol layer for the STOP_MIRROR_TOPICS RPC as specified in KIP-1279. This RPC stops mirroring for one or more topics, transitioning them through STOPPING to STOPPED. It is forwarded from the broker to the controller.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), then forward to the controller via forwardingManager.forwardRequest().\r\n\r\nControllerApis handler should check MirrorVersion.isEnabled(), authorize (Alter on ClusterMirror resource), and return UNSUPPORTED_VERSION until controller logic is implemented in a future task.",
+  "status": "Patch Available",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ],
+   [
+    "2026-11-25",
+    "review"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21537",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21537",
+  "title": "Add PAUSE_MIRROR_TOPICS RPC protocol layer",
+  "text": "Add the protocol layer for the PAUSE_MIRROR_TOPICS RPC as specified in KIP-1279. This RPC pauses mirroring for one or more topics. It is forwarded from the broker to the controller.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), then forward to the controller via forwardingManager.forwardRequest().\r\n\r\nControllerApis handler should check MirrorVersion.isEnabled(), authorize (Alter on ClusterMirror resource), and return UNSUPPORTED_VERSION until controller logic is implemented in a future task.",
+  "status": "Patch Available",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ],
+   [
+    "2026-12-18",
+    "review"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21538",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21538",
+  "title": "Add RESUME_MIRROR_TOPICS RPC protocol layer",
+  "text": "Add the protocol layer for the RESUME_MIRROR_TOPICS RPC as specified in KIP-1279. This RPC resumes mirroring for previously paused topics. It is forwarded from the broker to the controller.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), then forward to the controller via forwardingManager.forwardRequest().\r\n\r\nControllerApis handler should check MirrorVersion.isEnabled(), authorize (Alter on ClusterMirror resource), and return UNSUPPORTED_VERSION until controller logic is implemented in a future task.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21539",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21539",
+  "title": "Add RECOVER_MIRROR_TOPICS RPC protocol layer",
+  "text": "Add the protocol layer for the RECOVER_MIRROR_TOPICS RPC as specified in KIP-1279. This RPC recovers topics that are in FAILED state. It is forwarded from the broker to the controller.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), then forward to the controller via forwardingManager.forwardRequest().\r\n\r\nControllerApis handler should check MirrorVersion.isEnabled(), authorize (Alter on ClusterMirror resource), and return UNSUPPORTED_VERSION until controller logic is implemented in a future task.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21540",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21540",
+  "title": "Add LIST_CLUSTER_MIRRORS RPC protocol layer",
+  "text": "Add the protocol layer for the LIST_CLUSTER_MIRRORS RPC as specified in KIP-1279. This RPC returns a list of all cluster mirrors. It is a broker-only RPC, not forwarded to the controller.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), authorize (Describe on ClusterMirror resource), and return UNSUPPORTED_VERSION until broker-side logic is implemented in a future task. In the full implementation, the broker reads mirror definitions from the metadata cache and filters the response based on the caller's authorization.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21541",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21541",
+  "title": "Add DESCRIBE_CLUSTER_MIRRORS RPC protocol layer",
+  "text": "Add the protocol layer for the DESCRIBE_CLUSTER_MIRRORS RPC as specified in KIP-1279. This RPC returns detailed information about one or more cluster mirrors including per-topic and per-partition state and lag. It is a broker-only RPC, not forwarded to the controller.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), authorize (Describe on ClusterMirror resource), and return UNSUPPORTED_VERSION until broker-side logic is implemented in a future task. In the full implementation, the broker reads from both the metadata cache and the coordinator service.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21542",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21542",
+  "title": "Add READ_MIRROR_STATES RPC protocol layer",
+  "text": "Add the protocol layer for the READ_MIRROR_STATES RPC as specified in KIP-1279. This is an inter-broker RPC used to read mirror partition states from the coordinator. It is a broker-only RPC, not forwarded to the controller. Partitions are identified by topic UUID, matching the __mirror_state key schema.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), authorize (ClusterAction on Cluster resource), and return UNSUPPORTED_VERSION until coordinator integration is implemented in a future task.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21543",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21543",
+  "title": "Add WRITE_MIRROR_STATES RPC protocol layer",
+  "text": "Add the protocol layer for the WRITE_MIRROR_STATES RPC as specified in KIP-1279. This is an inter-broker RPC used to write mirror partition state transitions and epoch/offset updates to the coordinator. It is a broker-only RPC, not forwarded to the controller. Partitions are identified by topic UUID, matching the __mirror_state key schema. The write path includes fencing via state epoch to prevent stale metadata from being persisted.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), authorize (ClusterAction on Cluster resource), and return UNSUPPORTED_VERSION until coordinator integration is implemented in a future task.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21544",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21544",
+  "title": "Add READ_MIRROR_OFFSETS RPC protocol layer",
+  "text": "Add the protocol layer for the READ_MIRROR_OFFSETS RPC as specified in KIP-1279. This is an inter-broker RPC used to read source and destination offsets for mirror lag reporting. It is a broker-only RPC, not forwarded to the controller.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), authorize (ClusterAction on Cluster resource), and return UNSUPPORTED_VERSION until broker-side logic is implemented in a future task.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21545",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21545",
+  "title": "Add BUMP_LEADER_EPOCHS RPC protocol layer",
+  "text": "Add the protocol layer for the BUMP_LEADER_EPOCHS RPC as specified in KIP-1279. This inter-broker RPC ensures that destination leader epochs stay at or above source leader epochs to prevent epoch-based fencing issues when mirroring stops. It is forwarded from the broker to the controller.\r\n\r\nKafkaApis handler should check MirrorVersion.isEnabled(), then forward to the controller via forwardingManager.forwardRequest().\r\n\r\nControllerApis handler should check MirrorVersion.isEnabled(), authorize (ClusterAction on Cluster resource), and return UNSUPPORTED_VERSION until controller logic is implemented in a future task.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21547",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21547",
+  "title": "Add mirror partition state machine and transition logic",
+  "text": "Add mirror partition state machine and transition logic.",
+  "status": "Resolved, Fixed",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-16",
+    "todo"
+   ],
+   [
+    "2026-11-26",
+    "review"
+   ],
+   [
+    "2026-12-18",
+    "done"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21651",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21651",
+  "title": "Update TestImageFixtures and add Mirror records",
+  "text": "Refer: https://github.com/apache/kafka/pull/24320#discussion_r4682312145",
+  "status": "Open",
+  "assigned": false,
+  "history": [
+   [
+    "2026-11-24",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21661",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21661",
+  "title": "Add localMirrorTopicChanges method to TopicsDelta",
+  "text": "A mirror desired-state change is topic-level metadata, but it triggers work only on brokers that currently lead partitions of that topic. For this reason, we could benefit from an extra TopicsDelta filtering method that uses brokerId to filter out desired-state change for non locally led partitions. This would be useful for {{MirrorMetadataManager}}\r\n\r\nRefer: [https://github.com/apache/kafka/pull/24320#discussion_r4683841834]\r\n\r\n \r\n\r\nAlso consider to remove the prevImage after this change. See: https://github.com/apache/kafka/pull/24320/changes#r4772099836",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-11-25",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21675",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21675",
+  "title": "Early access release: expose feature",
+  "text": "Convert all Cluster Mirroring configurations (broker, topic, mirror) from \"defineInternal\" to \"define\" in order to make them visible to users.\r\n\r\nUpdate toString methods to include the new properties.\r\n\r\nEnable configuration auto-generation in build.gradle.\r\n\r\nInclude CM configurations in ConfigCommand add-config description.\r\n\r\nAdd user documentation.",
+  "status": "Open",
+  "assigned": false,
+  "history": [
+   [
+    "2026-11-26",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21744",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21744",
+  "title": "Avoid destination topic deletion while activeMirror",
+  "text": "Reject the deletion of a destination topic that is associated with a cluster mirror, because deleting it would silently break the state machine and leak partition state in __mirror_state. Enforce the check where the controller validates topic deletions, and simplify the downstream delta handling that compensates for such deletions today. Clients get the standard topic-deletion error, not a mirror-specific code, and topics that are not bound to a mirror behave as before.\r\n\r\nScope: ReplicationControlManager, TopicsDelta, TopicDelta\r\n\r\nReference: https://github.com/apache/kafka/pull/24320#discussion_r4772468775",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-12-04",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21774",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21774",
+  "title": "Preview release: stabilize schemas",
+  "text": "Preview freezes the protocol and metadata schemas. Cluster Mirroring no longer needs {{unstable.api.versions.enable}} or\r\n {{{}unstable.feature.versions.enable{}}}, stays disabled by default, and is enabled with {{{}kafka-features.sh upgrade --feature mirror.version=1{}}}. From then on, schema versions never change: later needs mean new versions, and every later release keeps reading what was written.\r\n * Remove {{\"latestVersionUnstable\": true}} from the request schemas of the 13 new mirroring APIs and of CreateTopics v8, ListConfigResources (CLUSTER_MIRROR) and CreateAcls/DescribeAcls/DeleteAcls v4.\r\n * Promote metadata version to production ({{{}MirrorTopicStateChangeRecord{}}}, {{PartitionChangeRecord}} v3).\r\n * Set {{MirrorVersion.LATEST_PRODUCTION}} to {{{}MV_1{}}}. Move the bootstrap metadata version of {{MV_1}} to a later unstable version, so that new clusters and {{--release-version}} upgrades keep mirroring disabled.\r\n * Treat the {{__mirror_state}} records and the {{MIRROR_PID_RESET}} control record as permanent: change them only through tagged fields or new versions.",
+  "status": "Open",
+  "assigned": false,
+  "history": [
+   [
+    "2026-12-08",
+    "todo"
+   ]
+  ]
+ },
+ {
+  "key": "KAFKA-21844",
+  "url": "https://issues.apache.org/jira/browse/KAFKA-21844",
+  "title": "Extract shared setup for cluster mirroring RPCs into MirrorApis",
+  "text": "The cluster mirroring RPCs have the same setup. Every controller handler authorizes ALTER on the named mirror, checks that mirroring is enabled, and rejects requests a broker did not forward. Every broker handler checks the same feature flag before forwarding the request to the controller.\r\n\r\nThis task is to add a MirrorApis class following the AclApis pattern. A class instantiated on both the broker and the controller with a ProcessRole, taking a () => FinalizedFeatures supplier so each side reads features from its own source. As with AclApis, the individual RPC handlers would go into this class as they are implemented.",
+  "status": "Open",
+  "assigned": true,
+  "history": [
+   [
+    "2026-12-16",
+    "todo"
+   ]
+  ]
+ }
+]

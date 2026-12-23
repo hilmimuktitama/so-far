@@ -1,0 +1,263 @@
+{
+ "title": "Changing the controllers of a running Kafka cluster",
+ "closes": "KAFKA-14094",
+ "sentences": [
+  {
+   "text": "An operator can change how many controllers a running cluster has",
+   "because": [
+    {
+     "text": "one command adds a controller",
+     "counts": "The new controller takes part in votes, and nobody stopped the cluster.",
+     "makes": [
+      "KAFKA-16522",
+      "KAFKA-16523",
+      "KAFKA-16535"
+     ],
+     "groundwork": [
+      "KAFKA-16207",
+      "KAFKA-16515",
+      "KAFKA-16516",
+      "KAFKA-16525",
+      "KAFKA-16526",
+      "KAFKA-16527",
+      "KAFKA-16529",
+      "KAFKA-16530",
+      "KAFKA-16531",
+      "KAFKA-16536",
+      "KAFKA-16772",
+      "KAFKA-16915",
+      "KAFKA-17018",
+      "KAFKA-17067",
+      "KAFKA-17276",
+      "KAFKA-16842",
+      "KAFKA-17973"
+     ],
+     "trouble": [
+      "KAFKA-17147",
+      "KAFKA-17996",
+      "KAFKA-18059",
+      "KAFKA-19933",
+      "KAFKA-20228"
+     ],
+     "quotes": [
+      [
+       "KAFKA-17996",
+       "the new added controller crashes immediately"
+      ]
+     ]
+    },
+    {
+     "text": "one command removes one, even the one in charge",
+     "counts": "The cluster picks a new leader and carries on.",
+     "makes": [
+      "KAFKA-16522",
+      "KAFKA-16523",
+      "KAFKA-16537",
+      "KAFKA-17332",
+      "KAFKA-17608"
+     ],
+     "groundwork": [
+      "KAFKA-17030",
+      "KAFKA-17304",
+      "KAFKA-17333"
+     ],
+     "trouble": [
+      "KAFKA-17752",
+      "KAFKA-20295"
+     ],
+     "quotes": [
+      [
+       "KAFKA-17752",
+       "causes the removed controller to crash"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A controller that lost its disk can be replaced",
+   "because": [
+    {
+     "text": "a blank disk is never mistaken for the old one",
+     "counts": "A replaced disk counts as a new member until it has caught up.",
+     "makes": [
+      "KAFKA-14077",
+      "KAFKA-17426"
+     ],
+     "groundwork": [
+      "KAFKA-16535",
+      "KAFKA-16537"
+     ],
+     "trouble": [
+      "KAFKA-17966"
+     ],
+     "quotes": [
+      [
+       "KAFKA-14077",
+       "there is no way currently to safely bring the node back into the quorum"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A new cluster can start with one controller and grow",
+   "because": [
+    {
+     "text": "one command prepares the first controller",
+     "counts": "A single controller starts and more can be added to it.",
+     "makes": [
+      "KAFKA-16518",
+      "KAFKA-16532",
+      "KAFKA-17794"
+     ],
+     "trouble": [
+      "KAFKA-18028"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A controller can move to a new address",
+   "because": [
+    {
+     "text": "it tells the others where it now is",
+     "counts": "The controller restarts with a new address and the others find it.",
+     "makes": [
+      "KAFKA-16533",
+      "KAFKA-16534"
+     ],
+     "groundwork": [
+      "KAFKA-16927"
+     ],
+     "trouble": [
+      "KAFKA-20427"
+     ],
+     "quotes": [
+      [
+       "KAFKA-20427",
+       "not possible to recover a KRaft quorum if the controllers change their hostnames"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "An operator can see who the controllers are and how they are doing",
+   "because": [
+    {
+     "text": "one command lists them",
+     "counts": "The list shows each controller and where it is.",
+     "makes": [
+      "KAFKA-16520",
+      "KAFKA-16521",
+      "KAFKA-16953"
+     ],
+     "trouble": [
+      "KAFKA-17243",
+      "KAFKA-18602",
+      "KAFKA-19109"
+     ]
+    },
+    {
+     "text": "a monitoring system can watch them",
+     "counts": "The numbers the design lists are reported.",
+     "makes": [
+      "KAFKA-16524"
+     ],
+     "trouble": [
+      "KAFKA-17517"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A cluster that already exists can switch to all this",
+   "because": [
+    {
+     "text": "one upgrade command turns it on",
+     "counts": "A cluster made the old way can add a controller afterwards.",
+     "makes": [
+      "KAFKA-16538"
+     ],
+     "groundwork": [
+      "KAFKA-17305"
+     ],
+     "trouble": [
+      "KAFKA-18979",
+      "KAFKA-18992",
+      "KAFKA-21426"
+     ],
+     "quotes": [
+      [
+       "KAFKA-18979",
+       "we don't support migration from static quorum to dynamic quorum so far"
+      ],
+      [
+       "KAFKA-21426",
+       "This is unexpected and dangerous"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "A new controller can join without being told to",
+   "because": [
+    {
+     "text": "a setting makes it add itself",
+     "counts": "The controller starts and becomes a member with no command.",
+     "makes": [
+      "KAFKA-19078"
+     ],
+     "trouble": [
+      "KAFKA-19850",
+      "KAFKA-19867"
+     ],
+     "quotes": [
+      [
+       "KAFKA-19850",
+       "it will be added immediately due to"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "aside": {
+  "KAFKA-16580": "Tests",
+  "KAFKA-16581": "Tests",
+  "KAFKA-16928": "Tests",
+  "KAFKA-16963": "Tests",
+  "KAFKA-16964": "Tests",
+  "KAFKA-17055": "Tests",
+  "KAFKA-17169": "Tests",
+  "KAFKA-17278": "Tests",
+  "KAFKA-17339": "Tests",
+  "KAFKA-19142": "Tests",
+  "KAFKA-19175": "Tests",
+  "KAFKA-17048": "Documentation",
+  "KAFKA-17438": "Documentation",
+  "KAFKA-17576": "Documentation",
+  "KAFKA-18774": "Documentation",
+  "KAFKA-19184": "Documentation",
+  "KAFKA-16519": "Closed without a change, or counted elsewhere",
+  "KAFKA-17156": "Closed without a change, or counted elsewhere",
+  "KAFKA-16517": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-16653": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-16839": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-16907": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-16926": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-17033": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-17196": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-17197": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-17238": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-17264": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-17700": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-18385": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-18775": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-18865": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-19021": "Clean-ups and small improvements that change none of the sentences",
+  "KAFKA-19108": "Clean-ups and small improvements that change none of the sentences"
+ }
+}

@@ -1,0 +1,32 @@
+# The story so far
+
+## How the idea got here
+
+1. **A project written as if it were finished**, with words that get heavier as they come true. `first-prototype.html` is that version, with styling and an invented project.
+2. **Finding shallow wording** in a new idea and asking what is underneath. Set aside as the main idea. It may return for projects that have not started.
+3. **A lens over the tracker you already have.** The final story is the product. An agent decides what has progress and how it is measured. This is the current idea.
+4. **Any stage**, not only work under way.
+5. **One paragraph** as the way to show it to people: "The whole project lives in this one paragraph."
+
+## What the examples showed
+
+**Under way** (Kafka cluster mirroring, KAFKA-20186). 22 of 46 tickets were closed and no sentence was true. 8 of 16 reasons had a piece with no ticket. Several closed tickets only added commands that answer "unsupported".
+
+**Finished** (Kafka controller membership, KAFKA-14094). The epic closed on 15 August 2024 with 2 of 7 sentences built and none released. 23 tickets had been moved out of it. One promise in the design had no ticket that we found until April 2025. The last sentence became usable on 17 February 2026.
+
+Moving work out of an epic is normal. The point is that the epic does not show it.
+
+## Not proven
+
+- No owner has checked a story. One agent chose the sentences and the tickets behind them.
+- Linear and Trello have no import. The agent would have to write `tickets.json` itself.
+- A finished project needs a wide search for moved tickets and later problems. A miss there makes the story look better than it is.
+- Usable depends on release dates in the tracker, or a named release ticket.
+- The one-paragraph view shows neither missing pieces nor open problems. The full story does. The north star test asks about missing work, so this has to be solved.
+
+## Marketing notes
+
+- Line: "The whole project lives in this one paragraph. The bold parts are true."
+- Open on the day the tracker says done and the paragraph is still faint.
+- Use a project a stranger understands, and one whose owner agreed. Do not make an example of a volunteer project.
+- Say how many tickets sit outside the paragraph.

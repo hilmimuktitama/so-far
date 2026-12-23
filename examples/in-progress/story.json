@@ -1,0 +1,242 @@
+{
+ "title": "Cluster Mirroring in Apache Kafka",
+ "release": [
+  "KAFKA-21675"
+ ],
+ "sentences": [
+  {
+   "text": "An operator can keep a live copy of topics in a second Kafka cluster",
+   "because": [
+    {
+     "text": "one command sets the copy up",
+     "counts": "The command creates a working mirror. A command that is accepted but answers “unsupported” is groundwork.",
+     "groundwork": [
+      "KAFKA-21533",
+      "KAFKA-21226",
+      "KAFKA-21225",
+      "KAFKA-21499"
+     ],
+     "missing": "a ticket for the logic behind the create command.",
+     "quotes": [
+      [
+       "KAFKA-21533",
+       "return UNSUPPORTED_VERSION until controller logic is implemented in a future task"
+      ]
+     ]
+    },
+    {
+     "text": "the brokers copy the messages themselves",
+     "counts": "Messages written to one cluster appear in the other.",
+     "groundwork": [
+      "KAFKA-21547",
+      "KAFKA-21288",
+      "KAFKA-21503",
+      "KAFKA-21504",
+      "KAFKA-21379",
+      "KAFKA-21500",
+      "KAFKA-21304",
+      "KAFKA-21494",
+      "KAFKA-21378",
+      "KAFKA-21501",
+      "KAFKA-21661",
+      "KAFKA-21542",
+      "KAFKA-21543"
+     ],
+     "missing": "a ticket for the part that fetches messages from the other cluster. One ticket mentions it as if it exists.",
+     "quotes": [
+      [
+       "KAFKA-21498",
+       "built-in fetcher threads that replicate data from a source cluster"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "They stay in control while it runs",
+   "because": [
+    {
+     "text": "a topic can be started, paused, resumed and stopped",
+     "counts": "Each action changes what a running mirror does.",
+     "groundwork": [
+      "KAFKA-21535",
+      "KAFKA-21536",
+      "KAFKA-21537",
+      "KAFKA-21538"
+     ],
+     "missing": "tickets for what happens after each request is accepted.",
+     "quotes": [
+      [
+       "KAFKA-21536",
+       "return UNSUPPORTED_VERSION until controller logic is implemented in a future task"
+      ]
+     ]
+    },
+    {
+     "text": "a mirror’s settings can change without a restart",
+     "counts": "A changed setting takes effect in a running broker.",
+     "makes": [
+      "KAFKA-21233"
+     ],
+     "groundwork": [
+      "KAFKA-21222",
+      "KAFKA-21223",
+      "KAFKA-21224",
+      "KAFKA-21496",
+      "KAFKA-21497",
+      "KAFKA-21530"
+     ]
+    },
+    {
+     "text": "a topic that failed can be brought back",
+     "counts": "A failed topic copies again after one request.",
+     "groundwork": [
+      "KAFKA-21539"
+     ],
+     "missing": "a ticket for the recovery itself.",
+     "quotes": [
+      [
+       "KAFKA-21539",
+       "return UNSUPPORTED_VERSION until controller logic is implemented in a future task"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "If the first cluster is lost, applications carry on in the second",
+   "because": [
+    {
+     "text": "consumers continue from where they were",
+     "counts": "Consumer positions are copied across too. The design promises this.",
+     "missing": "any ticket about copying consumer positions."
+    },
+    {
+     "text": "producers can write to the second cluster safely",
+     "counts": "Old producer records are cleared, and the new cluster’s numbering never falls behind the old one.",
+     "makes": [
+      "KAFKA-21502"
+     ],
+     "groundwork": [
+      "KAFKA-21545"
+     ],
+     "missing": "a ticket for the logic behind the numbering request.",
+     "quotes": [
+      [
+       "KAFKA-21545",
+       "return UNSUPPORTED_VERSION until controller logic is implemented in a future task"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "They can see how the copy is doing",
+   "because": [
+    {
+     "text": "every mirror and how far behind it is can be listed",
+     "counts": "A person can ask and get real numbers.",
+     "groundwork": [
+      "KAFKA-21540",
+      "KAFKA-21541",
+      "KAFKA-21544"
+     ],
+     "missing": "tickets for looking up the real answers.",
+     "quotes": [
+      [
+       "KAFKA-21541",
+       "return UNSUPPORTED_VERSION until broker-side logic is implemented in a future task"
+      ]
+     ]
+    },
+    {
+     "text": "the internal state can be read when something breaks",
+     "counts": "The debugging tools print the mirror’s stored state.",
+     "makes": [
+      "KAFKA-21403",
+      "KAFKA-21404"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Nobody can break it by accident",
+   "because": [
+    {
+     "text": "it stays off until someone turns it on",
+     "counts": "A switch exists and is off by default.",
+     "makes": [
+      "KAFKA-21464"
+     ]
+    },
+    {
+     "text": "only people with permission can touch a mirror",
+     "counts": "The permission exists and every request checks it.",
+     "makes": [
+      "KAFKA-21495",
+      "KAFKA-21533",
+      "KAFKA-21534",
+      "KAFKA-21535",
+      "KAFKA-21536",
+      "KAFKA-21537",
+      "KAFKA-21538",
+      "KAFKA-21539",
+      "KAFKA-21540",
+      "KAFKA-21541"
+     ]
+    },
+    {
+     "text": "a topic that is being copied can’t be deleted",
+     "counts": "Deleting one is refused.",
+     "makes": [
+      "KAFKA-21744"
+     ]
+    },
+    {
+     "text": "copying can’t crowd out normal traffic",
+     "counts": "An operator can limit how much the copying uses.",
+     "groundwork": [
+      "KAFKA-21498"
+     ],
+     "missing": "an open ticket for the limit. The only one was closed as a duplicate, with no link to the other ticket.",
+     "quotes": [
+      [
+       "KAFKA-21498",
+       "This enables operators to configure throttling limits on mirror replication traffic"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "People can rely on it",
+   "because": [
+    {
+     "text": "anyone can try it",
+     "counts": "Early access is released with documentation.",
+     "makes": [
+      "KAFKA-21675"
+     ]
+    },
+    {
+     "text": "its formats stop changing",
+     "counts": "The preview release freezes them.",
+     "makes": [
+      "KAFKA-21774"
+     ]
+    },
+    {
+     "text": "it is supported for production",
+     "counts": "General availability is released.",
+     "makes": [
+      "KAFKA-21231"
+     ]
+    }
+   ]
+  }
+ ],
+ "aside": {
+  "KAFKA-21651": "Test data. No user would notice.",
+  "KAFKA-21844": "Tidies up code the story already counts."
+ }
+}

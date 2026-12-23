@@ -1,0 +1,46 @@
+# Already
+
+A project, told as a short story whose words get heavier as they become true.
+Read [NORTHSTAR.md](NORTHSTAR.md) before you propose a feature. If a change serves none of its goals, say so.
+
+## The idea
+
+A tracker lists work. It does not say what is true. An epic can be closed while half its promise is unbuilt.
+Already keeps the tracker and changes the view: a few sentences a user of the product would recognise, each with its progress inside it.
+
+| Layer | Decides | File |
+|---|---|---|
+| Tracker | What happened, and when | `tickets.json` |
+| AI agent | Which sentences exist, what counts as progress, what no ticket covers | `story.json` |
+| Code | How true each sentence is, on any day | `lens.mjs` |
+| Person | Whether the sentences and the meaning are right | corrects the agent |
+
+## Rules that hold the idea together
+
+1. **The agent never states progress.** `story.json` has no status field, and `check` rejects one.
+2. **A sentence is as true as its weakest reason.**
+3. **Groundwork is not progress a user can see.** It never makes a sentence true.
+4. **Every ticket is accounted for**: under a reason or in `aside` with a why.
+5. **Quotes are word for word.** `check` compares them with the ticket.
+6. **Closed is not true, and built is not usable.** Usable means it is out.
+7. **Read only.** Never write to anyone's tracker.
+8. **The story is the product.** The agent is the layer beneath it. Do not turn this into a chat, an editor or a board.
+9. **Styling waits.** Font weight carries meaning. Leave the rest plain until the first milestone passes.
+
+## Files
+
+- `lens.mjs`: Jira import, checks, progress and the full story page. `node lens.mjs` lists the commands.
+- `paragraph.mjs`: the whole project in one paragraph.
+- `WRITING.md`: the agent's guide. Follow it when asked to turn a project into a story.
+- `examples/`: one project under way, one finished.
+- `docs/story-so-far.md`: how the idea got here, what was dropped, and what is unproven.
+
+`stateOn`, `progress`, `sentence`, `moments`, `reopened` and `closed` are also copied into the page as text. They may use only each other and `LEVELS`.
+
+## Working here
+
+- Run `node --test`. Then build both examples and open them. No dependencies without a reason.
+- A new rule about progress needs a test and must leave the examples right.
+- Keep raw tracker exports out of the repository. They hold names and email addresses.
+- Stories from work or private projects go in `private/`, which git ignores. Never commit them.
+- Say what was not tested.
