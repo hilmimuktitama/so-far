@@ -8,11 +8,14 @@
 4. **Any stage**, not only work under way.
 5. **One paragraph** as the way to show it to people: "The whole project lives in this one paragraph."
 
+6. **A skill any AI can run**, so the scoring stays in code and the reading and writing move to whichever AI the person has.
+7. **A story, not a series of statements**, for people drowning in context. The first version of the paragraph could be shuffled without losing anything.
+
 ## What the examples showed
 
 **Under way** (Kafka cluster mirroring, KAFKA-20186). 22 of 46 tickets were closed and no sentence was true. 8 of 16 reasons had a piece with no ticket. Several closed tickets only added commands that answer "unsupported".
 
-**Finished** (Kafka controller membership, KAFKA-14094). The epic closed on 15 August 2024 with 2 of 7 sentences built and none released. 23 tickets had been moved out of it. One promise in the design had no ticket that we found until April 2025. The last sentence became usable on 17 February 2026.
+**Finished** (Kafka controller membership, KAFKA-14094). The epic closed on 15 August 2024 with 1 of 6 promises built and none released. 23 tickets had been moved out of it. One promise in the design had no ticket that we found until April 2025. The last sentence became usable on 17 February 2026.
 
 Moving work out of an epic is normal. The point is that the epic does not show it.
 
@@ -34,7 +37,12 @@ Claude wrote a first draft and Gemini Neon challenged it for three rounds.
 - Linear and Trello have no import. The agent would have to write `tickets.json` itself.
 - A finished project needs a wide search for moved tickets and later problems. A miss there makes the story look better than it is.
 - Usable depends on release dates in the tracker, or a named release ticket.
-- The one-paragraph view shows neither missing pieces nor open problems. The full story does. The north star test asks about missing work, so this has to be solved.
+
+## Reader test, round 1: failed
+
+24 December 2026. Four AIs from three makers each read pictures of an earlier version. One got everything right. A fifth declined, because the request came from another agent.
+That version used four font weights, a dotted line and an asterisk. Readers mixed up the weights and missed which parts were dotted.
+Now there are two looks, bold and light, and gaps are named in words.
 
 ## Marketing notes
 

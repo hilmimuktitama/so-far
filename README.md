@@ -2,8 +2,8 @@
 
 **The whole project lives in one paragraph. The bold parts are true.**
 
-Already reads the tracker a team has and shows the project as a short written story.
-Each sentence gets heavier as it becomes true. Click one to see why.
+For people with too much to read. An AI goes through the hundreds of tickets, and you read one short story.
+What works today is bold. Click a sentence only if you want to know why.
 
 ```
 tracker ──> tickets.json ──┐
@@ -12,13 +12,20 @@ AI agent ─> story.json ────┘    (progress)
             (meaning)
 ```
 
-## Try it
+## Use it with any AI
 
-Node 26, no dependencies.
+The whole thing is one skill: `skills/already/`. It needs Node 22 or newer and installs nothing.
+
+- **An AI that supports skills**: link or copy `skills/already` into its skills folder. Then ask: "Show me SHOP-1 as an Already story."
+- **Any other AI that can read files and run commands**: tell it "Follow skills/already/SKILL.md for SHOP-1."
+
+The AI uses whatever read access to the tracker it already has.
+
+## See the examples
 
 ```sh
-node paragraph.mjs examples/finished/tickets.json examples/finished/story.json
-node lens.mjs view examples/in-progress/tickets.json examples/in-progress/story.json
+node skills/already/scripts/paragraph.mjs examples/finished/tickets.json examples/finished/story.json
+node skills/already/scripts/lens.mjs view examples/in-progress/tickets.json examples/in-progress/story.json
 node --test
 ```
 
@@ -29,4 +36,4 @@ Both examples are real projects from the public Apache Kafka tracker. Already ha
 
 - [NORTHSTAR.md](NORTHSTAR.md): what this is for, and how we know it works
 - [AGENTS.md](AGENTS.md): the idea and the rules, for anyone changing this repository
-- [WRITING.md](WRITING.md): how an agent turns a tracker into a story
+- [skills/already/SKILL.md](skills/already/SKILL.md): what the AI follows

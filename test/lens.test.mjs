@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { progress, check, fromJira, reopened, page, moments, closed } from './lens.mjs'
+import { progress, check, fromJira, reopened, page, moments, closed } from '../skills/already/scripts/lens.mjs'
 const T = { G: { key: 'G', title: 'g', text: 'plumbing only', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-05', 'done']] }, M: { key: 'M', title: 'm', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-06', 'doing'], ['2026-01-08', 'done'], ['2026-01-10', 'todo']] }, R: { key: 'R', title: 'r', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-09', 'done']] }, X: { key: 'X', title: 'x', text: '', url: 'u', history: [['2026-01-01', 'dropped']] } }
 const at = (r, d, rel = ['R']) => progress(r, T, rel, d).level
 test('groundwork never makes a sentence true', () => assert.equal(at({ groundwork: ['G'] }, '2026-02-01'), 1))
@@ -23,3 +23,19 @@ test('Jira: release dates and tickets that left the epic are read', () => {
   const j = (key, moves, v) => ({ key, fields: { summary: key, status: { name: 'Done', statusCategory: { key: 'done' } }, resolution: { name: 'Fixed' }, created: '2026-01-01T0', updated: '2026-01-02T0', resolutiondate: '2026-01-02T0', fixVersions: v }, changelog: { histories: moves.map(([d, a, b]) => ({ created: d, items: [{ field: 'Parent', fromString: a, toString: b }] })) } })
   const [a, b] = fromJira({ issues: [j('A', [['2026-01-03T0', 'E', null], ['2026-01-03T1', null, 'F']], [{ released: true, releaseDate: '2026-03-01' }, { released: true, releaseDate: '2026-02-01' }, { released: false, releaseDate: '2025-01-01' }]), j('B', [['2026-01-03T0', 'E', null], ['2026-01-04T0', null, 'E']], [])] }, 's')
   assert.deepEqual([a.shipped, a.left, b.shipped, b.left], ['2026-02-01', { E: '2026-01-03' }, undefined, undefined]) })
+test('a problem that stops the promise removes the bold until it is fixed, and needs a quote', () => {
+  const p = d => { const { level, word } = progress({ makes: ['S'], breaks: ['B'] }, F, [], '2026-01-' + d); return [level, word] }
+  assert.deepEqual([p('21'), p('23'), p('26')], [[4, 'usable'], [2, 'broken'], [4, 'usable']])
+  const s = { title: 't', sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['S'], breaks: ['B'] }] }] }; assert.ok(check(s, [F.S, F.B]).join().includes('quote the part of B')) })
+test('it stays one paragraph', () => { const s = n => ({ title: 't', sentences: Array(n).fill({ text: 'one two', because: [{ text: 'r', counts: 'c', makes: ['S'] }] }) }); assert.deepEqual(check(s(7), [F.S]), []); assert.ok(check(s(8), [F.S])[0].includes('at most 7')) })
+test('earlier promises cannot be reworded or dropped quietly', () => {
+  const s = (text, more = {}, top = {}) => ({ title: 't', sentences: [{ text, ...more, because: [{ text: 'r', counts: 'c', makes: ['S'] }] }], ...top }), old = s('big promise'), e = { text: 'big promise', until: '2026-02-01', why: 'w' }
+  assert.ok(check(s('small promise'), [F.S], old)[0].includes('was promised before')); assert.deepEqual(check(s('small promise', { was: [e] }), [F.S], old), []); assert.deepEqual(check(s('other', {}, { gone: [e] }), [F.S], old), []); assert.ok(check(s('other'), [F.S], s('other', {}, { gone: [e] })).length) })
+test('the paragraph marks what nobody is on and what has a known problem', async () => {
+  const { data } = await import('../skills/already/scripts/paragraph.mjs'), s = { title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], trouble: ['B'] }] }, { text: 'b', because: [{ text: 'r', counts: 'c', missing: 'x', gap: 'g' }] }] }
+  const at = d => data(s, [F.S, F.B], d).frames.at(-1).s; assert.deepEqual(at('2026-01-23'), [{ level: 4, gaps: [], known: true }, { level: 0, gaps: ['g'], known: false }]); assert.equal(at('2026-01-26')[0].known, false) })
+test('a sentence can set the scene without promising anything, but not hide a promise', () => {
+  const real = { text: 'now it works', because: [{ text: 'r', counts: 'c', makes: ['S'] }] }, sc = { text: 'once it did not', scene: true }, c = (...s) => check({ title: 't', sentences: s }, [F.S]).join()
+  assert.equal(c(sc, real), ''); assert.ok(c({ ...real, scene: true }, real).includes('no reasons')); assert.ok(c(sc, sc, sc, real).includes('At most 2')); assert.ok(c(sc).includes('promises nothing'))
+  assert.deepEqual(moments({ sentences: [sc, real] }, F, '2026-02-01').map(m => m[1]), [1, 1]) })
+test('a gap has a short name', () => { const c = gap => check({ title: 't', sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', missing: 'x', gap }] }] }, []).join(); assert.equal(c('refunds'), ''); assert.ok(c().includes('name the gap')); assert.ok(c('a b c d e f g h i j k').includes('name the gap')) })

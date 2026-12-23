@@ -5,7 +5,11 @@
  ],
  "sentences": [
   {
-   "text": "An operator can keep a live copy of topics in a second Kafka cluster",
+   "text": "One night, a whole Kafka cluster goes dark.",
+   "scene": true
+  },
+  {
+   "text": "Nobody panics, because a second cluster has kept a live copy all along.",
    "because": [
     {
      "text": "one command sets the copy up",
@@ -22,7 +26,8 @@
        "KAFKA-21533",
        "return UNSUPPORTED_VERSION until controller logic is implemented in a future task"
       ]
-     ]
+     ],
+     "gap": "setting up the copy"
     },
     {
      "text": "the brokers copy the messages themselves",
@@ -48,12 +53,72 @@
        "KAFKA-21498",
        "built-in fetcher threads that replicate data from a source cluster"
       ]
+     ],
+     "gap": "copying the messages"
+    }
+   ]
+  },
+  {
+   "text": "Applications simply carry on there, right where they left off.",
+   "because": [
+    {
+     "text": "consumers continue from where they were",
+     "counts": "Consumer positions are copied across too. The design promises this.",
+     "missing": "any ticket about copying consumer positions.",
+     "gap": "readers picking up where they left off"
+    },
+    {
+     "text": "producers can write to the second cluster safely",
+     "counts": "Old producer records are cleared, and the new cluster’s numbering never falls behind the old one.",
+     "makes": [
+      "KAFKA-21502"
+     ],
+     "groundwork": [
+      "KAFKA-21545"
+     ],
+     "missing": "a ticket for the logic behind the numbering request.",
+     "quotes": [
+      [
+       "KAFKA-21545",
+       "return UNSUPPORTED_VERSION until controller logic is implemented in a future task"
+      ]
+     ],
+     "gap": "writing safely to the second cluster"
+    }
+   ]
+  },
+  {
+   "text": "The operator had been watching how far behind the copy was, and knew it was close.",
+   "because": [
+    {
+     "text": "every mirror and how far behind it is can be listed",
+     "counts": "A person can ask and get real numbers.",
+     "groundwork": [
+      "KAFKA-21540",
+      "KAFKA-21541",
+      "KAFKA-21544"
+     ],
+     "missing": "tickets for looking up the real answers.",
+     "quotes": [
+      [
+       "KAFKA-21541",
+       "return UNSUPPORTED_VERSION until broker-side logic is implemented in a future task"
+      ]
+     ],
+     "gap": "seeing how far behind the copy is"
+    },
+    {
+     "text": "the internal state can be read when something breaks",
+     "counts": "The debugging tools print the mirror’s stored state.",
+     "makes": [
+      "KAFKA-21403",
+      "KAFKA-21404"
      ]
     }
    ]
   },
   {
-   "text": "They stay in control while it runs",
+   "text": "They could always pause it, resume it or change it without stopping anything.",
    "because": [
     {
      "text": "a topic can be started, paused, resumed and stopped",
@@ -70,7 +135,8 @@
        "KAFKA-21536",
        "return UNSUPPORTED_VERSION until controller logic is implemented in a future task"
       ]
-     ]
+     ],
+     "gap": "pausing and resuming"
     },
     {
      "text": "a mirror’s settings can change without a restart",
@@ -99,68 +165,13 @@
        "KAFKA-21539",
        "return UNSUPPORTED_VERSION until controller logic is implemented in a future task"
       ]
-     ]
+     ],
+     "gap": "recovering after a failure"
     }
    ]
   },
   {
-   "text": "If the first cluster is lost, applications carry on in the second",
-   "because": [
-    {
-     "text": "consumers continue from where they were",
-     "counts": "Consumer positions are copied across too. The design promises this.",
-     "missing": "any ticket about copying consumer positions."
-    },
-    {
-     "text": "producers can write to the second cluster safely",
-     "counts": "Old producer records are cleared, and the new cluster’s numbering never falls behind the old one.",
-     "makes": [
-      "KAFKA-21502"
-     ],
-     "groundwork": [
-      "KAFKA-21545"
-     ],
-     "missing": "a ticket for the logic behind the numbering request.",
-     "quotes": [
-      [
-       "KAFKA-21545",
-       "return UNSUPPORTED_VERSION until controller logic is implemented in a future task"
-      ]
-     ]
-    }
-   ]
-  },
-  {
-   "text": "They can see how the copy is doing",
-   "because": [
-    {
-     "text": "every mirror and how far behind it is can be listed",
-     "counts": "A person can ask and get real numbers.",
-     "groundwork": [
-      "KAFKA-21540",
-      "KAFKA-21541",
-      "KAFKA-21544"
-     ],
-     "missing": "tickets for looking up the real answers.",
-     "quotes": [
-      [
-       "KAFKA-21541",
-       "return UNSUPPORTED_VERSION until broker-side logic is implemented in a future task"
-      ]
-     ]
-    },
-    {
-     "text": "the internal state can be read when something breaks",
-     "counts": "The debugging tools print the mirror’s stored state.",
-     "makes": [
-      "KAFKA-21403",
-      "KAFKA-21404"
-     ]
-    }
-   ]
-  },
-  {
-   "text": "Nobody can break it by accident",
+   "text": "It never got in the way, and nobody could break it by accident.",
    "because": [
     {
      "text": "it stays off until someone turns it on",
@@ -204,12 +215,13 @@
        "KAFKA-21498",
        "This enables operators to configure throttling limits on mirror replication traffic"
       ]
-     ]
+     ],
+     "gap": "keeping the copy from slowing normal traffic"
     }
    ]
   },
   {
-   "text": "People can rely on it",
+   "text": "That is why they had trusted it with the real thing.",
    "because": [
     {
      "text": "anyone can try it",

@@ -41,7 +41,7 @@ Styling, hosting and marketing wait for milestone 1.
 
 | | Today |
 |---|---|
-| The test | Not run. The paragraph does not show work that nobody is on, so it would fail |
-| Goal 1 | Not met. The code never removes bold for an open problem, and the paragraph does not show problems or limits. It gives only a count of the tickets left out |
-| Goal 2 | Not tried. Earlier wording is not kept |
+| The test | Round 1 failed: one of four AI readers got everything right. See `docs/story-so-far.md` |
+| Goal 1 | Built: problems, limits, gaps and what is left out are all shown. Not checked by an owner |
+| Goal 2 | Earlier wording is kept. Not used for a real update yet |
 | Goal 3 | Jira only, from exported search results |

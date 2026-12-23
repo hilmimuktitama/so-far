@@ -3,7 +3,28 @@
  "closes": "KAFKA-14094",
  "sentences": [
   {
-   "text": "An operator can change how many controllers a running cluster has",
+   "text": "Changing the controllers behind a Kafka cluster used to mean stopping them all.",
+   "scene": true
+  },
+  {
+   "text": "Now an operator starts with one and lets the cluster grow.",
+   "because": [
+    {
+     "text": "one command prepares the first controller",
+     "counts": "A single controller starts and more can be added to it.",
+     "makes": [
+      "KAFKA-16518",
+      "KAFKA-16532",
+      "KAFKA-17794"
+     ],
+     "trouble": [
+      "KAFKA-18028"
+     ]
+    }
+   ]
+  },
+  {
+   "text": "As it grows, they add controllers, or retire one, even the leader, while everything keeps running.",
    "because": [
     {
      "text": "one command adds a controller",
@@ -75,7 +96,7 @@
    ]
   },
   {
-   "text": "A controller that lost its disk can be replaced",
+   "text": "When a disk dies, a blank one takes its place; when a machine moves, the others follow it.",
    "because": [
     {
      "text": "a blank disk is never mistaken for the old one",
@@ -97,29 +118,7 @@
        "there is no way currently to safely bring the node back into the quorum"
       ]
      ]
-    }
-   ]
-  },
-  {
-   "text": "A new cluster can start with one controller and grow",
-   "because": [
-    {
-     "text": "one command prepares the first controller",
-     "counts": "A single controller starts and more can be added to it.",
-     "makes": [
-      "KAFKA-16518",
-      "KAFKA-16532",
-      "KAFKA-17794"
-     ],
-     "trouble": [
-      "KAFKA-18028"
-     ]
-    }
-   ]
-  },
-  {
-   "text": "A controller can move to a new address",
-   "because": [
+    },
     {
      "text": "it tells the others where it now is",
      "counts": "The controller restarts with a new address and the others find it.",
@@ -138,12 +137,13 @@
        "KAFKA-20427",
        "not possible to recover a KRaft quorum if the controllers change their hostnames"
       ]
-     ]
+     ],
+     "limit": "move one controller at a time, while the old and the new address both work. A maintainer says so in KAFKA-20427."
     }
    ]
   },
   {
-   "text": "An operator can see who the controllers are and how they are doing",
+   "text": "All along, they can see who leads and how each controller is doing.",
    "because": [
     {
      "text": "one command lists them",
@@ -172,7 +172,7 @@
    ]
   },
   {
-   "text": "A cluster that already exists can switch to all this",
+   "text": "Older clusters cross over with a single upgrade.",
    "because": [
     {
      "text": "one upgrade command turns it on",
@@ -202,7 +202,7 @@
    ]
   },
   {
-   "text": "A new controller can join without being told to",
+   "text": "In the end, a new controller doesn't even wait to be asked: it joins by itself.",
    "because": [
     {
      "text": "a setting makes it add itself",
@@ -219,7 +219,8 @@
        "KAFKA-19850",
        "it will be added immediately due to"
       ]
-     ]
+     ],
+     "gap": "controllers joining by themselves"
     }
    ]
   }
