@@ -11,6 +11,8 @@ export const LEVELS = ['not started', 'groundwork', 'being built', 'built', 'usa
 
 // ---- progress. These functions also run inside the page, so they use nothing from outside.
 export function stateOn(t, day) { let s = null; for (const [d, to] of t.history) if (d <= day) s = to; return s }
+// A problem is over when its fix is out, not when its ticket is closed.
+export function over(t, day) { const s = stateOn(t, day); return s === null || s === 'dropped' || (s === 'done' && !t.unreleased && !(t.shipped > day)) }
 export function progress(r, tickets, release, day) {
   const st = k => stateOn(tickets[k], day), known = l => (l || []).filter(k => st(k) !== null)
   const makes = known(r.makes).filter(k => st(k) !== 'dropped'), ground = known(r.groundwork).filter(k => st(k) !== 'dropped')
@@ -22,7 +24,7 @@ export function progress(r, tickets, release, day) {
   // Usable: the release tickets are done or, when the story names none, every ticket is in a version that is out.
   if (level === 3 && (release.length ? release.every(k => st(k) === 'done') : makes.every(k => tickets[k].shipped && tickets[k].shipped <= day))) level = 4
   // A problem that stops the promise from holding takes the bold away. Any other problem is only shown.
-  const open = l => known(l).filter(k => !['done', 'dropped'].includes(st(k))).length, broken = open(r.breaks)
+  const open = l => known(l).filter(k => !over(tickets[k], day)).length, broken = open(r.breaks)
   let word = LEVELS[level]
   if (broken && level > 2) { level = 2; word = 'broken' }
   if (!level && r.makes?.length) { if (!known(r.makes).length) word = 'no ticket yet'; else if (!makes.length) word = 'dropped' }
@@ -53,7 +55,7 @@ export function fromJira(raw, site, words = {}) {
     const now = words[f.status.name] ?? (cat === 'done' ? (dropped.test(f.resolution?.name ?? '') ? 'dropped' : 'done') : cat === 'new' ? 'todo' : guess(f.status.name) === 'todo' ? 'doing' : guess(f.status.name))
     // The status today is a fact. History is a reading of names, so today wins.
     if (history.at(-1)[1] !== now) history.length > 1 ? history.at(-1)[1] = now : history.push([(f.resolutiondate ?? f.updated).slice(0, 10), now])
-    return { key: i.key, url: `${site}/browse/${i.key}`, title: f.summary.trim(), text: f.description ?? '', status: f.status.name + (f.resolution ? `, ${f.resolution.name}` : ''), assigned: !!f.assignee, history, ...(out && now === 'done' && { shipped: out }), ...(Object.keys(left).length && { left }) }
+    return { key: i.key, url: `${site}/browse/${i.key}`, title: f.summary.trim(), text: f.description ?? '', status: f.status.name + (f.resolution ? `, ${f.resolution.name}` : ''), assigned: !!f.assignee, history, ...(out && now === 'done' && { shipped: out }), ...(!out && now === 'done' && f.fixVersions?.length && { unreleased: true }), ...(Object.keys(left).length && { left }) }
   })
 }
 
@@ -113,7 +115,7 @@ const PAGE = () => {
     const full = real.filter(s => sent(s, day) === 4).length, hole = all.filter(r => r.missing).length
     const end = closed(S, T, day), of = `of ${real.length} promises`, use = d => real.filter(s => sent(s, d) === 4).length
     if (end) {
-      const gone = now.filter(t => t.left?.[S.closes] <= end), still = gone.filter(t => !['done', 'dropped'].includes(stateOn(t, day))).length, bad = new Set(all.flatMap(r => [...(r.trouble || []), ...(r.breaks || [])].filter(k => { const x = stateOn(T[k], day); return x && x !== 'done' && x !== 'dropped' }))).size
+      const gone = now.filter(t => t.left?.[S.closes] <= end), still = gone.filter(t => !['done', 'dropped'].includes(stateOn(t, day))).length, bad = new Set(all.flatMap(r => [...(r.trouble || []), ...(r.breaks || [])].filter(k => !over(T[k], day)))).size
       $('sum').textContent = `The tracker closed this on ${say(end)}. That day, ${real.filter(s => sent(s, end) >= 3).length} ${of} were built and ${use(end) || 'none'} could be used yet.${day > end ? ` On ${say(day)}, ${use(day)} can be used.` : ''}${gone.length ? ` ${n(gone.length, 'ticket')} had been moved out of it by then, and ${still} of them ${still === 1 ? 'is' : 'are'} still open.` : ''}${bad ? ` ${n(bad, 'reported problem')} ${bad === 1 ? 'is' : 'are'} open.` : ''}`
     } else $('sum').textContent = `The tracker says ${shut} of ${now.length} tickets are closed. The story says ${full} ${of} are true for users, and ${hole} of ${all.length} reasons have a missing piece.`
     const box = $('story'); box.replaceChildren()
@@ -134,7 +136,7 @@ const PAGE = () => {
   $('day').oninput = draw; draw()
 }
 export function page(story, tickets, asOf) {
-  const slim = tickets.map(({ key, url, title, history, shipped, left }) => ({ key, url, title, history, shipped, left })), esc = s => s.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])
+  const slim = tickets.map(({ key, url, title, history, shipped, unreleased, left }) => ({ key, url, title, history, shipped, unreleased, left })), esc = s => s.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(story.title)}</title><style>body{font-family:system-ui,sans-serif;line-height:1.5;max-width:46em}#day{width:100%}</style></head><body>
 <h1>${esc(story.title)}</h1><p id="sum"></p><div id="story"></div>
 <p><label>As of <b id="date"></b><br><input id="day" type="range" min="0"></label></p><h2>How it came true</h2><ul id="how"></ul><h2>Moved in the 7 days before</h2><ul id="moved"></ul>
@@ -142,6 +144,7 @@ ${story.gone?.length ? `<h2>Promises given up</h2><ul>${story.gone.map(g => `<li
 <script>const DATA=${JSON.stringify({ story, tickets: slim, asOf }).replace(/</g, '\\u003c')},LEVELS=${JSON.stringify(LEVELS)};
 ${stateOn}
 ${progress}
+${over}
 const sentence=${sentence};
 ${moments}
 ${closed}

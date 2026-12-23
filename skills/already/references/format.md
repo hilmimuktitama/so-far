@@ -20,6 +20,7 @@ A list. One entry for each ticket:
 
 - `history`: oldest first. The first entry is the day it was created. States: `todo`, `doing`, `review`, `done`, `dropped`. Work closed without being done (won't do, duplicate, invalid) is `dropped`.
 - `shipped`: the day the version that holds it came out. Leave it out if you do not know.
+- `unreleased`: `true` if it is done but only planned for a version that is not out. A problem whose fix is not out is still a problem.
 - `left`: epics it was moved out of, and when. Leave it out if none.
 
 If the tracker gives no history, use the created date and the date it reached its current state. Tell the person that past days are less exact.
@@ -27,7 +28,7 @@ If the tracker gives no history, use the created date and the date it reached it
 ### Jira
 
 Save search results that include the change history (`expand=changelog`) and these fields:
-`summary,description,status,resolution,created,updated,resolutiondate,fixVersions,assignee`. Get every page of results. Then, in the project folder:
+`summary,description,status,resolution,created,updated,resolutiondate,fixVersions,assignee`. Get every page of results. To find what is inside an epic, try `parent = KEY` first, then `"Epic Link" = KEY`. Compare the number with what the epic page shows, if you can. Then, in the project folder:
 
 ```sh
 node SKILL/scripts/lens.mjs from-jira https://your-site.atlassian.net search1.json search2.json
@@ -88,6 +89,6 @@ Leave out any field you do not need.
 | `breaks` | An open problem that stops `counts` from holding. It takes the bold away. Needs a quote |
 | `trouble` | Any other problem reported. Shown while open. Does not change the weight |
 | `limit` | A known limit on something that does work |
-| `quotes` | Ticket and exact words. Compared letter by letter with its title and `text` |
+| `quotes` | Ticket and exact words. Exact words, apart from spacing, compared with its title and `text`. If the proof is in a comment, add that comment to the ticket's `text` when you fetch it |
 | `was`, `gone` | Earlier wording, and promises given up. Never removed |
 | `aside` | Every ticket not used above, and why. Use the same few reasons, so they group |

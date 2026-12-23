@@ -39,3 +39,6 @@ test('a sentence can set the scene without promising anything, but not hide a pr
   assert.equal(c(sc, real), ''); assert.ok(c({ ...real, scene: true }, real).includes('no reasons')); assert.ok(c(sc, sc, sc, real).includes('At most 2')); assert.ok(c(sc).includes('promises nothing'))
   assert.deepEqual(moments({ sentences: [sc, real] }, F, '2026-02-01').map(m => m[1]), [1, 1]) })
 test('a gap has a short name', () => { const c = gap => check({ title: 't', sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', missing: 'x', gap }] }] }, []).join(); assert.equal(c('refunds'), ''); assert.ok(c().includes('name the gap')); assert.ok(c('a b c d e f g h i j k').includes('name the gap')) })
+test('a fixed problem still counts until the fix is out', () => {
+  const at = (b, d) => progress({ makes: ['S'], breaks: ['Z'] }, { ...F, Z: { ...F.B, ...b } }, [], '2026-02-' + d).word
+  assert.equal(at({ unreleased: true }, '01'), 'broken'); assert.equal(at({ shipped: '2026-02-10' }, '01'), 'broken'); assert.equal(at({ shipped: '2026-02-10' }, '10'), 'usable'); assert.equal(at({}, '01'), 'usable') })

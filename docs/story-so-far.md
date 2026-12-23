@@ -44,6 +44,17 @@ Claude wrote a first draft and Gemini Neon challenged it for three rounds.
 That version used four font weights, a dotted line and an asterisk. Readers mixed up the weights and missed which parts were dotted.
 Now there are two looks, bold and light, and gaps are named in words.
 
+## Reader test, round 2: close, not passed
+
+24 December 2026. Five fresh AI readers, four pictures (`examples/answers.md`). Marked strictly, three of five got everything right.
+The other two said nothing false. On the picture that mixes bold and light, they answered "the bold parts work" without naming them. One also gave only part of the promise.
+Four of the models had also read round 1, in other conversations. Several said the page does not show which sentences have known problems until you click.
+
+## First run by another AI
+
+An AI from another maker followed the skill on a project it had not seen (KAFKA-16891) and produced a valid story with one light sentence. It was told of a change to the skill halfway.
+It found that a problem vanished once its fix was written, even if the fix was not released. That is corrected. Its paragraph still used words only a Kafka expert knows, so the story writing is the weaker half.
+
 ## Marketing notes
 
 - Line: "The whole project lives in this one paragraph. The bold parts are true."

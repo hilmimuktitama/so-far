@@ -6,7 +6,7 @@
    Make a plain list for yourself, as if finished, in words a user of the product would recognise. Include the promises that have no ticket.
 4. **Tell them as one story.** See "The paragraph" below. This is what people will read, so give it real care.
    Then give each sentence its reasons, and for each reason write `counts`.
-5. **Sort the tickets under the reasons.** Read their full text, not only the title. A closed ticket may only add a button that answers "not supported". That is `groundwork`. If unsure, choose `groundwork` and tell the person.
+5. **Sort the tickets under the reasons.** Read their full text, not only the title. A closed ticket may only add a button that answers "not supported". That is `groundwork`. If a ticket has no text, judge by the design and the tickets it links to. If still unsure, choose `groundwork` and tell the person.
 6. **Look for what no ticket covers.** Search the whole tracker first, then write `missing`. Name it in `gap`, in at most 10 plain words that read well after "Nobody is on:", such as "refunds for expired cards". A sentence is as true as its weakest reason, so one gap keeps it light.
 7. **Sort the open problems.** Read the comments too. Ask: does `counts` still hold for a user today? If not, `breaks`. If so, `trouble`, and `limit` if it only works under a condition.
 8. **Put the rest in `aside`.** Every ticket must be somewhere.
@@ -19,7 +19,7 @@
 
    Only if the person wants every reason and ticket on one page: `node SKILL/scripts/lens.mjs view tickets.json story.json`.
 
-10. **Read the result against the product.** For each bold sentence, find something that shows it holds: the release notes, the documentation, or trying it. The owner's word alone is not enough. If you could not check, say which.
+10. **Read the result against the product.** For each bold sentence, find something that shows it holds: the release notes, the documentation, or trying it. The owner's word alone is not enough. A release date in the tracker shows that it shipped, not that it works. If that is all you had, say so in one line.
 
 ## The paragraph
 
@@ -55,5 +55,5 @@ If the release is a ticket, name it in `release`. Otherwise the version dates de
 ## Finished
 
 - Set `closes` to the epic. The full story then compares the day it closed with the days the sentences came true.
-- Take the promises from the design as it was before the epic closed. Look at the document's history. A promise added later is not a broken one.
+- Take the promises from the design as it was before the epic closed. Look at the document's history. If its page is closed to you, try the wiki's API for older versions. If neither works, use the current text and tell the person. A promise added later is not a broken one.
 - A fix for a crash in the promised behaviour belongs in `makes` if it came before the release, and in `trouble` or `breaks` if it was reported after.

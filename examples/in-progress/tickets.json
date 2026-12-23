@@ -19,7 +19,8 @@
     "2026-10-12",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21223",
@@ -37,7 +38,8 @@
     "2026-10-15",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21224",
@@ -55,7 +57,8 @@
     "2026-11-06",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21225",
@@ -73,7 +76,8 @@
     "2026-10-23",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21226",
@@ -149,7 +153,8 @@
     "2026-10-20",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21304",
@@ -167,7 +172,8 @@
     "2026-11-06",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21378",
@@ -185,7 +191,8 @@
     "2026-11-20",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21379",
@@ -203,7 +210,8 @@
     "2026-10-30",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21403",
@@ -221,7 +229,8 @@
     "2026-11-05",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21404",
@@ -239,7 +248,8 @@
     "2026-11-05",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21464",
@@ -261,7 +271,8 @@
     "2026-11-25",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21494",
@@ -279,7 +290,8 @@
     "2026-11-17",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21495",
@@ -313,7 +325,8 @@
     "2026-12-11",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21496",
@@ -331,7 +344,8 @@
     "2026-11-16",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21497",
@@ -357,7 +371,8 @@
     "2026-11-24",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21498",
@@ -393,7 +408,8 @@
     "2026-11-16",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21500",
@@ -415,7 +431,8 @@
     "2026-11-19",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21501",
@@ -441,7 +458,8 @@
     "2026-12-09",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21502",
@@ -473,7 +491,8 @@
     "2026-11-20",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21504",
@@ -495,7 +514,8 @@
     "2026-11-25",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21530",
@@ -729,7 +749,8 @@
     "2026-12-18",
     "done"
    ]
-  ]
+  ],
+  "unreleased": true
  },
  {
   "key": "KAFKA-21651",

@@ -3,7 +3,7 @@
 //   paragraph.mjs <tickets.json> <story.json> [out.html]
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { stateOn, progress, sentence, closed, check } from './lens.mjs'
+import { stateOn, over, progress, sentence, closed, check } from './lens.mjs'
 
 // gaps: the agent found that nobody is on it, or no ticket existed yet on that day.
 export function data(S, L, today) {
@@ -13,7 +13,7 @@ export function data(S, L, today) {
     known: s.because.some(r => P(r, d).trouble || P(r, d).broken || (r.limit && P(r, d).level === 4)) }))
   const every = [...new Set(L.flatMap(t => [...t.history.map(h => h[0]), t.shipped]))].filter(d => d && d <= today).sort()
   const days = [...new Set([every[0], ...every.filter((d, i) => i && JSON.stringify(look(d)) !== JSON.stringify(look(every[i - 1]))), shut, today])].filter(Boolean).sort()
-  const title = k => T[k].title, link = k => ({ k, t: title(k), u: T[k].url, history: T[k].history })
+  const title = k => T[k].title, link = k => ({ k, t: title(k), u: T[k].url, history: T[k].history, shipped: T[k].shipped, unreleased: T[k].unreleased })
   return { title: S.title, shut, frames: days.map(d => ({ d, s: look(d) })),
     s: S.sentences.map(s => ({ t: s.text, was: s.was ?? [], because: (s.because ?? []).map(r => ({ text: r.text, missing: r.missing, limit: r.limit, makes: [...r.makes ?? [], ...r.groundwork ?? []].map(link), problems: [...r.breaks ?? [], ...r.trouble ?? []].map(link) })) })),
     gone: S.gone ?? [], aside: Object.entries(Object.groupBy(Object.entries(S.aside ?? {}), ([, why]) => why)).map(([why, l]) => ({ why, l: l.map(([k]) => link(k)) })) }
@@ -38,7 +38,7 @@ const PAGE = () => {
     const m = $('more'); m.replaceChildren(); if (open < 0) return
     for (const w of D.s[open].was) m.append(el('p', `Until ${say(w.until)} it said: “${w.text}” ${w.why}`))
     for (const r of D.s[open].because) {
-      m.append(el('p', 'Because ' + r.text + '.')); const makes = r.makes.filter(x => stateOn(x, f.d)), bad = r.problems.filter(x => ['todo', 'doing', 'review'].includes(stateOn(x, f.d)))
+      m.append(el('p', 'Because ' + r.text + '.')); const makes = r.makes.filter(x => stateOn(x, f.d)), bad = r.problems.filter(x => !over(x, f.d))
       if (r.missing) m.append(el('p', 'Missing: ' + r.missing)); if (r.limit) m.append(el('p', 'Known limit: ' + r.limit))
       if (bad.length) m.append(el('p', 'Known problems:'), list(bad)); if (makes.length) m.append(el('details', '', el('summary', `The work (${makes.length})`), list(makes, f.d)))
     }
@@ -54,6 +54,7 @@ body{font-family:system-ui,sans-serif;line-height:1.5}main{max-width:42em}#p{fon
 <p id="p"></p><p id="key"></p><p id="gaps"></p><div id="more"></div><details><summary>How it got here</summary><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p></details><div id="out"></div></main><script>
 const D=${JSON.stringify(data(S, L, today)).replace(/</g, '\\u003c')};
 ${stateOn}
+${over}
 (${PAGE})()</script></body></html>`
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
