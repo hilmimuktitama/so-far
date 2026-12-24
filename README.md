@@ -145,7 +145,7 @@ In [`orbit`](examples/tastes/orbit), each sentence is a planet: solid if it work
 node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json paragraph.html examples/tastes/kana/taste.json
 ```
 
-Taste decides how a sentence looks. It never decides whether it is true. Every wild page has one button that brings the plain page back.
+Taste decides how a sentence looks. It never decides whether it is true. Tracking staging-only work where nothing is released yet? Use `looks` in `taste.json` to bold `built` (level 3) instead of waiting for `usable` (level 4), and the key updates automatically. Every wild page has one button that brings the plain page back.
 Forking? This repository has no `skills/so-far/taste.json`, so yours never conflicts when you pull updates. All fields are in [taste.md](skills/so-far/references/taste.md).
 
 ## Read next
@@ -155,4 +155,4 @@ Forking? This repository has no `skills/so-far/taste.json`, so yours never confl
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
