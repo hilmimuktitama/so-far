@@ -32,7 +32,7 @@ Already keeps the tracker and changes the view: a few sentences a user of the pr
 8. **The story is the product, and it is a story.** One connected paragraph, in the voice of a colleague who explains the project. Not a series of statements, and not literature. The agent is the layer beneath it. Do not turn this into a chat, an editor or a board.
 9. **Never narrow a promise to make it bold.** If the promise really changes, keep the earlier wording visible.
 10. **The reader sets the pace.** They never leave the paragraph. One touch opens one layer, where it stands. What they are reading does not move. Nothing plays, pops up or opens by itself, and one way back always works.
-11. **Finesse, not decoration.** Font weight says what is true. Colour says what needs care, and nothing else: red for what stops a sentence, amber for what could go wrong. Code picks it from open tickets, words always say the same thing, and it leads to the cause. Spacing, quiet and motion may help someone keep their place. Icons, ornament and any other colour wait until the first milestone passes.
+11. **Finesse, not decoration.** Font weight says what is true. Text colour uses at most two colours (beyond default ink) and says what needs care, and nothing else: red for what stops a sentence, amber for what could go wrong. Underlines may be used sparingly (for hover, links or subtle emphasis), never heavily across whole sentences. Code picks the colour from open tickets, words always say the same thing, and it leads to the cause. Spacing, quiet and motion may help someone keep their place. Icons, chevrons, ornament and any other colour wait until the first milestone passes.
 
 ## Files
 

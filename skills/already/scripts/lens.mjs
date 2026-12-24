@@ -43,6 +43,23 @@ export function closed(story, tickets, day) { const t = tickets[story.closes]; i
 export function reopened(t, day) { const h = t.history.filter(x => x[0] <= day); return h.length > 1 && h.at(-1)[1] !== 'done' && h.at(-1)[1] !== 'dropped' && h.some(x => x[1] === 'done') }
 // ----
 
+// Flatten Atlassian Document Format (ADF) JSON objects from Jira Cloud into plain text.
+function adfToText(node) {
+  if (!node) return ''
+  if (typeof node === 'string') return node
+  if (typeof node !== 'object') return ''
+  if (node.type === 'text') return node.text ?? ''
+  if (node.type === 'hardBreak') return '\n'
+  if (node.type === 'mention') return node.attrs?.text ?? ''
+  if (node.type === 'inlineCard') return node.attrs?.url ?? ''
+  const parts = (node.content ?? []).map(adfToText)
+  if (['paragraph', 'heading', 'blockquote', 'codeBlock'].includes(node.type)) return parts.join('') + '\n\n'
+  if (node.type === 'listItem') return '- ' + parts.join('').trim() + '\n'
+  if (node.type === 'bulletList' || node.type === 'orderedList') return parts.join('') + '\n'
+  return parts.join('')
+}
+const toPlain = v => typeof v === 'string' ? v : v && typeof v === 'object' ? adfToText(v).replace(/\n{3,}/g, '\n\n').trim() : ''
+
 // Any Jira works: statusCategory separates the three stages whatever a team calls its statuses.
 export function fromJira(raw, site, words = {}) {
   const review = /review|patch|qa|test/i, dropped = /won.t|duplicate|invalid|incomplete|cannot|not a|abandon|obsolete/i
@@ -58,7 +75,8 @@ export function fromJira(raw, site, words = {}) {
     if (history.at(-1)[1] !== now) history.length > 1 ? history.at(-1)[1] = now : history.push([(f.resolutiondate ?? f.updated).slice(0, 10), now])
     // The epic it is in: a parent, an epic link field, or the last epic it was moved to.
     const link = f.parent?.key ?? Object.entries(f).find(([n, v]) => n.startsWith('customfield_') && typeof v === 'string' && /^[A-Z][A-Z0-9_]*-\d+$/.test(v))?.[1] ?? into
-    return { key: i.key, url: `${site}/browse/${i.key}`, title: f.summary.trim(), text: f.description ?? '', status: f.status.name + (f.resolution ? `, ${f.resolution.name}` : ''), assigned: !!f.assignee, history, ...(shipped && now === 'done' && { shipped }), ...(!shipped && now === 'done' && f.fixVersions?.some(v => v.released === false && !/^n\/?a$/i.test(v.name)) && { unreleased: true }), ...(link && { parent: link }), ...(Object.keys(left).length && { left }) }
+    const desc = toPlain(f.description), comments = (f.comment?.comments ?? []).map(c => toPlain(c.body)).filter(Boolean)
+    return { key: i.key, url: `${site}/browse/${i.key}`, title: f.summary.trim(), text: [desc, ...comments].filter(Boolean).join('\n\n'), status: f.status.name + (f.resolution ? `, ${f.resolution.name}` : ''), assigned: !!f.assignee, history, ...(shipped && now === 'done' && { shipped }), ...(!shipped && now === 'done' && f.fixVersions?.some(v => v.released === false && !/^n\/?a$/i.test(v.name)) && { unreleased: true }), ...(link && { parent: link }), ...(Object.keys(left).length && { left }) }
   })
   // Work inside an epic often has no version of its own and goes out with the epic.
   const T = Object.fromEntries(out.map(t => [t.key, t]))
@@ -200,7 +218,7 @@ const PAGE = () => {
 }
 export function page(story, tickets, asOf) {
   const slim = tickets.map(({ key, url, title, history, shipped, unreleased, left }) => ({ key, url, title, history, shipped, unreleased, left })), esc = s => s.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(story.title)}</title><style>body{font-family:system-ui,sans-serif;line-height:1.5;max-width:46em}#day{width:100%}</style></head><body><p style="margin:0 0 1rem;font-size:.8rem;opacity:.7">*AI can make mistakes</p>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(story.title)}</title><style>body{font-family:system-ui,sans-serif;line-height:1.5;max-width:46em}#day{width:100%}summary{list-style:none;cursor:pointer;text-decoration:underline 1px color-mix(in srgb,currentColor 30%,transparent);text-underline-offset:.22em}summary::-webkit-details-marker{display:none}</style></head><body><p style="margin:0 0 1rem;font-size:.8rem;opacity:.7">AI can make mistakes.</p>
 <h1>${esc(story.title)}</h1><p id="sum"></p><div id="story"></div>
 <p><label>As of <b id="date"></b><br><input id="day" type="range" min="0"></label></p><h2>How it came true</h2><ul id="how"></ul><h2>Moved in the 7 days before</h2><ul id="moved"></ul>
 ${story.gone?.length ? `<h2>Promises given up</h2><ul>${story.gone.map(g => `<li>${esc(g.text)} (until ${esc(g.until)}): ${esc(g.why)}</li>`).join('')}</ul>` : ''}<h2>Not in the story</h2>${Object.entries(Object.groupBy(Object.entries(story.aside ?? {}), ([, w]) => w)).map(([w, l]) => `<details><summary>${esc(w)} (${l.length})</summary><ul>${l.map(([k]) => `<li>${esc(tickets.find(t => t.key === k).title)}</li>`).join('')}</ul></details>`).join('')}
@@ -217,7 +235,7 @@ ${reopened}
 
 function main([cmd, a, b, c, ...more]) {
   const read = f => JSON.parse(readFileSync(f, 'utf8'))
-  if (cmd === 'from-jira') { const all = [b, c, ...more].filter(Boolean).flatMap(f => read(f).issues ?? [read(f)]), t = fromJira({ issues: [...new Map(all.map(i => [i.key, i])).values()] }, a.replace(/\/$/, '')); writeFileSync('tickets.json', JSON.stringify({ collected: new Date().toLocaleDateString('sv'), tickets: t }, null, 1)); return console.log(`${t.length} tickets.`) }
+  if (cmd === 'from-jira') { const all = [b, c, ...more].filter(Boolean).flatMap(f => read(f).issues ?? [read(f)]), unique = [...new Map(all.map(i => [i.key, i])).values()]; if (unique.length && !unique.some(i => i.changelog?.histories)) console.error('Warning: no changelog.histories found in the Jira export; past days will only reflect created and updated dates. Re-fetch with expand=changelog for full history.'); const t = fromJira({ issues: unique }, a.replace(/\/$/, '')); writeFileSync('tickets.json', JSON.stringify({ collected: new Date().toLocaleDateString('sv'), tickets: t }, null, 1)); return console.log(`${t.length} tickets.`) }
   if (cmd === 'design' && a) { const md = toDesign(readFileSync(a, 'utf8')); writeFileSync('design.md', md); return console.log(`design.md has ${headingsOf(md).length} headings.`) }
   if (cmd === 'check' || cmd === 'view') {
     const { list: t, story: s, day, headings } = open(a, b), bad = check(s, t, cmd === 'check' && c ? read(c) : undefined, headings); if (bad.length) { console.error(bad.join('\n')); process.exitCode = 1; return }

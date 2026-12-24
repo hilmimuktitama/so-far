@@ -1,6 +1,6 @@
 ---
 name: already
-description: Turns a project in Jira, Linear, Trello or any tracker into a short story, one paragraph long, whose sentences are bold only when people can use them today, with the reasons, gaps and known problems underneath. Use when someone wants to see a project as a story, asks what is really done, usable or missing in an epic or project, wants to replace a status update, or asks to refresh an earlier Already story. Works for finished projects and work in progress.
+description: Turns a project in Jira, Linear, Trello (via manual tickets.json) or any tracker into a short story, one paragraph long, whose sentences are bold only when people can use them today, with the reasons, gaps and known problems underneath. Use when someone wants to see a project as a story, asks what is really done, usable or missing in an epic or project, wants to replace a status update, or asks to refresh an earlier Already story. Works for finished projects and work in progress.
 ---
 
 # Already

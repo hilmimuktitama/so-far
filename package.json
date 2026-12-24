@@ -1,0 +1,13 @@
+{
+  "name": "already",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check:examples": "node skills/already/scripts/lens.mjs check examples/finished/tickets.json examples/finished/story.json && node skills/already/scripts/lens.mjs check examples/in-progress/tickets.json examples/in-progress/story.json && node skills/already/scripts/lens.mjs check examples/checkout/tickets.json examples/checkout/story.json",
+    "build:examples": "node skills/already/scripts/paragraph.mjs examples/finished/tickets.json examples/finished/story.json /tmp/already-finished-paragraph.html && node skills/already/scripts/paragraph.mjs examples/in-progress/tickets.json examples/in-progress/story.json /tmp/already-in-progress-paragraph.html && node skills/already/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json /tmp/already-checkout-paragraph.html && node skills/already/scripts/lens.mjs view examples/in-progress/tickets.json examples/in-progress/story.json /tmp/already-in-progress-story.html"
+  }
+}

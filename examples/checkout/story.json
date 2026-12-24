@@ -1,0 +1,119 @@
+{
+ "title": "Faster checkout (illustrative example)",
+ "closes": "SHOP-1",
+ "promises": [
+  ["Pay with a saved card", "saved cards work at checkout", ["SHOP-10", "SHOP-11"]],
+  ["Download a PDF receipt", "past orders show a receipt download", "SHOP-12"],
+  ["Pay as a guest with an express wallet", "express wallet completes guest orders", "SHOP-13"],
+  ["Start a return from the order page", "customers can start a return from the order page", "SHOP-14"],
+  ["Split a refund across cards", "refunds can be split across cards"]
+ ],
+ "design": {
+  "Saved cards": "Pay with a saved card",
+  "Receipts": "Download a PDF receipt",
+  "Guest express checkout": "Pay as a guest with an express wallet",
+  "Returns and refunds": "Start a return from the order page",
+  "Split refunds": "Split a refund across cards",
+  "Database migrations": "not: internal schema changes that users never see"
+ },
+ "sentences": [
+  {
+   "text": "Returning customers had to retype their card and address on every order.",
+   "scene": true
+  },
+  {
+   "text": "Now the shop saves cards after the first purchase, so repeat orders take one tap.",
+   "was": [
+    {
+     "text": "Now the shop saves every card automatically, so any order takes one tap.",
+     "until": "2026-02-03",
+     "why": "Guest checkout was separated into its own flow."
+    }
+   ],
+   "because": [
+    {
+     "text": "saved cards work at checkout",
+     "more": "Signed-in customers can choose to save a card after an order and remove it later from checkout.",
+     "counts": "A returning customer completes a repeat order without typing card details.",
+     "makes": ["SHOP-10", "SHOP-11"],
+     "groundwork": ["SHOP-9"],
+     "trouble": ["SHOP-18"],
+     "risk": [
+      ["SHOP-18", "a deleted card can briefly reappear after refresh"]
+     ],
+     "limit": "Visa and Mastercard only.",
+     "quotes": [
+      ["SHOP-18", "a deleted card can briefly reappear after refresh"]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Customers can download a PDF receipt for every past order from the account page.",
+   "because": [
+    {
+     "text": "past orders show a receipt download",
+     "more": "Each past order links directly to a generated PDF showing the order totals and tax.",
+     "counts": "Opening a past order shows a working PDF receipt link.",
+     "makes": ["SHOP-12"],
+     "trouble": ["SHOP-19"],
+     "quotes": [
+      ["SHOP-19", "Receipt date uses UTC instead of the customer timezone for some orders."]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Guests can check out with an express wallet without creating an account.",
+   "because": [
+    {
+     "text": "express wallet completes guest orders",
+     "more": "The express wallet button lets guests pay straight from the shipping address step without signing up.",
+     "counts": "A guest finishes paying with an express wallet and receives an order confirmation.",
+     "makes": ["SHOP-13"],
+     "breaks": ["SHOP-21"],
+     "risk": [
+      ["SHOP-21", "express wallet payments fail after the address step"]
+     ],
+     "quotes": [
+      ["SHOP-21", "every express wallet payment fails after the address step"]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "If something does not fit, customers can start a return or split a refund across cards.",
+   "because": [
+    {
+     "text": "customers can start a return from the order page",
+     "more": "The order page gets a return button once the warehouse system approves the webhook flow.",
+     "counts": "A customer clicks return on an order and receives a return label.",
+     "makes": ["SHOP-14"],
+     "groundwork": ["SHOP-15"],
+     "stuck": [
+      ["SHOP-14", "approval from the warehouse system"]
+     ]
+    },
+    {
+     "text": "refunds can be split across cards",
+     "more": "Orders paid with more than one card need refunds split back across each card used.",
+     "counts": "A refund splits cleanly between the two cards that paid for the order.",
+     "missing": "a ticket for splitting a refund across multiple cards.",
+     "gap": "splitting refunds across cards"
+    }
+   ]
+  }
+ ],
+ "gone": [
+  {
+   "text": "Store credit can be used at checkout",
+   "until": "2026-01-28",
+   "why": "Dropped during planning."
+  }
+ ],
+ "aside": {
+  "SHOP-1": "The epic that tracks this project",
+  "SHOP-30": "Tests",
+  "SHOP-31": "Clean-up"
+ }
+}

@@ -72,7 +72,7 @@ The paragraph opens in place, one layer at a time, and the reader sets the pace.
 3. **`counts`**: what it looks like when it is true, in one plain sentence. The page adds where it stands, in words.
 4. **The tickets.** The page shows a few at a time.
 
-The page underlines a sentence in red when something open stops it (`stuck` or `breaks`), and in amber when something could go wrong (`risk`). The same colour leads down to the cause. You never choose a colour. You name the ticket and the cause, and the colour goes away when that ticket is over.
+The page colours a sentence in red when something open stops it (`stuck` or `breaks`), and in amber when something could go wrong (`risk`) — at most those two text colours, with underlines used sparingly rather than across whole sentences. The same colour leads down to the cause. You never choose a colour. You name the ticket and the cause, and the colour goes away when that ticket is over.
 
 Never repeat a layer in the next one. If you have nothing to add, leave `more` out. The page then uses the reason's `text`.
 

@@ -49,14 +49,16 @@ const PAGE = () => {
   const spans = D.s.map((s, i) => { const e = D.frames[0].s[i].scene ? el('em', '', stop(s.t)) : word(stop(s.t), () => sentence(i), 's'); $('p').append(e, ' '); return e })
   let one = null, two = null, three = null, phrases = []
   const tint = (e, t) => { e.classList.toggle('stop', t === 'stop'); e.classList.toggle('care', t === 'care') }, worst = s => ['stop', 'care'].find(t => s.r.some(r => r.tone === t))
+  const announce = msg => { const n = $('live'); if (n) { n.textContent = ''; n.textContent = msg } }
   const mark = () => { $('foot').classList.toggle('back', at.s >= 0); spans.forEach((e, i) => { const s = frame().s[i]; if (s.scene) { e.classList.toggle('quiet', at.s >= 0); return } e.classList.toggle('on', s.level === 4); tint(e, worst(s)); e.classList.toggle('quiet', at.s >= 0 && at.s !== i); e.setAttribute('aria-expanded', at.s === i) })
+    one?.querySelectorAll('.join').forEach(e => e.classList.toggle('quiet', at.r >= 0))
     phrases.forEach((e, i) => { e.classList.toggle('on', frame().s[at.s].r[i].level === 4); tint(e, frame().s[at.s].r[i].tone); e.classList.toggle('quiet', at.r >= 0 && at.r !== i); e.setAttribute('aria-expanded', at.r === i) }) }
 
   // Layer 1: the same sentence, told a little more slowly.
   function layer1() {
     const s = D.s[at.s], told = s.r.some(r => r.more), b = el('div', 'one'); phrases = s.r.map((r, i) => word(told ? stop(r.more ?? r.t) : r.t + (i === s.r.length - 1 ? '.' : ''), () => reason(i)))
-    if (!told) b.append('Because ')
-    phrases.forEach((e, i) => { if (i) b.append(told ? ' ' : i === phrases.length - 1 ? ' and ' : ', '); b.append(e) })
+    if (!told) b.append(el('span', 'join', 'Because '))
+    phrases.forEach((e, i) => { if (i) b.append(told ? ' ' : el('span', 'join', i === phrases.length - 1 ? ' and ' : ', ')); b.append(e) })
     for (const w of s.was) b.append(el('p', 'aside', `Until ${say(w.until)} this said: “${w.text}” ${w.why}`))
     return b
   }
@@ -79,12 +81,12 @@ const PAGE = () => {
     const b = el('div', 'three'), few = (label, l) => { if (!l.length) return; const u = el('ul', '', ...items(l.slice(0, 4))); b.append(el('p', 'label', label), u)
       const rest = l.slice(4); if (rest.length) { const w = word(`and ${rest.length} more`, () => change(w, () => { const m = el('ul', '', ...items(rest)); w.after(m); w.hidden = true; m.querySelector('a').focus({ preventScroll: true }); return m }), 'go'); b.append(w) } }
     few('Known problems', sort(r.problems).filter(x => !over(x, day))); few('What makes it true', sort(r.makes)); few('What prepared the way', sort(r.ground))
-    for (const [k, q] of r.quotes) { const x = [...r.makes, ...r.ground, ...r.problems].find(x => x.k === k); if (!x || stateOn(x, day)) b.append(el('p', 'aside', `“${q}” ${k}`)) } return b
+    for (const [k, q] of r.quotes) { const x = [...r.makes, ...r.ground, ...r.problems].find(x => x.k === k); if (!x || stateOn(x, day)) { const p = el('p', 'aside', `“${q}” `); if (x) { const a = el('a', '', k); a.href = x.u; a.target = '_blank'; a.rel = 'noreferrer'; p.append(a) } else p.append(k); b.append(p) } } return b
   }
   const shut = n => { if (n <= 1) { one?.remove(); one = null; phrases = [] } if (n <= 2) { two?.remove(); two = null } three?.remove(); three = null }
-  const sentence = (i, r = -1) => change(spans[i], () => { const same = at.s === i && r < 0; shut(1); at.s = same ? -1 : i; at.r = -1; at.w = false; $('hint').hidden = true; if (!same) { one = layer1(); spans[i].after(one); if (r >= 0) { at.r = r; two = layer2(); phrases[r].after(two) } } mark(); return same ? null : one })
-  const reason = i => change(phrases[i], () => { const same = at.r === i; shut(2); at.r = same ? -1 : i; at.w = false; if (!same) { two = layer2(); phrases[i].after(two) } mark(); return same ? null : two })
-  const tickets = w => change(w, () => { at.w = !at.w; w.setAttribute('aria-expanded', at.w); if (at.w) { three = layer3(); w.after(three) } else shut(3); return three })
+  const sentence = (i, r = -1) => change(spans[i], () => { const same = at.s === i && r < 0; shut(1); at.s = same ? -1 : i; at.r = -1; at.w = false; if (!same) { toggleMore(false); one = layer1(); spans[i].after(one); if (r >= 0) { at.r = r; two = layer2(); phrases[r].after(two) } } mark(); announce(same ? 'Closed sentence details.' : r >= 0 ? `Opened sentence ${i + 1}, reason ${r + 1}.` : `Opened details for sentence ${i + 1}.`); return same ? null : one })
+  const reason = i => change(phrases[i], () => { const same = at.r === i; shut(2); at.r = same ? -1 : i; at.w = false; if (!same) { two = layer2(); phrases[i].after(two) } mark(); announce(same ? 'Closed reason details.' : `Opened reason ${i + 1}.`); return same ? null : two })
+  const tickets = w => change(w, () => { at.w = !at.w; w.setAttribute('aria-expanded', at.w); if (at.w) { three = layer3(); w.after(three) } else shut(3); announce(at.w ? 'Showing tickets and quotes.' : 'Hid tickets and quotes.'); return three })
 
   // The keyboard walks the same path: up and down along a layer, right to go deeper, left to come back.
   addEventListener('keydown', async v => {
@@ -92,57 +94,99 @@ const PAGE = () => {
     if ((v.key === 'Enter' || v.key === ' ') && layer) { v.preventDefault(); e.click() }
     else if ((v.key === 'ArrowDown' || v.key === 'ArrowUp') && row.length) { v.preventDefault(); row[row.indexOf(e) + (v.key === 'ArrowDown' ? 1 : -1)]?.focus() }
     else if (v.key === 'ArrowRight' && layer) { v.preventDefault(); if (e.getAttribute('aria-expanded') !== 'true') { e.click(); await busy } else (layer === 1 ? phrases[0] : layer === 2 ? two?.querySelector('.work') : null)?.focus() }
-    else if ((v.key === 'ArrowLeft' && layer) || v.key === 'Escape') { if (at.s < 0) return; v.preventDefault(); const back = at.w ? two.querySelector('.work') : at.r >= 0 ? phrases[at.r] : spans[at.s]; back.focus({ preventScroll: true }); back.click() }
+    else if ((v.key === 'ArrowLeft' && layer) || v.key === 'Escape') { if (at.s < 0) { if (moreOpen) { v.preventDefault(); toggleMore(false) } return } v.preventDefault(); const back = at.w ? two.querySelector('.work') : at.r >= 0 ? phrases[at.r] : spans[at.s]; back.focus({ preventScroll: true }); back.click() }
   })
 
+  let openTab = null, moreOpen = false
+  const firstTab = () => ['care', 'past', 'out', 'gone'].find(k => { const b = $('b-' + k); return b && !b.hidden }) ?? null
+  const panel = id => {
+    openTab = id
+    for (const k of ['care', 'past', 'out', 'gone']) {
+      const p = $('p-' + k), b = $('b-' + k)
+      if (p) p.hidden = openTab !== k
+      if (b) { b.setAttribute('aria-expanded', openTab === k); b.classList.toggle('active', openTab === k) }
+    }
+  }
+  const toggleMore = show => {
+    moreOpen = show === undefined ? !moreOpen : show
+    $('drawer').hidden = !moreOpen
+    $('more').setAttribute('aria-expanded', moreOpen)
+    $('more').classList.toggle('active', moreOpen)
+    if (moreOpen && (!openTab || $('b-' + openTab)?.hidden)) panel(firstTab())
+  }
+
   function day() {
-    const f = frame(); $('date').textContent = say(f.d); $('shut').textContent = f.d === D.shut ? ' The tracker says: done.' : ''
-    const real = f.s.map((s, i) => ({ ...s, i })).filter(s => !s.scene), on = real.filter(s => s.level === 4), bad = real.some(s => worst(s)) ? 0 : on.filter(s => s.r.some(r => r.known)).length
-    $('key').replaceChildren(...(on.length === real.length ? [el('b', '', 'All of this works today.')] : !on.length ? ['None of this works yet.'] : [el('b', '', 'Bold works today.'), ' ', el('i', '', 'Light does not yet.')]), bad ? ` ${bad === 1 ? 'One bold sentence has' : `${bad} bold sentences have`} known problems.` : '')
+    const f = frame(); $('asof').textContent = say(f.d); $('date').textContent = say(f.d); $('shut').textContent = f.d === D.shut ? ' The tracker says: done.' : ''
+    const real = f.s.map((s, i) => ({ ...s, i })).filter(s => !s.scene), on = real.filter(s => s.level === 4)
+    $('key').replaceChildren(...(on.length === real.length ? [el('b', '', 'All of this works today.')] : !on.length ? ['None of this works yet.'] : [el('b', '', 'Bold works today.'), ' ', el('i', '', 'Light does not yet.')]))
     // Each thing that needs attention leads to its own place in the story.
-    const line = (id, label, pick) => { const seen = new Set(), l = real.flatMap(s => s.r.flatMap((r, j) => pick(r).filter(x => !seen.has(x) && seen.add(x)).map(x => [x, s.i, j]))), n = l.length - 3
-      $(id).replaceChildren(...(l.length ? [el('span', id === 'stuck' ? 'stop' : id === 'risk' ? 'care' : '', label), ' ', ...l.slice(0, 3).flatMap(([x, i, j], k) => [k ? '; ' : '', word(x, () => sentence(i, j), 'go')]), n > 0 ? `; and ${n} more.` : '.'] : [])) }
-    line('stuck', 'Stuck:', r => [...r.stuck, ...r.broke]); line('risk', 'Could go wrong:', r => r.risk); line('gaps', 'Nobody is on:', r => r.gap ? [r.gap] : [])
+    const line = (id, label, pick) => { const seen = new Set(), l = real.flatMap(s => s.r.flatMap((r, j) => pick(r).filter(x => !seen.has(x) && seen.add(x)).map(x => [x, s.i, j]))), box = $(id)
+      if (!l.length) { box.replaceChildren(); return 0 }
+      const items = arr => arr.flatMap(([x, i, j], k) => [k ? '; ' : '', word(x, () => sentence(i, j), 'go')]), rest = l.slice(3)
+      box.replaceChildren(el('span', 'tag ' + (id === 'stuck' ? 'stop' : id === 'risk' ? 'care' : ''), label), ' ', ...items(l.slice(0, 3)))
+      if (rest.length) { const more = word(`and ${rest.length} more.`, () => { const extra = items(rest), first = extra.find(n => n instanceof HTMLElement); more.replaceWith(...extra, '.'); first?.focus({ preventScroll: true }); announce(`Showing ${rest.length} more ${label.replace(/:$/, '').toLowerCase()} items.`) }, 'go'); more.setAttribute('aria-expanded', 'false'); box.append('; ', more) }
+      else box.append('.')
+      return l.length }
+    const nCare = line('stuck', 'Stopped:', r => [...r.broke, ...r.stuck]) + line('risk', 'Could go wrong:', r => r.risk) + line('gaps', 'Nobody is on:', r => r.gap ? [r.gap] : [])
+    const bc = $('b-care'); if (bc) { bc.hidden = !nCare; if (!nCare && openTab === 'care') panel(firstTab()) }
+    $('more').hidden = !firstTab()
     if (at.s >= 0) { const { s, r } = at; shut(1); at.w = false; one = layer1(); spans[s].after(one); if (r >= 0) { two = layer2(); phrases[r].after(two) } }
     mark()
   }
+  const addTab = (id, label) => { const b = el('button', 'tab', label); b.id = 'b-' + id; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.onclick = () => panel(id); $('bar').append(b); return b }
+  addTab('care', 'Needs attention')
+  if (D.frames.length >= 3) addTab('past', 'History')
   const out = D.aside.reduce((n, a) => n + a.l.length, 0)
-  if (out) $('out').append(el('details', '', el('summary', '', `What this leaves out: ${out} ticket${out === 1 ? '' : 's'}`), ...D.aside.flatMap(a => [el('p', '', a.why), el('ul', '', ...a.l.map(x => el('li', '', link(x))))])))
-  if (D.gone.length) $('out').append(el('details', '', el('summary', '', `Promises given up: ${D.gone.length}`), el('ul', '', ...D.gone.map(g => el('li', '', `${g.text} (until ${say(g.until)}): ${g.why}`)))))
-  $('d').max = D.frames.length - 1; $('d').value = D.frames.length - 1; $('d').oninput = day; day(); if (D.frames.length < 3) $('past').hidden = true
+  if (out) { addTab('out', `Left out (${out})`); $('p-out').append(...D.aside.flatMap(a => [el('p', 'label', a.why), el('ul', '', ...a.l.map(x => el('li', '', link(x))))])) }
+  if (D.gone.length) { addTab('gone', `Given up (${D.gone.length})`); $('p-gone').append(el('ul', '', ...D.gone.map(g => el('li', '', `${g.text} (until ${say(g.until)}): ${g.why}`)))) }
+  $('more').onclick = () => toggleMore()
+  $('d').max = D.frames.length - 1; $('d').value = D.frames.length - 1; $('d').oninput = day; day()
   const [, s, r] = location.hash.match(/^#(\d+)(?:\.(\d+))?$/) ?? []; if (D.s[s - 1]?.r.length) sentence(s - 1, D.s[s - 1].r[r - 1] ? r - 1 : -1)
 }
 
 const STYLE = `
-:root{color-scheme:light dark;--stop:light-dark(#c62828,#ff7b72);--care:light-dark(#b36b00,#e0a33a)}
+:root{color-scheme:light dark;--stop:light-dark(#c62828,#ff7b72);--care:light-dark(#9a5700,#e0a33a)}
 body{font-family:system-ui,sans-serif;background:var(--background,Canvas);color:var(--foreground,CanvasText);line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
-main{max-width:38rem;margin:clamp(1.5rem,7vw,5rem) auto;padding:0 1.25rem}
-#note{margin:0 0 1rem;font-size:.8rem;opacity:.7}
-#p{font-size:clamp(1.3rem,1.1rem + 1.1vw,1.625rem);line-height:1.55;letter-spacing:-.011em;text-wrap:pretty}
+main{max-width:38rem;margin:0 auto;padding:clamp(3.5rem,18vh,10rem) 1.25rem 4rem}
+#note{margin:0 0 1.6rem;font-size:.75rem;opacity:.38;transition:opacity .3s}#note:hover{opacity:.75}
+#p{font-size:clamp(1.35rem,1.1rem + 1.15vw,1.65rem);line-height:1.58;letter-spacing:-.012em;text-wrap:pretty}
 .ask{cursor:pointer;border-radius:3px;font-weight:300;color:color-mix(in srgb,currentColor 78%,transparent);transition:color .35s,opacity .45s;text-decoration:underline transparent 1px;text-underline-offset:.24em;transition-property:color,opacity,text-decoration-color}
 .ask.on{font-weight:680;color:inherit}
-em{color:color-mix(in srgb,currentColor 78%,transparent);transition:opacity .45s}
+em{font-weight:300;color:color-mix(in srgb,currentColor 78%,transparent);transition:opacity .45s}
+.join{font-weight:300;color:color-mix(in srgb,currentColor 78%,transparent);transition:opacity .45s}
 .quiet{opacity:.42}
 @media(hover:hover){.ask:hover{text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.quiet:hover{opacity:.85}}
-.stop,.ask.stop{text-decoration:underline solid 2px var(--stop);text-underline-offset:.26em}.care,.ask.care{text-decoration:underline solid 1.5px color-mix(in srgb,var(--care) 90%,transparent);text-underline-offset:.26em}@media(hover:hover){.ask.care:hover{text-decoration-color:var(--care)}}
-.ask:focus-visible{outline:2px solid color-mix(in srgb,currentColor 55%,transparent);outline-offset:3px;opacity:1}
+.stop,.ask.stop{color:var(--stop)}.care,.ask.care{color:var(--care)}.tag{font-weight:500}
+.ask:focus-visible,.tab:focus-visible{outline:2px solid color-mix(in srgb,currentColor 55%,transparent);outline-offset:3px;opacity:1}
 .one,.two,.three{letter-spacing:0;text-wrap:pretty}
 .one{font-size:1.125rem;line-height:1.65;padding:.7rem 0 1.1rem 1.35rem}
 .two{font-size:1rem;line-height:1.65;padding:.45rem 0 .8rem 1.35rem}
 .two p,.three p{margin:0 0 .5rem}
 .three{font-size:.9rem;line-height:1.55;padding:.5rem 0 .2rem}
-.three .label{opacity:.7;margin:.7rem 0 .1rem}.three a{text-decoration-color:transparent}.three a:hover,.three a:focus-visible{text-decoration-color:currentColor}.three ul{list-style:none;margin:0;padding:0}.three li{margin:.3rem 0}.three small{opacity:.7;font-size:1em}
-.work,.go{font-weight:400;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent)}
+.three .label,#drawer .label{opacity:.65;margin:.7rem 0 .2rem;font-size:.85rem}.three a{text-decoration-color:color-mix(in srgb,currentColor 20%,transparent)}.three a:hover,.three a:focus-visible{text-decoration-color:currentColor}.three ul,#drawer ul{list-style:none;margin:0;padding:0}.three li,#drawer li{margin:.3rem 0}.three small{opacity:.7;font-size:1em}
+.work,.go{font-weight:400;text-decoration-color:color-mix(in srgb,currentColor 25%,transparent)}
 .aside{opacity:.75;font-size:.95em;margin:.6rem 0 0}
 a{color:inherit;text-decoration:underline 1px color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:.22em}a:hover{text-decoration-color:currentColor}
-#foot{margin-top:2.2rem;font-size:.95rem}#foot p{margin:.35rem 0}#foot p:empty{display:none}#key i{font-style:normal;font-weight:300;opacity:.8}#hint{opacity:.7}#foot{transition:opacity .45s}#foot.back:not(:hover):not(:focus-within){opacity:.55}
-details{margin-top:.6rem}summary{cursor:pointer;opacity:.7}summary:hover{opacity:1}details ul{padding-left:1.1em}input{width:100%}
+#foot{margin-top:2.2rem;transition:opacity .45s}#foot.back:not(:hover):not(:focus-within){opacity:.3}
+#row{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+#key{margin:0;font-size:.85rem;opacity:.52}#key i{font-style:normal;font-weight:300}
+#more{opacity:.48;transition:opacity .25s}#more:hover,#more:focus-visible,#more.active{opacity:.9}
+#drawer{margin-top:1.15rem;padding-top:1rem;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);font-size:.88rem}
+#nav{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem}
+#bar{display:flex;flex-wrap:wrap;gap:.25rem .9rem}
+#meta-line{font-size:.78rem;opacity:.48}
+.tab{background:none;border:0;padding:0;font:inherit;font-size:.82rem;color:inherit;cursor:pointer;opacity:.55;text-decoration:underline transparent 1px;text-underline-offset:.24em;transition:opacity .2s,text-decoration-color .2s}
+.tab:hover,.tab.active{opacity:1;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.tab.active{font-weight:500}
+.tab[hidden]{display:none}
+#drawer p{margin:.35rem 0}#drawer p:empty{display:none}
+input{width:100%;margin-top:.4rem;accent-color:currentColor}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:30rem){.one,.two{padding-left:.9rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}`
 
 export const page = (S, L, today) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])}</title><style>${STYLE}</style></head><body><main id="read">
-<p id="note">*AI can make mistakes</p>
-<div id="p"></div><div id="foot"><p id="key"></p><p id="stuck"></p><p id="risk"></p><p id="gaps"></p><p id="hint">Click a sentence for more detail.</p><details id="past"><summary>How it got here</summary><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p></details><div id="out"></div></div></main><script>
+<p id="note">AI can make mistakes.</p>
+<div id="p"></div><div id="foot"><div id="row"><p id="key"></p><button id="more" class="tab" type="button" aria-expanded="false">More</button></div><div id="drawer" hidden><div id="nav"><div id="bar"></div><span id="meta-line">${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])} · <span id="asof"></span></span></div><div id="p-care" hidden><p id="stuck"></p><p id="risk"></p><p id="gaps"></p></div><div id="p-past" hidden><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p></div><div id="p-out" hidden></div><div id="p-gone" hidden></div></div></div><div id="live" class="sr" aria-live="polite"></div></main><script>
 const D=${JSON.stringify(data(S, L, today)).replace(/</g, '\\u003c')};
 ${stateOn}
 ${over}

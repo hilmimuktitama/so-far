@@ -84,4 +84,90 @@ test('code asks when a rare bug or a small detail takes the bold away', () => {
   const O = { ...F.B, key: 'O', title: 'odd', history: [['2026-01-22', 'todo']] }, r = (text, more = {}) => ({ text, counts: 'c', makes: ['S'], ...more }), q = (...because) => questions({ title: 't', sentences: [{ text: 'big', because }] }, [F.S, O], '2026-02-01').join('\n')
   assert.ok(q(r('a', { breaks: ['O'] })).includes('every time?')); assert.ok(!q(r('a', { trouble: ['O'] })).includes('every time?'))
   assert.ok(q(r('a'), r('b', { missing: 'x' })).includes('is light only because of: "b"')); assert.ok(!q(r('a'), r('b')).includes('light only')); assert.ok(!q(r('b', { missing: 'x' })).includes('light only')) })
-test('both pages say first that AI can make mistakes', () => { for (const make of [page, paragraph]) { const h = make({ title: 't', sentences: [], aside: {} }, [T.G], '2026-01-01'), body = h.slice(h.search(/<body|<main/)); assert.ok(body.replace(/<[^>]+>/g, '').trim().startsWith('*AI can make mistakes')) } })
+test('both pages say first that AI can make mistakes', () => { for (const make of [page, paragraph]) { const h = make({ title: 't', sentences: [], aside: {} }, [T.G], '2026-01-01'), body = h.slice(h.search(/<body|<main/)); assert.ok(body.replace(/<[^>]+>/g, '').trim().startsWith('AI can make mistakes.')); assert.ok(!h.includes('*AI can make mistakes')) } })
+test('Jira: ADF descriptions and comments are flattened to plain text for quotes', () => {
+  const adf = {
+    type: 'doc',
+    content: [
+      { type: 'paragraph', content: [{ type: 'text', text: 'First line' }, { type: 'hardBreak' }, { type: 'text', text: 'Second line with ' }, { type: 'mention', attrs: { text: '@team' } }] },
+      { type: 'bulletList', content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'item one' }] }] }] }
+    ]
+  }
+  const commentAdf = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Comment says every saved card fails' }] }] }
+  const issue = {
+    key: 'ADF-1',
+    fields: {
+      summary: 'ADF issue',
+      description: adf,
+      comment: { comments: [{ body: commentAdf }, { body: 'Plain text note' }] },
+      status: { name: 'Open', statusCategory: { key: 'new' } },
+      created: '2026-01-01T00:00:00Z',
+      updated: '2026-01-02T00:00:00Z'
+    }
+  }
+  const [t] = fromJira({ issues: [issue] }, 'https://example.invalid')
+  assert.ok(t.text.includes('First line\nSecond line with @team'))
+  assert.ok(t.text.includes('- item one'))
+  assert.ok(t.text.includes('Comment says every saved card fails'))
+  assert.ok(t.text.includes('Plain text note'))
+  const s = { title: 't', promises: [['p', 'r']], sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['ADF-1'], quotes: [['ADF-1', 'every saved card fails']] }] }] }
+  assert.deepEqual(strict(s, [t]), [])
+})
+test('paragraph page keeps paragraph centered with coloured text and hidden drawers', async () => {
+  const { data } = await import('../skills/already/scripts/paragraph.mjs')
+  const h = paragraph({ title: 'My <b>Project</b>', sentences: [], aside: {} }, [T.G], '2026-01-01')
+  assert.ok(h.includes('accent-color:currentColor'))
+  assert.ok(h.includes('em{font-weight:300'))
+  assert.ok(h.includes('<span id="meta-line">My &lt;b>Project&lt;/b> · <span id="asof"></span></span>'))
+  assert.ok(h.includes('id="more"'))
+  assert.ok(h.includes('aria-live="polite"'))
+  assert.ok(h.includes("el('span', 'join'"))
+  assert.ok(h.includes('and ${rest.length} more.'))
+  assert.ok(h.includes('.stop,.ask.stop{color:var(--stop)}'))
+  assert.ok(h.includes('.care,.ask.care{color:var(--care)}'))
+  assert.ok(h.includes('<div id="bar"></div>') && h.includes('<div id="drawer" hidden>'))
+  assert.ok(h.includes('color-mix(in srgb,currentColor 20%,transparent)'))
+  // Data check: a bold sentence with risk (care) and a bold sentence with uncoloured trouble (known) both stay distinguishable.
+  const B2 = { ...F.B, key: 'B2', text: 'minor issue' }
+  const S2 = { ...F.S, key: 'S2' }
+  const story = {
+    title: 't',
+    sentences: [
+      { text: 'a', because: [{ text: 'r1', counts: 'c', makes: ['S'], trouble: ['B'], risk: [['B', 'bad']], quotes: [['B', 'b']] }] },
+      { text: 'b', because: [{ text: 'r2', counts: 'c', makes: ['S2'], trouble: ['B2'] }] }
+    ]
+  }
+  const f = data(story, [F.S, S2, F.B, B2], '2026-01-23').frames.at(-1).s
+  assert.equal(f[0].level, 4); assert.equal(f[0].r[0].tone, 'care'); assert.equal(f[0].r[0].known, true)
+  assert.equal(f[1].level, 4); assert.equal(f[1].r[0].tone, ''); assert.equal(f[1].r[0].known, true)
+})
+test('all examples pass check and match expected states', async () => {
+  const { open, sentence } = await import('../skills/already/scripts/lens.mjs')
+  const { data } = await import('../skills/already/scripts/paragraph.mjs')
+  for (const name of ['finished', 'in-progress', 'checkout']) {
+    const { list, story, headings } = open(`examples/${name}/tickets.json`, `examples/${name}/story.json`)
+    assert.deepEqual(strict(story, list, undefined, headings), [], `${name} should pass check`)
+  }
+  // Finished example timeline regression
+  const fin = open('examples/finished/tickets.json', 'examples/finished/story.json')
+  const finT = Object.fromEntries(fin.list.map(t => [t.key, t]))
+  assert.equal(fin.day, '2026-11-04')
+  assert.equal(closed(fin.story, finT, fin.day), '2024-08-15')
+  const finReal = fin.story.sentences.filter(s => !s.scene)
+  assert.equal(finReal.filter(s => sentence(s, finT, fin.story.release ?? [], '2024-08-15') === 4).length, 0)
+  const nov = finReal.map(s => sentence(s, finT, fin.story.release ?? [], '2024-11-12'))
+  assert.ok(nov.some(l => l === 4) && nov.some(l => l < 4), '2024-11-12 should mix bold and light sentences')
+  // In-progress example: nothing usable yet
+  const prog = open('examples/in-progress/tickets.json', 'examples/in-progress/story.json')
+  const progT = Object.fromEntries(prog.list.map(t => [t.key, t]))
+  assert.equal(prog.story.sentences.filter(s => !s.scene && sentence(s, progT, prog.story.release ?? [], prog.day) === 4).length, 0)
+  // Checkout example: mixed bold + light with stop, care, uncoloured known problem, and gap
+  const co = open('examples/checkout/tickets.json', 'examples/checkout/story.json')
+  const coFrame = data(co.story, co.list, co.day).frames.at(-1).s.filter(s => !s.scene)
+  assert.equal(coFrame.filter(s => s.level === 4).length, 2)
+  assert.equal(coFrame.filter(s => s.level < 4).length, 2)
+  assert.ok(coFrame.some(s => s.level === 4 && s.r.some(r => r.tone === 'care')))
+  assert.ok(coFrame.some(s => s.level === 4 && s.r.every(r => !r.tone) && s.r.some(r => r.known)))
+  assert.ok(coFrame.some(s => s.level < 4 && s.r.some(r => r.tone === 'stop')))
+  assert.ok(coFrame.some(s => s.level < 4 && s.r.some(r => r.gap)))
+})

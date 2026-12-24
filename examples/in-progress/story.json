@@ -102,6 +102,7 @@
    "because": [
     {
      "text": "one command sets the copy up",
+     "more": "The API types and request definitions exist, but the handler still returns unsupported until controller logic is added.",
      "counts": "The command creates a working mirror. A command that is accepted but answers “unsupported” is groundwork.",
      "groundwork": [
       "KAFKA-21533",
@@ -120,6 +121,7 @@
     },
     {
      "text": "the brokers copy the messages themselves",
+     "more": "State records, schemas and the partition state machine are under way, while the fetcher threads that pull messages have no ticket yet.",
      "counts": "Messages written to one cluster appear in the other.",
      "groundwork": [
       "KAFKA-21547",
@@ -152,12 +154,14 @@
    "because": [
     {
      "text": "consumers continue from where they were",
+     "more": "Applications need their saved reading positions copied to the backup cluster, and no ticket covers that yet.",
      "counts": "Consumer positions are copied across too. The design promises this.",
      "missing": "any ticket about copying consumer positions.",
      "gap": "readers picking up where they left off"
     },
     {
      "text": "producers can write to the second cluster safely",
+     "more": "A control record will clear old producer records on stop, and a separate epoch request has only its protocol stub so far.",
      "counts": "Old producer records are cleared, and the new cluster’s numbering never falls behind the old one.",
      "makes": [
       "KAFKA-21502"
@@ -181,6 +185,7 @@
    "because": [
     {
      "text": "every mirror and how far behind it is can be listed",
+     "more": "The list, describe and offset request layers are drafted, but broker handlers still return unsupported until lookup logic is built.",
      "counts": "A person can ask and get real numbers.",
      "groundwork": [
       "KAFKA-21540",
@@ -198,6 +203,7 @@
     },
     {
      "text": "the internal state can be read when something breaks",
+     "more": "The dump-log flag and message formatter decode records from the internal mirror state topic for debugging.",
      "counts": "The debugging tools print the mirror’s stored state.",
      "makes": [
       "KAFKA-21403",
@@ -211,6 +217,7 @@
    "because": [
     {
      "text": "a topic can be started, paused, resumed and stopped",
+     "more": "Each lifecycle request has a protocol layer, though controller handlers return unsupported until the transition logic exists.",
      "counts": "Each action changes what a running mirror does.",
      "groundwork": [
       "KAFKA-21535",
@@ -229,6 +236,7 @@
     },
     {
      "text": "a mirror’s settings can change without a restart",
+     "more": "Internal config types and command-line support are landing, while the live reconfigure handler itself has not been started.",
      "counts": "A changed setting takes effect in a running broker.",
      "makes": [
       "KAFKA-21233"
@@ -244,6 +252,7 @@
     },
     {
      "text": "a topic that failed can be brought back",
+     "more": "The recover request format is drafted, but the controller still answers unsupported until recovery logic is built.",
      "counts": "A failed topic copies again after one request.",
      "groundwork": [
       "KAFKA-21539"
@@ -264,6 +273,7 @@
    "because": [
     {
      "text": "it stays off until someone turns it on",
+     "more": "A feature flag keeps all mirroring APIs rejected with unsupported until an operator enables it on the cluster.",
      "counts": "A switch exists and is off by default.",
      "makes": [
       "KAFKA-21464"
@@ -271,6 +281,7 @@
     },
     {
      "text": "only people with permission can touch a mirror",
+     "more": "A dedicated permission resource type lets administrators allow or deny mirror actions through standard access controls on each request.",
      "counts": "The permission exists and every request checks it.",
      "makes": [
       "KAFKA-21495",
@@ -287,6 +298,7 @@
     },
     {
      "text": "a topic that is being copied can’t be deleted",
+     "more": "Deleting a destination topic while it is actively mirroring is blocked so operators do not wipe a live backup by accident.",
      "counts": "Deleting one is refused.",
      "makes": [
       "KAFKA-21744"
@@ -294,6 +306,7 @@
     },
     {
      "text": "copying can’t crowd out normal traffic",
+     "more": "Operators need a separate throttling quota for mirror traffic, and the only ticket for it was closed as a duplicate.",
      "counts": "An operator can limit how much the copying uses.",
      "groundwork": [
       "KAFKA-21498"
@@ -314,6 +327,7 @@
    "because": [
     {
      "text": "anyone can try it",
+     "more": "Early access flips internal settings to public, generates configuration docs and ships user documentation for trying mirroring.",
      "counts": "Early access is released with documentation.",
      "makes": [
       "KAFKA-21675"
@@ -321,6 +335,7 @@
     },
     {
      "text": "its formats stop changing",
+     "more": "The preview release freezes the protocol and metadata schemas, while keeping mirroring off by default.",
      "counts": "The preview release freezes them.",
      "makes": [
       "KAFKA-21774"
@@ -328,6 +343,7 @@
     },
     {
      "text": "it is supported for production",
+     "more": "General availability turns mirroring on by default for new clusters, removes unstable markers and adds standard compatibility guarantees.",
      "counts": "General availability is released.",
      "makes": [
       "KAFKA-21231"

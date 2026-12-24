@@ -82,6 +82,7 @@
    "because": [
     {
      "text": "one command adds a controller",
+     "more": "The admin client and metadata quorum command add the new controller to the voter set so it joins voting while the cluster keeps running.",
      "counts": "The new controller takes part in votes, and nobody stopped the cluster.",
      "makes": [
       "KAFKA-16522",
@@ -124,6 +125,7 @@
     },
     {
      "text": "one command removes one, even the one in charge",
+     "more": "Removing the active leader triggers a new election automatically, so the remaining controllers pick a new leader and keep going.",
      "counts": "The cluster picks a new leader and carries on.",
      "makes": [
       "KAFKA-16522",
@@ -165,6 +167,7 @@
    "because": [
     {
      "text": "one command prepares the first controller",
+     "more": "The storage tool writes a starting checkpoint so the first controller can boot the voter set on its own and grow from there.",
      "counts": "A single controller starts and more can be added to it.",
      "makes": [
       "KAFKA-16518",
@@ -182,6 +185,7 @@
    "because": [
     {
      "text": "a blank disk is never mistaken for the old one",
+     "more": "A controller restarted on an empty disk joins as a fresh member rather than reusing its old identity before it has caught up.",
      "counts": "A replaced disk counts as a new member until it has caught up.",
      "makes": [
       "KAFKA-14077",
@@ -203,6 +207,7 @@
     },
     {
      "text": "it tells the others where it now is",
+     "more": "When a controller restarts with a new address, it sends an update request so the leader records and shares the new location.",
      "counts": "The controller restarts with a new address and the others find it.",
      "makes": [
       "KAFKA-16533",
@@ -239,6 +244,7 @@
    "because": [
     {
      "text": "one command lists them",
+     "more": "The metadata quorum describe command reports the current voter set, each controller's address and which one leads.",
      "counts": "The list shows each controller and where it is.",
      "makes": [
       "KAFKA-16520",
@@ -254,6 +260,7 @@
     },
     {
      "text": "a monitoring system can watch them",
+     "more": "Kafka exposes the controller membership metrics described in the proposal so existing monitoring tools can track them.",
      "counts": "The numbers the design lists are reported.",
      "makes": [
       "KAFKA-16524"
@@ -269,6 +276,7 @@
    "because": [
     {
      "text": "one upgrade command turns it on",
+     "more": "The feature update checks what every voter and observer supports before writing the dynamic membership version and voter set together.",
      "counts": "A cluster made the old way can add a controller afterwards.",
      "makes": [
       "KAFKA-16538"
@@ -309,6 +317,7 @@
    "because": [
     {
      "text": "a setting makes it add itself",
+     "more": "With auto-join turned on, a newly started controller registers itself as a voter without an operator running the add command.",
      "counts": "The controller starts and becomes a member with no command.",
      "makes": [
       "KAFKA-19078"

@@ -36,7 +36,6 @@ Claude wrote a first draft and Gemini Neon challenged it for three rounds.
 - No owner has checked a story. One agent chose the sentences and the tickets behind them.
 - Trello has no import. Linear has one, run live on two made-up or small projects.
 - The page has not been tried with a screen reader, and only in Chrome.
-- The reader test has not been run since the page learned to open in layers.
 - A finished project needs a wide search for moved tickets and later problems. A miss there makes the story look better than it is.
 - Usable depends on release dates in the tracker, or a named release ticket.
 
@@ -51,6 +50,12 @@ Now there are two looks, bold and light, and gaps are named in words.
 24 December 2026. Five fresh AI readers, four pictures (`examples/answers.md`). Marked strictly, three of five got everything right.
 The other two said nothing false. On the picture that mixes bold and light, they answered "the bold parts work" without naming them. One also gave only part of the promise.
 Four of the models had also read round 1, in other conversations. Several said the page does not show which sentences have known problems until you click.
+
+## Reader test, round 3: 5 of 5 (with caveat)
+
+24 December 2026. Five fresh AI readers from four makers each read four pictures of the layered paragraph page (`examples/answers.md`: A, B, C, D) after adding the title/date header, softening resting amber underlines, and fixing the key line so uncoloured bold sentences with known problems are still counted.
+All five got all three questions right on all four pictures, including naming the bold and light sentences separately on picture D and noting the known problems.
+Caveat: these readers ran inside this workspace (where `AGENTS.md` was preloaded) and each saw all four pictures in one turn, so it is not a fully blind test — and AI readers still do not prove a person understands it in a minute.
 
 ## First run by another AI
 
