@@ -6,6 +6,7 @@ Read [NORTHSTAR.md](NORTHSTAR.md) before you propose a feature. If a change serv
 ## The idea
 
 **It is for people who are drowning in context.** The AI reads everything so that a person reads one paragraph. Judge each change by what it takes off the reader. A new mark, colour, number or section needs a very good reason. Detail waits until someone asks for it.
+It helps a person understand the context. It is not proof of what is finished, so do not present it as proof. Every page says at the top that AI can make mistakes.
 
 A tracker lists work. It does not say what is true. An epic can be closed while half its promise is unbuilt.
 Already keeps the tracker and changes the view: a few sentences a user of the product would recognise, each with its progress inside it.

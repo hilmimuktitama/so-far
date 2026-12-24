@@ -59,7 +59,7 @@ It found that a problem vanished once its fix was written, even if the fix was n
 
 ## Marketing notes
 
-- Line: "The whole project lives in this one paragraph. The bold parts are true."
+- Line: "The whole project lives in this one paragraph."
 - Open on the day the tracker says done and the paragraph is still faint.
 - Use a project a stranger understands, and one whose owner agreed. Do not make an example of a volunteer project.
 - Say how many tickets sit outside the paragraph.

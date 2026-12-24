@@ -200,7 +200,7 @@ const PAGE = () => {
 }
 export function page(story, tickets, asOf) {
   const slim = tickets.map(({ key, url, title, history, shipped, unreleased, left }) => ({ key, url, title, history, shipped, unreleased, left })), esc = s => s.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(story.title)}</title><style>body{font-family:system-ui,sans-serif;line-height:1.5;max-width:46em}#day{width:100%}</style></head><body>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(story.title)}</title><style>body{font-family:system-ui,sans-serif;line-height:1.5;max-width:46em}#day{width:100%}</style></head><body><p style="margin:0 0 1rem;font-size:.8rem;opacity:.7">*AI can make mistakes</p>
 <h1>${esc(story.title)}</h1><p id="sum"></p><div id="story"></div>
 <p><label>As of <b id="date"></b><br><input id="day" type="range" min="0"></label></p><h2>How it came true</h2><ul id="how"></ul><h2>Moved in the 7 days before</h2><ul id="moved"></ul>
 ${story.gone?.length ? `<h2>Promises given up</h2><ul>${story.gone.map(g => `<li>${esc(g.text)} (until ${esc(g.until)}): ${esc(g.why)}</li>`).join('')}</ul>` : ''}<h2>Not in the story</h2>${Object.entries(Object.groupBy(Object.entries(story.aside ?? {}), ([, w]) => w)).map(([w, l]) => `<details><summary>${esc(w)} (${l.length})</summary><ul>${l.map(([k]) => `<li>${esc(tickets.find(t => t.key === k).title)}</li>`).join('')}</ul></details>`).join('')}

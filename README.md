@@ -1,6 +1,8 @@
 # Already
 
-**The whole project lives in one paragraph. The bold parts are true.**
+**The whole project lives in one paragraph. Bold works today.**
+
+It helps a person understand a project quickly. It is not proof of what is finished: AI can make mistakes, and every page says so at the top.
 
 For people with too much to read. An AI goes through the hundreds of tickets, and you read one short story.
 What works today is bold. Click a sentence only if you want to know why.

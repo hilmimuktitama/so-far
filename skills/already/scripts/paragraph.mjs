@@ -117,6 +117,7 @@ const STYLE = `
 :root{color-scheme:light dark;--stop:light-dark(#c62828,#ff7b72);--care:light-dark(#b36b00,#e0a33a)}
 body{font-family:system-ui,sans-serif;background:var(--background,Canvas);color:var(--foreground,CanvasText);line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
 main{max-width:38rem;margin:clamp(1.5rem,7vw,5rem) auto;padding:0 1.25rem}
+#note{margin:0 0 1rem;font-size:.8rem;opacity:.7}
 #p{font-size:clamp(1.3rem,1.1rem + 1.1vw,1.625rem);line-height:1.55;letter-spacing:-.011em;text-wrap:pretty}
 .ask{cursor:pointer;border-radius:3px;font-weight:300;color:color-mix(in srgb,currentColor 78%,transparent);transition:color .35s,opacity .45s;text-decoration:underline transparent 1px;text-underline-offset:.24em;transition-property:color,opacity,text-decoration-color}
 .ask.on{font-weight:680;color:inherit}
@@ -140,6 +141,7 @@ details{margin-top:.6rem}summary{cursor:pointer;opacity:.7}summary:hover{opacity
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}`
 
 export const page = (S, L, today) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])}</title><style>${STYLE}</style></head><body><main id="read">
+<p id="note">*AI can make mistakes</p>
 <div id="p"></div><div id="foot"><p id="key"></p><p id="stuck"></p><p id="risk"></p><p id="gaps"></p><p id="hint">Click a sentence for more detail.</p><details id="past"><summary>How it got here</summary><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p></details><div id="out"></div></div></main><script>
 const D=${JSON.stringify(data(S, L, today)).replace(/</g, '\\u003c')};
 ${stateOn}

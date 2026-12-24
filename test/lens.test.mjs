@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { page as paragraph } from '../skills/already/scripts/paragraph.mjs'
 import { progress, check as strict, fromJira, reopened, page, moments, closed, questions, toDesign, headingsOf } from '../skills/already/scripts/lens.mjs'
 const check = (s, l, b) => strict({ promises: [['p', 'r']], ...s }, l, b)
 const T = { G: { key: 'G', title: 'g', text: 'plumbing only', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-05', 'done']] }, M: { key: 'M', title: 'm', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-06', 'doing'], ['2026-01-08', 'done'], ['2026-01-10', 'todo']] }, R: { key: 'R', title: 'r', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-09', 'done']] }, X: { key: 'X', title: 'x', text: '', url: 'u', history: [['2026-01-01', 'dropped']] } }
@@ -83,3 +84,4 @@ test('code asks when a rare bug or a small detail takes the bold away', () => {
   const O = { ...F.B, key: 'O', title: 'odd', history: [['2026-01-22', 'todo']] }, r = (text, more = {}) => ({ text, counts: 'c', makes: ['S'], ...more }), q = (...because) => questions({ title: 't', sentences: [{ text: 'big', because }] }, [F.S, O], '2026-02-01').join('\n')
   assert.ok(q(r('a', { breaks: ['O'] })).includes('every time?')); assert.ok(!q(r('a', { trouble: ['O'] })).includes('every time?'))
   assert.ok(q(r('a'), r('b', { missing: 'x' })).includes('is light only because of: "b"')); assert.ok(!q(r('a'), r('b')).includes('light only')); assert.ok(!q(r('b', { missing: 'x' })).includes('light only')) })
+test('both pages say first that AI can make mistakes', () => { for (const make of [page, paragraph]) { const h = make({ title: 't', sentences: [], aside: {} }, [T.G], '2026-01-01'), body = h.slice(h.search(/<body|<main/)); assert.ok(body.replace(/<[^>]+>/g, '').trim().startsWith('*AI can make mistakes')) } })
