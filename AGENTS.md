@@ -1,4 +1,4 @@
-# Already
+# So Far
 
 A project, told as a short story whose words get heavier as they become true.
 Read [NORTHSTAR.md](NORTHSTAR.md) before you propose a feature. If a change serves none of its goals, say so.
@@ -9,7 +9,7 @@ Read [NORTHSTAR.md](NORTHSTAR.md) before you propose a feature. If a change serv
 It helps a person understand the context. It is not proof of what is finished, so do not present it as proof. Every page says at the top that AI can make mistakes.
 
 A tracker lists work. It does not say what is true. An epic can be closed while half its promise is unbuilt.
-Already keeps the tracker and changes the view: a few sentences a user of the product would recognise, each with its progress inside it.
+So Far keeps the tracker and changes the view: a few sentences a user of the product would recognise, each with its progress inside it.
 
 | Layer | Decides | File |
 |---|---|---|
@@ -34,11 +34,11 @@ Already keeps the tracker and changes the view: a few sentences a user of the pr
 9. **Never narrow a promise to make it bold.** If the promise really changes, keep the earlier wording visible.
 10. **The reader sets the pace.** They never leave the paragraph. One touch opens one layer, where it stands. What they are reading does not move. Nothing plays, pops up or opens by itself, and one way back always works.
 11. **Finesse, not decoration.** Font weight says what is true. Text colour uses at most two colours (beyond default ink) and says what needs care, and nothing else: red for what stops a sentence, amber for what could go wrong. Underlines may be used sparingly (for hover, links or subtle emphasis), never heavily across whole sentences. Code picks the colour from open tickets, words always say the same thing, and it leads to the cause. Spacing, quiet and motion may help someone keep their place. Icons, chevrons, ornament and any other colour that says something wait until the first milestone passes.
-12. **Taste belongs to the person, without limits. Progress does not.** Simple fields in `taste.json` are checked, so nobody blurs the two looks by accident. A wild taste may change everything on the page, the text and what a look means too. Do not add locks or checks to it, and do not decide what it may want: give it everything code knows, on the text and in `already`. Bold, light, red and amber are only the default looks of a state. Any state in `STATES` can get another, and the key explains it. We build the engine, not the looks. If a page on the web can do it, a taste must be able to: a limit stays only if the two things below need it, or a browser forces it. Two things stay out of its reach, in the frame around it (`wild.mjs`): the line that AI can make mistakes, and the button that brings the plain page back. Rules 10 and 11 are about the plain page. Rules 1 to 7 hold for every page.
+12. **Taste belongs to the person, without limits. Progress does not.** Simple fields in `taste.json` are checked, so nobody blurs the two looks by accident. A wild taste may change everything on the page, the text and what a look means too. Do not add locks or checks to it, and do not decide what it may want: give it everything code knows, on the text and in `sofar`. Bold, light, red and amber are only the default looks of a state. Any state in `STATES` can get another, and the key explains it. We build the engine, not the looks. If a page on the web can do it, a taste must be able to: a limit stays only if the two things below need it, or a browser forces it. Two things stay out of its reach, in the frame around it (`wild.mjs`): the line that AI can make mistakes, and the button that brings the plain page back. Rules 10 and 11 are about the plain page. Rules 1 to 7 hold for every page.
 
 ## Files
 
-The product is one skill, `skills/already/`. It must work alone when copied somewhere else, for any AI that can read files and run Node.
+The product is one skill, `skills/so-far/`. It must work alone when copied somewhere else, for any AI that can read files and run Node.
 
 - `SKILL.md`: the rules, and which job to read about. Keep it short.
 - `references/`: `write.md`, `refresh.md`, `readers.md`, `taste.md` (the four jobs) and `format.md` (the files).

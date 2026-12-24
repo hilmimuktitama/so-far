@@ -1,7 +1,7 @@
 // One floating island for each sentence. It grows with real progress: a sketch, bare rock, grass, trees and a dark house. The lights go on when people can use it.
 import * as THREE from 'three'
 
-const renderer = new THREE.WebGLRenderer({ canvas: already.back, alpha: true, antialias: true })
+const renderer = new THREE.WebGLRenderer({ canvas: sofar.back, alpha: true, antialias: true })
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, .1, 200), rest = new THREE.Vector3(0, 1, 26), goal = rest.clone(), pointer = { x: 0, y: 0 }
 const sun = new THREE.DirectionalLight('#ffd9b0', 2.4); sun.position.set(-6, 9, 8)
 scene.add(new THREE.HemisphereLight('#a9b8ff', '#4a2f55', 1.6), sun)
@@ -20,12 +20,12 @@ function island({ level, tone }) {
     if (lit) { const lamp = new THREE.PointLight('#ffbf55', 14, 7); lamp.position.set(.25, .9, 1.8); g.add(lamp) }
   }
   // What stops a sentence, or could go wrong, circles its island.
-  if (tone) { const ring = part(new THREE.TorusGeometry(2.7, .05, 6, 60), new THREE.MeshBasicMaterial({ color: already.colours[tone] })); ring.rotation.x = 1.35; g.add(ring) }
+  if (tone) { const ring = part(new THREE.TorusGeometry(2.7, .05, 6, 60), new THREE.MeshBasicMaterial({ color: sofar.colours[tone] })); ring.rotation.x = 1.35; g.add(ring) }
   return g
 }
 
 let islands = []
-already.on('day', ({ sentences }) => {
+sofar.on('day', ({ sentences }) => {
   islands.forEach(i => scene.remove(i.g))
   islands = sentences.flatMap((s, n) => s.scene ? [] : [{ n, g: island(s) }])
   islands.forEach(({ g }) => scene.add(g)); place()
@@ -38,9 +38,9 @@ function place() {
   islands.forEach((i, k) => { i.at = wide ? new THREE.Vector3(right * (k % 2 ? .82 : .5), 1.6 + (rows - 1) * 2.9 - Math.floor(k / 2) * 5.8 - (k % 2) * 1.6, 0) : new THREE.Vector3((k % 2 ? 1 : -1) * right * .5, 5 - k * 3.4, -14) })
 }
 addEventListener('resize', place)
-already.on('move', e => { pointer.x = e.x / innerWidth - .5; pointer.y = e.y / innerHeight - .5 })
-already.on('open', e => { const i = islands.find(i => i.n === e.sentence); if (!i) return; goal.set(i.at.x * .25, rest.y + i.at.y * .3, 21); i.spin = 9 })
-already.on('close', e => { if (e.depth === 1) goal.copy(rest) })
+sofar.on('move', e => { pointer.x = e.x / innerWidth - .5; pointer.y = e.y / innerHeight - .5 })
+sofar.on('open', e => { const i = islands.find(i => i.n === e.sentence); if (!i) return; goal.set(i.at.x * .25, rest.y + i.at.y * .3, 21); i.spin = 9 })
+sofar.on('close', e => { if (e.depth === 1) goal.copy(rest) })
 
 let last = 0
 renderer.setAnimationLoop(t => {

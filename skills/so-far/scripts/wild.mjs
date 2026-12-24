@@ -7,7 +7,7 @@ export const policy = network => { const net = network === true ? ' *' : [networ
 const SANDBOX = 'allow-scripts allow-pointer-lock allow-modals allow-downloads allow-forms allow-orientation-lock allow-presentation', ALLOW = 'accelerometer autoplay bluetooth clipboard-read clipboard-write encrypted-media fullscreen gamepad gyroscope hid local-fonts magnetometer midi picture-in-picture screen-wake-lock serial usb web-share xr-spatial-tracking'.split(' ').map(x => x + ' *').join('; ')
 export const BEFORE = '<!--before-->', AFTER = '<!--after-->', SAVED = '/*saved*/null'   // where a wild taste goes into the plain page
 
-// Runs in the page before the story is written. Gives the person's scripts everything they need: window.already.
+// Runs in the page before the story is written. Gives the person's scripts everything they need: window.sofar.
 const BOOT = ({ files, looks, network }, saved) => {
   const hear = {}, sounds = new Set(), last = {}; let point = null
   document.documentElement.classList.add('wild')
@@ -31,15 +31,15 @@ const BOOT = ({ files, looks, network }, saved) => {
   const paint = v => { const e = document.createElement('i'); e.style.color = v; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c }
   const tell = (type, m) => {
     const b = m.el?.getClientRects()[0], e = { type, ...m, ...(b && (point ?? { x: b.x + b.width / 2, y: b.y + b.height / 2 })) }
-    if (type === 'day') { already.colours = Object.fromEntries(['paper', 'ink', 'stop', 'care'].map(k => [k, paint(`var(--${k})`)])); already.sentences = m.sentences; last.day = e }
+    if (type === 'day') { sofar.colours = Object.fromEntries(['paper', 'ink', 'stop', 'care'].map(k => [k, paint(`var(--${k})`)])); sofar.sentences = m.sentences; last.day = e }
     // One broken effect never stops the story.
     for (const f of hear[type] ?? []) try { f(e) } catch (x) { console.error(x) }
   }
-  window.already = {
+  window.sofar = {
     files, url, looks, tell, saved, sentences: [], colours: {}, back: canvas('back'), front: canvas('front'),
     on(type, f) { (hear[type] ??= []).push(f); if (last[type]) f(last[type]) },
     // Remembers one value for the next visit: a score, a choice, anything that can be JSON.
-    save(x) { already.saved = x; parent.postMessage({ save: x }, '*') },
+    save(x) { sofar.saved = x; parent.postMessage({ save: x }, '*') },
     // Cuts a text into letters that can move alone. Words still wrap as words, and a screen reader still hears the text.
     split(el) {
       const text = el.textContent, all = document.createElement('span'), said = document.createElement('span'), letters = []; all.setAttribute('aria-hidden', 'true'); said.className = 'sr'; said.textContent = text
@@ -53,13 +53,13 @@ const BOOT = ({ files, looks, network }, saved) => {
 // Runs around the page. The only part a wild taste cannot touch, so it stays small.
 const SHELL = () => {
   const button = document.querySelector('button'); let frame, on
-  const saved = (k = 'already-effects') => { try { return localStorage.getItem(k) } catch { return null } }, KEEP = 'already-taste:' + location.pathname
+  const saved = (k = 'so-far-effects') => { try { return localStorage.getItem(k) } catch { return null } }, KEEP = 'so-far-taste:' + location.pathname
   const show = wild => {
     on = wild; button.textContent = on ? 'Effects off' : 'Effects on'; frame?.remove(); frame = document.createElement('iframe'); frame.title = document.title
-    frame.setAttribute('sandbox', MAY[0]); frame.allow = MAY[1]; frame.name = 'already' + location.hash
+    frame.setAttribute('sandbox', MAY[0]); frame.allow = MAY[1]; frame.name = 'so-far' + location.hash
     frame.srcdoc = on ? PLAIN.replace(MARKS[2], () => WILD[2]).replace(MARKS[0], () => WILD[0].replace(MARKS[3], () => (saved(KEEP) ?? 'null').replace(/</g, '\\u003c'))).replace(MARKS[1], () => WILD[1]) : PLAIN; document.body.prepend(frame)
   }
-  button.onclick = () => { show(!on); try { localStorage.setItem('already-effects', on ? 'on' : 'off') } catch {} }
+  button.onclick = () => { show(!on); try { localStorage.setItem('so-far-effects', on ? 'on' : 'off') } catch {} }
   // The page inside can ask for three things: to remember the place, to keep a value for the next visit, and to open a ticket this story really has. With the whole network, any page.
   addEventListener('message', ({ source, data }) => {
     if (source !== frame.contentWindow || !data) return

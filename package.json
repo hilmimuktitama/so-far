@@ -1,5 +1,5 @@
 {
-  "name": "already",
+  "name": "so-far",
   "private": true,
   "type": "module",
   "engines": {
@@ -7,7 +7,7 @@
   },
   "scripts": {
     "test": "node --test",
-    "check:examples": "node skills/already/scripts/lens.mjs check examples/finished/tickets.json examples/finished/story.json && node skills/already/scripts/lens.mjs check examples/in-progress/tickets.json examples/in-progress/story.json && node skills/already/scripts/lens.mjs check examples/checkout/tickets.json examples/checkout/story.json",
-    "build:examples": "node skills/already/scripts/paragraph.mjs examples/finished/tickets.json examples/finished/story.json /tmp/already-finished-paragraph.html && node skills/already/scripts/paragraph.mjs examples/in-progress/tickets.json examples/in-progress/story.json /tmp/already-in-progress-paragraph.html && node skills/already/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json /tmp/already-checkout-paragraph.html && node skills/already/scripts/lens.mjs view examples/in-progress/tickets.json examples/in-progress/story.json /tmp/already-in-progress-story.html"
+    "check:examples": "node skills/so-far/scripts/lens.mjs check examples/finished/tickets.json examples/finished/story.json && node skills/so-far/scripts/lens.mjs check examples/in-progress/tickets.json examples/in-progress/story.json && node skills/so-far/scripts/lens.mjs check examples/checkout/tickets.json examples/checkout/story.json",
+    "build:examples": "node skills/so-far/scripts/paragraph.mjs examples/finished/tickets.json examples/finished/story.json /tmp/so-far-finished-paragraph.html && node skills/so-far/scripts/paragraph.mjs examples/in-progress/tickets.json examples/in-progress/story.json /tmp/so-far-in-progress-paragraph.html && node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json /tmp/so-far-checkout-paragraph.html && node skills/so-far/scripts/lens.mjs view examples/in-progress/tickets.json examples/in-progress/story.json /tmp/so-far-in-progress-story.html"
   }
 }

@@ -107,7 +107,7 @@ function scripts(t) {
   const names = new Map(), map = {}, own = t.imports ?? {}, web = /^(https?:)?\/\//, prefix = Object.keys(own).filter(k => k.endsWith('/')).sort((a, b) => b.length - a.length)
   const find = (x, from) => { if (/^\.\.?\//.test(x)) return resolve(dirname(from), x); const p = own[x] ? x : prefix.find(k => x.startsWith(k)); return p && !web.test(own[p]) ? join(own[p], x.slice(p.length)) : null }
   const visit = (f, root) => {
-    if (names.has(f)) return names.get(f); const name = `already/${names.size}/${basename(f)}`; names.set(f, name)
+    if (names.has(f)) return names.get(f); const name = `so-far/${names.size}/${basename(f)}`; names.set(f, name)
     map[name] = typeOf(f) !== 'text/javascript' ? data(f) : pack('text/javascript', readFileSync(f, 'utf8').replace(IMPORT, (all, head, q, x) => { const g = find(x, f); return g && existsSync(g) && statSync(g).isFile() ? head + q + visit(inside(root, g), root) + q : all })); return name
   }
   const all = list(t.script).map(f => { const name = visit(f, t[ROOT] ?? dirname(f)); return isModule(f) ? { module: name } : { src: map[name] } })

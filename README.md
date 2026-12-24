@@ -1,4 +1,4 @@
-# Already
+# So Far
 
 **The whole project lives in one paragraph. Bold works today.**
 
@@ -28,10 +28,10 @@ AI agent ─> story.json ────┘    (progress)
 
 ## Use it with any AI
 
-The whole thing is one skill: `skills/already/`. It needs Node 22 or newer and installs nothing.
+The whole thing is one skill: `skills/so-far/`. It needs Node 22 or newer and installs nothing.
 
-- **An AI that supports skills**: link or copy `skills/already` into its skills folder. Then ask: "Show me SHOP-1 as an Already story."
-- **Any other AI that can read files and run commands**: tell it "Follow skills/already/SKILL.md for SHOP-1."
+- **An AI that supports skills**: link or copy `skills/so-far` into its skills folder. Then ask: "Show me SHOP-1 as a So Far story."
+- **Any other AI that can read files and run commands**: tell it "Follow skills/so-far/SKILL.md for SHOP-1."
 
 The AI uses whatever read access to the tracker it already has.
 
@@ -40,15 +40,15 @@ The AI uses whatever read access to the tracker it already has.
 Build and open the one-paragraph pages first:
 
 ```sh
-node skills/already/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json
-node skills/already/scripts/paragraph.mjs examples/finished/tickets.json examples/finished/story.json
-node skills/already/scripts/paragraph.mjs examples/in-progress/tickets.json examples/in-progress/story.json
+node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json
+node skills/so-far/scripts/paragraph.mjs examples/finished/tickets.json examples/finished/story.json
+node skills/so-far/scripts/paragraph.mjs examples/in-progress/tickets.json examples/in-progress/story.json
 ```
 
 Each writes `paragraph.html` (or pass a third argument for an output path). For the full page with every reason and ticket open at once, use `lens.mjs view`:
 
 ```sh
-node skills/already/scripts/lens.mjs view examples/in-progress/tickets.json examples/in-progress/story.json
+node skills/so-far/scripts/lens.mjs view examples/in-progress/tickets.json examples/in-progress/story.json
 ```
 
 To run the checks and tests:
@@ -59,11 +59,11 @@ npm run check:examples
 ```
 
 - `examples/checkout/`: an **illustrative everyday example** (not a real tracker export) that opens on a mixed bold-and-light frame and exercises every story field.
-- `examples/finished/` and `examples/in-progress/`: real projects from the public Apache Kafka tracker. Already has no link to Apache.
+- `examples/finished/` and `examples/in-progress/`: real projects from the public Apache Kafka tracker. So Far has no link to Apache.
 
 ## Make it yours
 
-Put a `taste.json` next to `story.json` for one project, or in `skills/already/` for all of them. Name only what you want to change:
+Put a `taste.json` next to `story.json` for one project, or in `skills/so-far/` for all of them. Name only what you want to change:
 
 ```json
 { "font": "Charter, Georgia, serif", "light": 400, "bold": 700, "paper": ["#fbf6ea", "#1d1a16"], "ink": ["#241c15", "#f3ebdf"] }
@@ -75,7 +75,7 @@ The same story in other tastes, [`book.json`](examples/tastes/book.json) and [`t
 |---|---|
 
 ```sh
-node skills/already/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json paragraph.html examples/tastes/book.json
+node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json paragraph.html examples/tastes/book.json
 ```
 
 **Or go wild.** Your own CSS, scripts, 3D, sound, and the text itself. Nothing is locked, and every sentence carries what the engine knows about it. "Show what is 100% done in a huge font" is one line of CSS:
@@ -104,18 +104,18 @@ In [`islands`](examples/tastes/islands), each sentence is a floating island. It 
 
 ![The checkout example beside four floating islands, two of them with lit houses](docs/taste-islands.png)
 
-That one uses Three.js from the internet. Any library, module, 3D model, shader or live data works, packed into the page or loaded from the web. Tell your AI what you imagine; [taste.md](skills/already/references/taste.md) tells it how.
+That one uses Three.js from the internet. Any library, module, 3D model, shader or live data works, packed into the page or loaded from the web. Tell your AI what you imagine; [taste.md](skills/so-far/references/taste.md) tells it how.
 
 In [`orbit`](examples/tastes/orbit), each sentence is a planet: solid if it works today, glass if it does not.
 
 ![The checkout example floating in space, with solid and glass planets beside the text](docs/taste-orbit.png)
 
 ```sh
-node skills/already/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json paragraph.html examples/tastes/kana/taste.json
+node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json paragraph.html examples/tastes/kana/taste.json
 ```
 
 Taste decides how a sentence looks. It never decides whether it is true. Every wild page has one button that brings the plain page back.
-Forking? This repository has no `skills/already/taste.json`, so yours never conflicts when you pull updates. All fields are in [taste.md](skills/already/references/taste.md).
+Forking? This repository has no `skills/so-far/taste.json`, so yours never conflicts when you pull updates. All fields are in [taste.md](skills/so-far/references/taste.md).
 
 ## Reader test progress
 
@@ -133,6 +133,6 @@ We test screenshots of the paragraph against pre-written ground-truth answers ([
 
 - [NORTHSTAR.md](NORTHSTAR.md): what this is for, and how we know it works
 - [AGENTS.md](AGENTS.md): the idea and the rules, for anyone changing this repository
-- [skills/already/SKILL.md](skills/already/SKILL.md): what the AI follows
+- [skills/so-far/SKILL.md](skills/so-far/SKILL.md): what the AI follows
 - [docs/story-so-far.md](docs/story-so-far.md): how the idea got here and what is still unproven
 - [docs/first-prototype.html](docs/first-prototype.html): early archived prototype with an invented project, kept for history

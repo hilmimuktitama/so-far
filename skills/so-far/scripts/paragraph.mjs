@@ -38,7 +38,7 @@ const PAGE = () => {
   // One change at a time. What follows the reader's place steps back, moves unseen, and returns. What they are reading stays where it is.
   let busy = Promise.resolve()
   // Next to a wild taste the page is sealed, and the page around it opens the tickets and remembers the place.
-  const sealed = window.name.startsWith('already') && parent !== window
+  const sealed = window.name.startsWith('so-far') && parent !== window
   if (sealed) addEventListener('click', v => { const a = v.target.closest?.('a[href]'); if (a && !/^(#|blob:|data:)/i.test(a.getAttribute('href'))) { v.preventDefault(); parent.postMessage({ link: a.getAttribute('href') }, '*') } })
   const fade = (l, a, b, ms) => Promise.all(l.map(e => e.animate([{ opacity: a }, { opacity: b }], { duration: still.matches ? 0 : ms, easing: 'ease', fill: 'both' }).finished.catch(() => {})))
   const follow = e => { const l = []; for (let x = e; x && x.id !== 'read'; x = x.parentElement) for (let n = x.nextElementSibling; n; n = n.nextElementSibling) l.push(n); return l }
@@ -95,7 +95,7 @@ const PAGE = () => {
     for (const [k, q] of r.quotes) { const x = [...r.makes, ...r.ground, ...r.problems].find(x => x.k === k); if (!x || stateOn(x, day)) { const p = el('p', 'aside', `“${q}” `); if (x) { const a = el('a', '', k); a.href = x.u; a.target = '_blank'; a.rel = 'noreferrer'; p.append(a) } else p.append(k); b.append(p) } } return b
   }
   // What a wild taste hears: what was touched, and what opened under it.
-  const heard = (depth, same, s, x, el, opened) => window.already?.tell(same ? 'close' : 'open', { depth, sentence: at.s < 0 ? s : at.s, works: x.level === 4, tone: x.tone, el, opened, about: window.already?.sentences[at.s < 0 ? s : at.s] })
+  const heard = (depth, same, s, x, el, opened) => window.sofar?.tell(same ? 'close' : 'open', { depth, sentence: at.s < 0 ? s : at.s, works: x.level === 4, tone: x.tone, el, opened, about: window.sofar?.sentences[at.s < 0 ? s : at.s] })
   const shut = n => { if (n <= 1) { one?.remove(); one = null; phrases = [] } if (n <= 2) { two?.remove(); two = null } three?.remove(); three = null }
   const sentence = (i, r = -1) => change(spans[i], () => { const same = at.s === i && r < 0; shut(1); at.s = same ? -1 : i; at.r = -1; at.w = false; if (!same) { toggleMore(false); one = layer1(); spans[i].after(one); if (r >= 0) { at.r = r; two = layer2(); phrases[r].after(two) } } mark(); heard(1, same, i, { level: frame().s[i].level, tone: worst(frame().s[i]) ?? '' }, spans[i], same ? null : one); announce(same ? 'Closed sentence details.' : r >= 0 ? `Opened sentence ${i + 1}, reason ${r + 1}.` : `Opened details for sentence ${i + 1}.`); return same ? null : one })
   const reason = i => change(phrases[i], () => { const same = at.r === i; shut(2); at.r = same ? -1 : i; at.w = false; if (!same) { two = layer2(); phrases[i].after(two) } mark(); heard(2, same, at.s, frame().s[at.s].r[i], phrases[i], same ? null : two); announce(same ? 'Closed reason details.' : `Opened reason ${i + 1}.`); return same ? null : two })
@@ -132,7 +132,7 @@ const PAGE = () => {
     const f = frame(); $('asof').textContent = say(f.d); $('date').textContent = say(f.d); $('shut').textContent = f.d === D.shut ? ' The tracker says: done.' : ''
     const real = f.s.map((s, i) => ({ ...s, i })).filter(s => !s.scene), on = real.filter(s => s.level === 4)
     // The key explains what is on the page now, and nothing else. A look of their own explains itself: a small sample, and what it means.
-    const own = window.already?.looks ?? {}, seen = new Set(f.s.flatMap((s, i) => s.scene ? ['scene'] : states(s, worst(s), D.s[i].r))), all = on.length === real.length
+    const own = window.sofar?.looks ?? {}, seen = new Set(f.s.flatMap((s, i) => s.scene ? ['scene'] : states(s, worst(s), D.s[i].r))), all = on.length === real.length
     const show = k => { const l = own[k]; if (l.say !== undefined) return el('span', '', l.say); const e = el('span', 'sample ask', 'This'); e.dataset.is = k; if (k === 'works') e.classList.add('on'); if (k === 'stop' || k === 'care') e.classList.add(k); return el('span', '', e, ' ' + l.means) }
     const ours = { works: () => el('b', '', all ? 'All of this works today.' : 'Bold works today.'), 'not-yet': () => el('i', '', on.length ? 'Light does not yet.' : 'None of this works yet.'), stop: () => el('span', '', el('span', 'stop', 'Red'), ' is stopped.'), care: () => el('span', '', el('span', 'care', 'Amber'), ' has a risk.') }
     $('key').replaceChildren(...['works', 'not-yet', 'stop', 'care', ...Object.keys(own).filter(k => !(k in ours))].filter(k => seen.has(k)).flatMap(k => [(own[k]?.own || own[k]?.say !== undefined ? show : ours[k])(k), ' ']))
@@ -148,7 +148,7 @@ const PAGE = () => {
     const bc = $('b-care'); if (bc) { bc.hidden = !nCare; if (!nCare && openTab === 'care') panel(firstTab()) }
     $('more').hidden = !firstTab()
     if (at.s >= 0) { const { s, r } = at; shut(1); at.w = false; one = layer1(); spans[s].after(one); if (r >= 0) { two = layer2(); phrases[r].after(two) } }
-    mark(); window.already?.tell('day', { date: f.d, sentences: f.s.map((s, i) => {
+    mark(); window.sofar?.tell('day', { date: f.d, sentences: f.s.map((s, i) => {
       const me = { el: spans[i], text: stop(D.s[i].t), scene: !!s.scene, was: D.s[i].was }; if (s.scene) return { ...me, works: false, tone: '', reasons: [] }
       const tickets = l => l.filter(x => stateOn(x, f.d)).map(x => ({ key: x.k, title: x.t, url: x.u, state: stateOn(x, f.d), over: over(x, f.d) }))
       return { ...me, works: s.level === 4, tone: worst(s) ?? '', ...known(s), reasons: s.r.map((r, j) => { const w = D.s[i].r[j]; return { text: w.t, more: w.more, counts: w.counts, limit: w.limit, quotes: w.quotes, works: r.level === 4, tone: r.tone, ...known(r), since: r.since, gap: r.gap, stuck: r.stuck, breaks: r.broke, risks: r.risk, makes: tickets(w.makes), groundwork: tickets(w.ground), problems: tickets(w.problems) } }) }
@@ -162,15 +162,15 @@ const PAGE = () => {
   if (D.gone.length) { addTab('gone', `Given up (${D.gone.length})`); $('p-gone').append(el('ul', '', ...D.gone.map(g => el('li', '', `${g.text} (until ${say(g.until)}): ${g.why}`)))) }
   $('more').onclick = () => toggleMore()
   // A taste can also drive the page: open, close, and go to any day.
-  if (window.already) Object.assign(already, { title: D.title, days: D.frames.map(f => f.d), closed: D.shut, gone: D.gone, aside: D.aside.map(a => ({ why: a.why, tickets: a.l.map(x => ({ key: x.k, title: x.t, url: x.u })) })),
+  if (window.sofar) Object.assign(sofar, { title: D.title, days: D.frames.map(f => f.d), closed: D.shut, gone: D.gone, aside: D.aside.map(a => ({ why: a.why, tickets: a.l.map(x => ({ key: x.k, title: x.t, url: x.u })) })),
     open: (s, r = -1) => { if (D.s[s]?.r.length && !(at.s === s && r < 0)) sentence(s, D.s[s].r[r] ? r : -1) }, close: () => { if (at.s >= 0) sentence(at.s) },
     show: d => { $('d').value = Math.max(0, D.frames.findLastIndex(f => f.d <= d)); day() } })
   $('d').max = D.frames.length - 1; $('d').value = D.frames.length - 1; $('d').oninput = day; day()
   // Some fonts have one thickness, and then every sentence would look true. Weigh both looks here, on the reader's own machine, and use a plain font if they are alike.
   const root = getComputedStyle(document.documentElement), face = w => `${root.getPropertyValue(w)} 40px ${root.getPropertyValue('--font')}`
   const weigh = w => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 480; c.height = 60; x.font = face(w); x.fillText('works today', 0, 44); return x.getImageData(0, 0, 480, 60).data.reduce((n, v, i) => i % 4 === 3 ? n + v : n, 0) }
-  if (!window.already) Promise.all(['--light', '--bold'].map(w => document.fonts.load(face(w)))).catch(() => {}).then(() => { if (weigh('--bold') < weigh('--light') * 1.06) document.documentElement.style.setProperty('--font', 'system-ui,sans-serif') })
-  const [, s, r] = (sealed ? window.name.slice(7) : location.hash).match(/^#(\d+)(?:\.(\d+))?$/) ?? []; if (D.s[s - 1]?.r.length) sentence(s - 1, D.s[s - 1].r[r - 1] ? r - 1 : -1)
+  if (!window.sofar) Promise.all(['--light', '--bold'].map(w => document.fonts.load(face(w)))).catch(() => {}).then(() => { if (weigh('--bold') < weigh('--light') * 1.06) document.documentElement.style.setProperty('--font', 'system-ui,sans-serif') })
+  const [, s, r] = (sealed ? window.name.slice(6) : location.hash).match(/^#(\d+)(?:\.(\d+))?$/) ?? []; if (D.s[s - 1]?.r.length) sentence(s - 1, D.s[s - 1].r[r - 1] ? r - 1 : -1)
 }
 
 // Every choice of taste arrives as a variable from taste.mjs. What is written out here is not up to taste.

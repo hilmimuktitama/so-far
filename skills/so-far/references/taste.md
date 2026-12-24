@@ -124,22 +124,22 @@ A sentence is as far as its weakest reason. `em` is the sentence that only sets 
 
 ### With a script
 
-A script finds everything in `already`:
+A script finds everything in `sofar`:
 
 | | |
 |---|---|
-| `already.sentences` | Everything known about each sentence on this day: `el` (the text on the page), `text`, `works`, `level`, `step`, `progress`, `done` and `of` (tickets), `tone`, `scene`, `was` (earlier wording) and `reasons` |
+| `sofar.sentences` | Everything known about each sentence on this day: `el` (the text on the page), `text`, `works`, `level`, `step`, `progress`, `done` and `of` (tickets), `tone`, `scene`, `was` (earlier wording) and `reasons` |
 | `reasons` of a sentence | The same for each reason, and also `more`, `counts`, `since`, `limit`, `gap` (what nobody is on), `stuck`, `risks`, `breaks`, `quotes`, and the tickets in `makes`, `groundwork` and `problems`: `{ key, title, url, state, over }` |
-| `already.title`, `closed`, `gone`, `aside` | The project, the day the tracker closed it, promises given up, tickets left out |
-| `already.days`, `already.show(day)` | Every day on which something changed, and a way to go there. Play them one after another and the project grows |
-| `already.open(sentence, reason)`, `already.close()` | Opens a sentence, or one of its reasons, counted from 0. Closes it |
-| `already.split(el)` | Cuts a text into letters and returns them, so that each can move, turn or change alone. Screen readers still hear the text |
-| `already.back`, `already.front` | Two canvases that fill the window, behind and in front of the text. For 3D or 2D |
-| `already.colours` | `paper`, `ink`, `stop` and `care`, as they are now |
-| `already.looks` | The looks of the taste, by state |
-| `already.files`, `already.url(name)` | Your files as addresses, by their path from `taste.json`. Only needed where a name alone does not work |
-| `already.save(value)`, `already.saved` | Remembers one value for the next visit of this reader, and gives it back |
-| `already.on(what, f)` | Calls `f` when something happens |
+| `sofar.title`, `closed`, `gone`, `aside` | The project, the day the tracker closed it, promises given up, tickets left out |
+| `sofar.days`, `sofar.show(day)` | Every day on which something changed, and a way to go there. Play them one after another and the project grows |
+| `sofar.open(sentence, reason)`, `sofar.close()` | Opens a sentence, or one of its reasons, counted from 0. Closes it |
+| `sofar.split(el)` | Cuts a text into letters and returns them, so that each can move, turn or change alone. Screen readers still hear the text |
+| `sofar.back`, `sofar.front` | Two canvases that fill the window, behind and in front of the text. For 3D or 2D |
+| `sofar.colours` | `paper`, `ink`, `stop` and `care`, as they are now |
+| `sofar.looks` | The looks of the taste, by state |
+| `sofar.files`, `sofar.url(name)` | Your files as addresses, by their path from `taste.json`. Only needed where a name alone does not work |
+| `sofar.save(value)`, `sofar.saved` | Remembers one value for the next visit of this reader, and gives it back |
+| `sofar.on(what, f)` | Calls `f` when something happens |
 
 | What | When | What `f` gets |
 |---|---|---|
@@ -149,8 +149,8 @@ A script finds everything in `already`:
 
 ```js
 // What does not work yet is upside down, and stands up when it is touched.
-already.on('day', e => { for (const s of e.sentences) if (!s.scene && !s.works) already.split(s.el).forEach(l => l.style.rotate = '180deg') })
-already.on('open', e => e.el.querySelectorAll('.letter').forEach(l => { l.style.transition = 'rotate .6s'; l.style.rotate = '0deg' }))
+sofar.on('day', e => { for (const s of e.sentences) if (!s.scene && !s.works) sofar.split(s.el).forEach(l => l.style.rotate = '180deg') })
+sofar.on('open', e => e.el.querySelectorAll('.letter').forEach(l => { l.style.transition = 'rotate .6s'; l.style.rotate = '0deg' }))
 ```
 
 Five examples are in `examples/tastes` of the repository. In `signs`, no state has a colour of its own: a black marker, a hand, a wavy line and a ghost say it all. In `loud`, what works is huge and the rest grows step by step, with CSS alone. In `kana`, what does not work yet is written in Japanese characters, and each letter turns over in 3D when it is touched. In `orbit`, each sentence is a planet: solid if it works, glass if it does not. In `islands`, made with a 3D library from the internet, each sentence is an island that grows with its progress, and the lights go on when it works.
@@ -161,7 +161,7 @@ Good to know:
 - Browsers hold sound back until the reader touches something. Sound made before that starts at the first touch.
 - Readers who ask their device for less motion start on the plain page. The button is remembered.
 - Everything ends up inside the one page, so large files make a large page. With `network` they can stay on the internet.
-- The frame that protects the notice and the button has a price. A browser gives it no camera, no microphone and not the place of the reader. `localStorage` does not work either: use `already.save`.
+- The frame that protects the notice and the button has a price. A browser gives it no camera, no microphone and not the place of the reader. `localStorage` does not work either: use `sofar.save`.
 
 ### Someone else's taste
 

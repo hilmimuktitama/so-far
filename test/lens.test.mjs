@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { page as paragraph } from '../skills/already/scripts/paragraph.mjs'
-import { progress, check as strict, fromJira, reopened, page, moments, closed, questions, toDesign, headingsOf } from '../skills/already/scripts/lens.mjs'
+import { page as paragraph } from '../skills/so-far/scripts/paragraph.mjs'
+import { progress, check as strict, fromJira, reopened, page, moments, closed, questions, toDesign, headingsOf } from '../skills/so-far/scripts/lens.mjs'
 const check = (s, l, b) => strict({ promises: [['p', 'r']], ...s }, l, b)
 const T = { G: { key: 'G', title: 'g', text: 'plumbing only', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-05', 'done']] }, M: { key: 'M', title: 'm', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-06', 'doing'], ['2026-01-08', 'done'], ['2026-01-10', 'todo']] }, R: { key: 'R', title: 'r', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-09', 'done']] }, X: { key: 'X', title: 'x', text: '', url: 'u', history: [['2026-01-01', 'dropped']] } }
 const at = (r, d, rel = ['R']) => progress(r, T, rel, d).level
@@ -34,7 +34,7 @@ test('earlier promises cannot be reworded or dropped quietly', () => {
   const s = (text, more = {}, top = {}) => ({ title: 't', sentences: [{ text, ...more, because: [{ text: 'r', counts: 'c', makes: ['S'] }] }], ...top }), old = s('big promise'), e = { text: 'big promise', until: '2026-02-01', why: 'w' }
   assert.ok(check(s('small promise'), [F.S], old)[0].includes('was promised before')); assert.deepEqual(check(s('small promise', { was: [e] }), [F.S], old), []); assert.deepEqual(check(s('other', {}, { gone: [e] }), [F.S], old), []); assert.ok(check(s('other'), [F.S], s('other', {}, { gone: [e] })).length) })
 test('the paragraph marks what nobody is on and what has a known problem', async () => {
-  const { data } = await import('../skills/already/scripts/paragraph.mjs'), s = { title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], trouble: ['B'] }] }, { text: 'b', because: [{ text: 'r', counts: 'c', missing: 'x', gap: 'g' }] }] }
+  const { data } = await import('../skills/so-far/scripts/paragraph.mjs'), s = { title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], trouble: ['B'] }] }, { text: 'b', because: [{ text: 'r', counts: 'c', missing: 'x', gap: 'g' }] }] }
   const at = d => data(s, [F.S, F.B], d).frames.at(-1).s.map(x => [x.level, x.r[0].gap, x.r[0].known, x.r[0].since]); assert.deepEqual(at('2026-01-23'), [[4, null, true, '2026-01-20'], [0, 'g', false, undefined]]); assert.equal(at('2026-01-26')[0][2], false) })
 test('a sentence can set the scene without promising anything, but not hide a promise', () => {
   const real = { text: 'now it works', because: [{ text: 'r', counts: 'c', makes: ['S'] }] }, sc = { text: 'once it did not', scene: true }, c = (...s) => check({ title: 't', sentences: s }, [F.S]).join()
@@ -45,12 +45,12 @@ test('a fixed problem still counts until the fix is out', () => {
   const at = (b, d) => progress({ makes: ['S'], breaks: ['Z'] }, { ...F, Z: { ...F.B, ...b } }, [], '2026-02-' + d).word
   assert.equal(at({ unreleased: true }, '01'), 'broken'); assert.equal(at({ shipped: '2026-02-10' }, '01'), 'broken'); assert.equal(at({ shipped: '2026-02-10' }, '10'), 'usable'); assert.equal(at({}, '01'), 'usable') })
 test('Linear: states, reviews, cancelled work and today winning over history', async () => {
-  const { fromLinear } = await import('../skills/already/scripts/linear.mjs'), st = (name, type) => ({ name, type }), i = (state, history = [], more = {}) => ({ identifier: 'L-1', url: 'u', title: 't', description: 'd', createdAt: '2026-01-01T0', updatedAt: '2026-01-09T0', state, history: { nodes: history }, labels: { nodes: [] }, comments: { nodes: [{ body: 'note' }] }, ...more })
+  const { fromLinear } = await import('../skills/so-far/scripts/linear.mjs'), st = (name, type) => ({ name, type }), i = (state, history = [], more = {}) => ({ identifier: 'L-1', url: 'u', title: 't', description: 'd', createdAt: '2026-01-01T0', updatedAt: '2026-01-09T0', state, history: { nodes: history }, labels: { nodes: [] }, comments: { nodes: [{ body: 'note' }] }, ...more })
   const h = (d, a, b) => ({ createdAt: `2026-01-0${d}T0`, fromState: a, toState: b }), todo = st('Todo', 'unstarted'), rev = st('In Review', 'started'), done = st('Done', 'completed')
   assert.deepEqual(fromLinear([i(done, [h(5, rev, done), { createdAt: '2026-01-04T0' }, h(3, todo, rev)])])[0].history, [['2026-01-01', 'todo'], ['2026-01-03', 'review'], ['2026-01-05', 'done']])
   assert.deepEqual(fromLinear([i(st('Canceled', 'canceled'), [], { canceledAt: '2026-01-07T0' })])[0].history.at(-1), ['2026-01-07', 'dropped']); assert.equal(fromLinear([i(todo)])[0].text, 'd\n\nnote') })
 test('stuck work is named while its ticket is open', async () => {
-  const { data } = await import('../skills/already/scripts/paragraph.mjs'), s = { title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], stuck: [['B', 'the contract']] }] }] }
+  const { data } = await import('../skills/so-far/scripts/paragraph.mjs'), s = { title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], stuck: [['B', 'the contract']] }] }] }
   const at = d => data(s, [F.S, F.B], d).frames.at(-1).s[0].r[0].stuck; assert.deepEqual(at('2026-01-23'), ['the contract']); assert.deepEqual(at('2026-01-26'), []) })
 test('every promise is carried by a reason, and stays', () => {
   const s = promises => ({ title: 't', promises, sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['S'] }] }] }), c = (p, b) => strict(s(p), [F.S], b).join()
@@ -71,7 +71,7 @@ test('code asks about what it cannot judge, and only that', () => {
   assert.ok(q({ ...one, design: { A: 'not: x' } }, headingsOf('# A\n## B')).includes('Left out together')); assert.ok(q(one).includes('no design.md'))
   assert.ok(strict({ title: 't', promises: [['p', 'r1', 'C']], sentences: one.sentences, aside: { O: 'x', C: 'x' } }, L).join().includes('names C')) })
 test('colour comes from open tickets: red for what stops it, amber for what could go wrong', async () => {
-  const { data } = await import('../skills/already/scripts/paragraph.mjs'), at = (r, d = '2026-01-23') => { const x = data({ title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], ...r }] }] }, [F.S, F.B], d).frames.at(-1).s[0].r[0]; return x.tone }
+  const { data } = await import('../skills/so-far/scripts/paragraph.mjs'), at = (r, d = '2026-01-23') => { const x = data({ title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], ...r }] }] }, [F.S, F.B], d).frames.at(-1).s[0].r[0]; return x.tone }
   const risk = [['B', 'it can crash']]; assert.equal(at({ trouble: ['B'] }), ''); assert.equal(at({ trouble: ['B'], risk }), 'care'); assert.equal(at({ breaks: ['B'], risk }), 'stop'); assert.equal(at({ stuck: [['B', 'x']] }), 'stop'); assert.equal(at({ trouble: ['B'], risk }, '2026-01-26'), '')
   const c = r => check({ title: 't', sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['S'], ...r }] }] }, [F.S, { ...F.B, text: 'it crashed' }]).join()
   assert.equal(c({ trouble: ['B'], risk, quotes: [['B', 'it crashed']] }), ''); assert.ok(c({ trouble: ['B'], risk }).includes('shows the risk')); assert.ok(c({ groundwork: ['B'], risk, quotes: [['B', 'it crashed']] }).includes('also belongs in')) })
@@ -114,7 +114,7 @@ test('Jira: ADF descriptions and comments are flattened to plain text for quotes
   assert.deepEqual(strict(s, [t]), [])
 })
 test('paragraph page keeps paragraph centered with coloured text and hidden drawers', async () => {
-  const { data } = await import('../skills/already/scripts/paragraph.mjs')
+  const { data } = await import('../skills/so-far/scripts/paragraph.mjs')
   const h = paragraph({ title: 'My <b>Project</b>', sentences: [], aside: {} }, [T.G], '2026-01-01')
   assert.ok(h.includes('accent-color:currentColor'))
   assert.ok(h.includes('em{font-weight:var(--light)'))
@@ -143,8 +143,8 @@ test('paragraph page keeps paragraph centered with coloured text and hidden draw
   assert.equal(f[1].level, 4); assert.equal(f[1].r[0].tone, ''); assert.equal(f[1].r[0].known, true)
 })
 test('all examples pass check and match expected states', async () => {
-  const { open, sentence } = await import('../skills/already/scripts/lens.mjs')
-  const { data } = await import('../skills/already/scripts/paragraph.mjs')
+  const { open, sentence } = await import('../skills/so-far/scripts/lens.mjs')
+  const { data } = await import('../skills/so-far/scripts/paragraph.mjs')
   for (const name of ['finished', 'in-progress', 'checkout']) {
     const { list, story, headings } = open(`examples/${name}/tickets.json`, `examples/${name}/story.json`)
     assert.deepEqual(strict(story, list, undefined, headings), [], `${name} should pass check`)

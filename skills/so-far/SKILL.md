@@ -1,9 +1,9 @@
 ---
-name: already
-description: Turns a project in Jira, Linear, Trello (via manual tickets.json) or any tracker into a short story, one paragraph long, whose sentences are bold only when people can use them today, with the reasons, gaps and known problems underneath. Use when someone wants to see a project as a story, asks what is really done, usable or missing in an epic or project, wants to replace a status update, or asks to refresh an earlier Already story. Works for finished projects and work in progress.
+name: so-far
+description: Turns a project in Jira, Linear, Trello (via manual tickets.json) or any tracker into a short story, one paragraph long, whose sentences are bold only when people can use them today, with the reasons, gaps and known problems underneath. Use when someone wants to see a project as a story, asks what is really done, usable or missing in an epic or project, wants to replace a status update, or asks to refresh an earlier So Far story. Works for finished projects and work in progress.
 ---
 
-# Already
+# So Far
 
 This is for a person with far too much to read. You read the hundred tickets so that they read one paragraph. Everything you add to that paragraph costs them, so add almost nothing.
 
@@ -33,7 +33,7 @@ Needs Node 22 or newer. Nothing to install. In the commands, `SKILL` stands for 
 
 ## Where files go
 
-Use the folder the person names. Otherwise make `already/<epic or project>/` in the current folder, and if that is a git repository, tell them the files are not meant to be committed. It holds:
+Use the folder the person names. Otherwise make `so-far/<epic or project>/` in the current folder, and if that is a git repository, tell them the files are not meant to be committed. It holds:
 
 - `tickets.json`: facts from the tracker. Only replaced, never edited by hand.
 - `design.md`: the design or product document, if there is one. Only replaced, never edited by hand.

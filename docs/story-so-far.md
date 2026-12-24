@@ -94,6 +94,10 @@ The promise is the question that fails. Many readers take the first change in th
 An AI from another maker followed the skill on a project it had not seen (KAFKA-16891) and produced a valid story with one light sentence. It was told of a change to the skill halfway.
 It found that a problem vanished once its fix was written, even if the fix was not released. That is corrected. Its paragraph still used words only a Kafka expert knows, so the story writing is the weaker half.
 
+## The name
+
+Until 24 December 2026 this was called Already. That name asked the right question, "what is already real?", but it said nothing about a story, was hard to use in a sentence and hard to search for. "The story so far" is what the page is: a story, true up to today, with more to come. The page's scripts use `sofar`, the files `so-far`.
+
 ## Marketing notes
 
 - Line: "The whole project lives in this one paragraph."
