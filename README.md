@@ -7,24 +7,9 @@ It helps a person understand a project quickly. It is not proof of what is finis
 For people with too much to read. An AI goes through the hundreds of tickets, and you read one short story.
 What works today is bold. Click a sentence only if you want to know why.
 
-### What it looks like
-
-An illustrative everyday project (`examples/checkout/` — 14 tickets read, 3 set aside) showing bold vs. light, amber risk, red blocker, and a gap with nobody on it:
-
 ![Illustrative checkout example showing bold and light sentences, risk, stuck work, and a gap](docs/example-checkout.png)
 
-A real Apache Kafka epic (`examples/finished/` — 95 tickets read, 32 set aside) on the day the tracker closed it (**15 August 2024**: 0 of 6 promises usable) versus three months later (**12 November 2024**: 3 usable, 3 still light):
-
-![Finished Kafka example on 15 August 2024 when the tracker closed the epic with nothing usable yet](docs/example-finished-closed.png)
-
-![Finished Kafka example on 12 November 2024 showing mixed bold and light sentences](docs/example-finished-mixed.png)
-
-```
-tracker ──> tickets.json ──┐
-            (facts)        ├──> lens.mjs ──> the story, or one paragraph
-AI agent ─> story.json ────┘    (progress)
-            (meaning)
-```
+*Illustrative everyday project (`examples/checkout/` — 14 tickets read, 3 set aside): bold vs. light, amber risk, red blocker, and a gap with nobody on it.*
 
 ## Install & use
 
@@ -55,6 +40,21 @@ The AI uses whatever read-only tracker access (Jira, Linear, or exported tickets
 - **Change the look:** *"Style this So Far page with a dark monospace taste."*
 
 It writes `paragraph.html` locally in `so-far/<project>/` and gives you the paragraph plus where to open it.
+
+## How it works
+
+```
+tracker ──> tickets.json ──┐
+            (facts)        ├──> lens.mjs ──> the story, or one paragraph
+AI agent ─> story.json ────┘    (progress)
+            (meaning)
+```
+
+A real Apache Kafka epic (`examples/finished/` — 95 tickets read, 32 set aside) on the day the tracker closed it (**15 August 2024**: 0 of 6 promises usable) versus three months later (**12 November 2024**: 3 usable, 3 still light):
+
+![Finished Kafka example on 15 August 2024 when the tracker closed the epic with nothing usable yet](docs/example-finished-closed.png)
+
+![Finished Kafka example on 12 November 2024 showing mixed bold and light sentences](docs/example-finished-mixed.png)
 
 ## See the examples
 
