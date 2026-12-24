@@ -2,14 +2,15 @@
 
 **The whole project lives in one paragraph. Bold works today.**
 
-It helps a person understand a project quickly. It is not proof of what is finished: AI can make mistakes, and every page says so at the top.
+> [!IMPORTANT]
+> **Context lens, not proof of completion.** `so-far` helps a person understand project context quickly. It is **not** a proof-of-completion check, release sign-off, or verification audit. AI can make mistakes when reading and mapping tickets, and every generated page says so at the top.
 
 For people with too much to read. An AI goes through the hundreds of tickets, and you read one short story.
 What works today is bold. Click a sentence only if you want to know why.
 
 ![Illustrative checkout example showing bold and light sentences, risk, stuck work, and a gap](docs/example-checkout.png)
 
-*Illustrative everyday project (`examples/checkout/` — 14 tickets read, 3 set aside): bold vs. light, amber risk, red blocker, and a gap with nobody on it.*
+*Illustrative everyday project (`examples/checkout/`, 14 tickets read, 3 set aside): bold vs. light, amber risk, red blocker, and a gap with nobody on it.*
 
 ## Install & use
 
@@ -50,7 +51,7 @@ AI agent ─> story.json ────┘    (progress)
             (meaning)
 ```
 
-A real Apache Kafka epic (`examples/finished/` — 95 tickets read, 32 set aside) on the day the tracker closed it (**15 August 2024**: 0 of 6 promises usable) versus three months later (**12 November 2024**: 3 usable, 3 still light):
+A snapshot from the public Apache Kafka Jira ([KAFKA-14094](https://issues.apache.org/jira/browse/KAFKA-14094), `examples/finished/`, 95 tickets read, 32 set aside; not reviewed by a Kafka maintainer), showing `so-far`'s reading on the day the epic closed in Jira ahead of the release (**15 August 2024**: 0 of 6 mapped sentences bold) versus three months later (**12 November 2024**: 3 bold, 3 still light):
 
 ![Finished Kafka example on 15 August 2024 when the tracker closed the epic with nothing usable yet](docs/example-finished-closed.png)
 
