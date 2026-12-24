@@ -131,6 +131,8 @@ const PAGE = () => {
     const f = frame(); $('asof').textContent = say(f.d); $('date').textContent = say(f.d); $('shut').textContent = f.d === D.shut ? ' The tracker says: done.' : ''
     const real = f.s.map((s, i) => ({ ...s, i })).filter(s => !s.scene), on = real.filter(s => s.level === 4)
     const own = window.already?.key; $('key').replaceChildren(...(own ? [on.length ? el('b', '', own[0]) : '', ' ', on.length < real.length ? el('i', '', own[1]) : ''] : on.length === real.length ? [el('b', '', 'All of this works today.')] : !on.length ? ['None of this works yet.'] : [el('b', '', 'Bold works today.'), ' ', el('i', '', 'Light does not yet.')]))
+    // A colour is explained only while it is there.
+    if (!own) for (const [tone, name, means] of [['stop', 'Red', 'is stopped.'], ['care', 'Amber', 'has a risk.']]) if (real.some(s => worst(s) === tone)) $('key').append(' ', el('span', tone, name), ` ${means}`)
     // Each thing that needs attention leads to its own place in the story.
     const line = (id, label, pick) => { const seen = new Set(), l = real.flatMap(s => s.r.flatMap((r, j) => pick(r).filter(x => !seen.has(x) && seen.add(x)).map(x => [x, s.i, j]))), box = $(id)
       if (!l.length) { box.replaceChildren(); return 0 }
@@ -193,7 +195,7 @@ em{font-weight:var(--light);color:color-mix(in srgb,currentColor var(--not-yet),
 a{color:inherit;text-decoration:underline 1px color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:.22em}a:hover{text-decoration-color:currentColor}
 #foot{margin-top:2.2rem;transition:opacity .45s}#foot.back:not(:hover):not(:focus-within){opacity:.3}
 #row{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-#key{margin:0;font-size:.85rem;opacity:var(--key)}#key b{font-weight:var(--bold)}#key i{font-style:normal;font-weight:var(--light)}
+#key{margin:0;font-size:.85rem;color:color-mix(in srgb,currentColor calc(var(--key)*100%),transparent)}#key b{font-weight:var(--bold)}#key i{font-style:normal;font-weight:var(--light)}
 #more{opacity:.48;transition:opacity .25s}#more:hover,#more:focus-visible,#more.active{opacity:.9}
 #drawer{margin-top:1.15rem;padding-top:1rem;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);font-size:.88rem}
 #nav{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem}

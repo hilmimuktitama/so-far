@@ -75,6 +75,20 @@ Four of five said that red and amber are not explained. One wrote that red might
 Two noticed that the example's first sentence complains about typing the address, and that nothing in it says the address is saved.
 This does not count for milestone 1. That needs two real projects the owner knows.
 
+## Reader test, rounds 5 and 6: not passed, colours explained
+
+24 December 2026. After round 4 the key names a colour while it is on the page. The example no longer complains about typing the address. Same set-up as round 4, ten new readers. The question did not change.
+
+| Round | The key says | Promises | Works now | Not yet | All three |
+|---|---|---|---|---|---|
+| 4 | nothing about colours | 0 / 5 | 5 / 5 | 5 / 5 | 0 / 5 |
+| 5 | Red is stopped. Amber could go wrong. | 2 / 5 | 4 / 5 | 5 / 5 | 2 / 5 |
+| 6 | Red is stopped. Amber has a risk. | 2 / 5 | 4 / 5 | 5 / 5 | 1 / 5 |
+
+Nobody said any more that the colours are unexplained, and nobody missed what does not work yet. In both rounds one reader now doubted that the amber sentence works, although it is bold. No reader did in round 4.
+The differences are one or two readers, too few to choose between the two wordings. The second one stayed.
+The promise is the question that fails. Many readers take the first change in the paragraph for the promise and call the rest features. That can be the paragraph or the question.
+
 ## First run by another AI
 
 An AI from another maker followed the skill on a project it had not seen (KAFKA-16891) and produced a valid story with one light sentence. It was told of a change to the skill halfway.

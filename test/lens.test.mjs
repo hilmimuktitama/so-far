@@ -120,6 +120,7 @@ test('paragraph page keeps paragraph centered with coloured text and hidden draw
   assert.ok(h.includes('em{font-weight:var(--light)'))
   assert.ok(h.includes('<span id="meta-line">My &lt;b>Project&lt;/b> · <span id="asof"></span></span>'))
   assert.ok(h.includes('id="more"'))
+  assert.ok(h.includes("'Red', 'is stopped.'") && h.includes("'Amber', 'has a risk.'"))
   assert.ok(h.includes('aria-live="polite"'))
   assert.ok(h.includes("el('span', 'join'"))
   assert.ok(h.includes('and ${rest.length} more.'))

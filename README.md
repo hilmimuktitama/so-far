@@ -112,7 +112,8 @@ We test screenshots of the paragraph against pre-written ground-truth answers ([
 | Round 1 | 1 / 4 | Dropped 4 font weights, dotted lines and asterisks; kept bold vs. light and plain-word gaps |
 | Round 2 | 3 / 5 | Fixed key line so known problems on uncoloured bold sentences aren't hidden; surfaced title and date |
 | Round 3 | 5 / 5* | Passed on all 4 pictures across 4 model families (\*workspace rules were preloaded; AI readers ≠ human readers) |
-| Round 4 | 0 / 5 | Nothing yet. All five knew what works and what does not, but none named every promise when asked for the promise, and four said the colours are not explained. An invented project, fresh readers who were told nothing |
+| Round 4 | 0 / 5 | The line under the paragraph now explains red and amber. All five knew what works and what does not, but none named every promise. An invented project, fresh readers who were told nothing |
+| Rounds 5 and 6 | 2 / 5, 1 / 5 | Nothing yet. The colours are understood. Most readers still name only the first promise |
 
 ## Read next
 
