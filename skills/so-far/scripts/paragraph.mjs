@@ -40,14 +40,15 @@ const PAGE = () => {
   // Next to a wild taste the page is sealed, and the page around it opens the tickets and remembers the place.
   const sealed = window.name.startsWith('so-far') && parent !== window
   if (sealed) addEventListener('click', v => { const a = v.target.closest?.('a[href]'); if (a && !/^(#|blob:|data:)/i.test(a.getAttribute('href'))) { v.preventDefault(); parent.postMessage({ link: a.getAttribute('href') }, '*') } })
-  const fade = (l, a, b, ms) => Promise.all(l.map(e => e.animate([{ opacity: a }, { opacity: b }], { duration: still.matches ? 0 : ms, easing: 'ease', fill: 'both' }).finished.catch(() => {})))
+  const fade = (l, a, b, ms) => Promise.all(l.map(e => { const from = a ?? +getComputedStyle(e).opacity, to = b ?? +getComputedStyle(e).opacity; return e.animate([{ opacity: from }, { opacity: to }], { duration: still.matches ? 0 : ms, easing: 'ease', fill: 'both' }).finished.catch(() => {}) }))
   const follow = e => { const l = []; for (let x = e; x && x.id !== 'read'; x = x.parentElement) for (let n = x.nextElementSibling; n; n = n.nextElementSibling) l.push(n); return l }
   function change(e, mutate) {
     return busy = busy.then(async () => {
-      const rest = follow(e); await fade(rest, 1, 0, 110)
+      const rest = follow(e); await fade(rest, null, 0, 90)
       const y = e.getClientRects()[0]?.top, fresh = mutate(); const y2 = e.getClientRects()[0]?.top; if (y !== undefined && y2 !== undefined) scrollBy({ top: y2 - y, behavior: 'instant' })
-      if (fresh) { const h = fresh.offsetHeight; fresh.style.overflow = 'clip'; fresh.animate([{ height: 0, opacity: 0 }, { height: h * .9 + 'px', opacity: .6, offset: .6 }, { height: h + 'px', opacity: 1 }], { duration: still.matches ? 0 : 420, easing: ease }).finished.catch(() => {}).then(() => fresh.style.overflow = '') }
-      rest.forEach(x => x.getAnimations().forEach(a => a.cancel())); fade(rest.filter(x => x.isConnected), 0, 1, 460).then(() => rest.forEach(x => x.getAnimations().forEach(a => a.cancel())))
+      if (fresh && !still.matches) fresh.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: ease })
+      const live = rest.filter(x => x.isConnected); const targets = live.map(x => { x.getAnimations().forEach(a => a.cancel()); x.style.transition = 'none'; const to = +getComputedStyle(x).opacity; x.style.transition = ''; return [x, to] })
+      Promise.all(targets.map(([x, to]) => x.animate([{ opacity: 0 }, { opacity: to }], { duration: still.matches ? 0 : 220, easing: 'ease', fill: 'both' }).finished.catch(() => {}))).then(() => live.forEach(x => x.getAnimations().forEach(a => a.cancel())))
       fresh?.lastElementChild && (() => { const b = fresh.getBoundingClientRect(); if (b.bottom > innerHeight && b.top > 80) scrollBy({ top: Math.min(b.bottom - innerHeight + 40, b.top - 80), behavior: still.matches ? 'instant' : 'smooth' }) })()
       const place = at.s < 0 ? '#' : `#${at.s + 1}${at.r < 0 ? '' : '.' + (at.r + 1)}`; if (sealed) parent.postMessage({ place }, '*'); else try { history.replaceState(null, '', place) } catch {}
     })
