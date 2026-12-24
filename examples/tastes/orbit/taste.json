@@ -1,0 +1,9 @@
+{
+  "mode": "dark",
+  "paper": "#070a16",
+  "ink": "#f1f4ff",
+  "stop": "#ff7d78",
+  "care": "#f2b84b",
+  "style": "style.css",
+  "script": "script.js"
+}

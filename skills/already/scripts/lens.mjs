@@ -3,7 +3,7 @@
 //   tickets.json  facts from the tracker. Nobody edits this.
 //   story.json    written by an AI agent: the sentences, and what counts as progress for each.
 //   story.html    progress, worked out here from the two files. No AI involved.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -244,4 +244,4 @@ function main([cmd, a, b, c, ...more]) {
   }
   console.log('lens.mjs from-jira <site> <search.json>...   writes tickets.json\nlens.mjs design <page.html|page.json>           writes design.md\nlens.mjs check <tickets.json> <story.json> [story-before.json]\nlens.mjs view <tickets.json> <story.json> [out.html]')
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2))
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) main(process.argv.slice(2))

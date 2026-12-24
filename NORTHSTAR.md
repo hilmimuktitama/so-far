@@ -35,7 +35,7 @@ If two goals conflict, the lower number wins.
 1. Two real projects the owner knows well, on Jira. One in progress, followed for two weeks. One finished. The test and goal 1 pass on both, and goal 2 on the one in progress.
 2. The same on Linear or Trello.
 
-Styling, hosting and marketing wait for milestone 1.
+Hosting and marketing wait for milestone 1. The taste engine was built early, by the owner's choice.
 
 ## Where we are
 

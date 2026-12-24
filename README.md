@@ -61,6 +61,48 @@ npm run check:examples
 - `examples/checkout/`: an **illustrative everyday example** (not a real tracker export) that opens on a mixed bold-and-light frame and exercises every story field.
 - `examples/finished/` and `examples/in-progress/`: real projects from the public Apache Kafka tracker. Already has no link to Apache.
 
+## Make it yours
+
+Put a `taste.json` next to `story.json` for one project, or in `skills/already/` for all of them. Name only what you want to change:
+
+```json
+{ "font": "Charter, Georgia, serif", "light": 400, "bold": 700, "paper": ["#fbf6ea", "#1d1a16"], "ink": ["#241c15", "#f3ebdf"] }
+```
+
+The same story in other tastes, [`book.json`](examples/tastes/book.json) and [`terminal.json`](examples/tastes/terminal.json):
+
+| ![The checkout example in a serif font on cream paper](docs/taste-book.png) | ![The checkout example in a monospace font on a dark page](docs/taste-terminal.png) |
+|---|---|
+
+```sh
+node skills/already/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json paragraph.html examples/tastes/book.json
+```
+
+**Or go wild.** Your own CSS, scripts, 3D, sound, and the text itself. Nothing is locked, and every sentence carries what the engine knows about it. "Show what is 100% done in a huge font" is one line of CSS:
+
+```css
+.s[data-level="4"] { font-size: 4em }
+```
+
+![What works today in giant capitals, the rest small](docs/taste-loud.png)
+
+That is [`loud`](examples/tastes/loud). The rest grows step by step as it comes true.
+
+In [`kana`](examples/tastes/kana), what does not work yet is written in Japanese characters. Touch it, and every letter turns over in 3D until you can read it:
+
+![A sentence half way from Japanese characters to English, each letter turning in 3D](docs/taste-kana.png)
+
+In [`orbit`](examples/tastes/orbit), each sentence is a planet: solid if it works today, glass if it does not.
+
+![The checkout example floating in space, with solid and glass planets beside the text](docs/taste-orbit.png)
+
+```sh
+node skills/already/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json paragraph.html examples/tastes/kana/taste.json
+```
+
+Taste decides how a sentence looks. It never decides whether it is true. Every wild page has one button that brings the plain page back.
+Forking? This repository has no `skills/already/taste.json`, so yours never conflicts when you pull updates. All fields are in [taste.md](skills/already/references/taste.md).
+
 ## Reader test progress
 
 We test screenshots of the paragraph against pre-written ground-truth answers ([examples/answers.md](examples/answers.md)) — what the project promises, what works today, and what is unbuilt or has nobody on it:
@@ -70,6 +112,7 @@ We test screenshots of the paragraph against pre-written ground-truth answers ([
 | Round 1 | 1 / 4 | Dropped 4 font weights, dotted lines and asterisks; kept bold vs. light and plain-word gaps |
 | Round 2 | 3 / 5 | Fixed key line so known problems on uncoloured bold sentences aren't hidden; surfaced title and date |
 | Round 3 | 5 / 5* | Passed on all 4 pictures across 4 model families (\*workspace rules were preloaded; AI readers ≠ human readers) |
+| Round 4 | 0 / 5 | Nothing yet. All five knew what works and what does not, but none named every promise when asked for the promise, and four said the colours are not explained. An invented project, fresh readers who were told nothing |
 
 ## Read next
 

@@ -27,6 +27,7 @@ Needs Node 22 or newer. Nothing to install. In the commands, `SKILL` stands for 
 | A story for a project that has none | `references/write.md` |
 | An existing story brought up to date | `references/refresh.md` |
 | To know if the paragraph can be understood | `references/readers.md` |
+| The page in their own fonts, colours or style | `references/taste.md` |
 
 `references/format.md` describes the files. Read it before you write either one.
 
@@ -37,6 +38,7 @@ Use the folder the person names. Otherwise make `already/<epic or project>/` in 
 - `tickets.json`: facts from the tracker. Only replaced, never edited by hand.
 - `design.md`: the design or product document, if there is one. Only replaced, never edited by hand.
 - `story.json`: your part.
+- `taste.json`: how the page looks, only if the person wants their own look.
 - `paragraph.html`: what the person reads. Made by the script.
 
 ## Finish

@@ -1,0 +1,140 @@
+# Give the page someone's own taste
+
+Taste is how the page looks, sounds and moves. It belongs to the person. There are two ways, and both use one file, `taste.json`.
+
+| | Simple | Wild |
+|---|---|---|
+| What they change | Fonts, weights, colours, size, spacing | Anything, the text too: their own CSS, scripts, 3D, sound, files |
+| What is checked | That it can be read, and that what works and what does not still look different. Bold, light, red and amber keep their meaning | Nothing. How it looks and what a look means is up to them |
+| What always holds | "AI can make mistakes." at the top, and a key that explains the look | The same line, and one button, "Effects off", that brings the simple page back. Both are outside the reach of the taste |
+
+Progress is never a matter of taste. A taste can show a sentence that does not work yet in any way it likes. Code still decides which sentences those are.
+
+## Where it goes
+
+- **For one project**: `taste.json` next to `story.json`.
+- **For every project**: `taste.json` in the folder of this skill, next to `SKILL.md`. It is not part of the skill, so an update does not touch it. If you replace the whole folder, keep that file and the files it names.
+
+If both exist, the one next to the story wins, field by field. Write only the fields that differ. An empty file is `{}`.
+
+```json
+{
+  "font": "Charter, Georgia, serif",
+  "light": 400,
+  "bold": 700,
+  "paper": ["#fbf6ea", "#1d1a16"],
+  "ink": ["#241c15", "#f3ebdf"]
+}
+```
+
+| Field | Meaning | Without it |
+|---|---|---|
+| `font` | Font names, the first choice first. A plain font is always added at the end | The reader's system font |
+| `fontFiles` | Fonts to put inside the page, so that everyone sees them: `[{ "file": "My.woff2", "weight": "200 900" }]`. The path starts from `taste.json`. `weight` is what the file holds, one number or a range. Add `"italic": true` for an italic file. They belong to the first name in `font` | None |
+| `light`, `bold` | The two weights. 200 to 400, and 600 to 900 | 300, 680 |
+| `mode` | `auto` follows the reader's light or dark setting. `light` or `dark` keeps one page | `auto` |
+| `paper`, `ink` | Page and text, as `#rrggbb`. One colour, or two: on a light page, on a dark page | The browser's own |
+| `stop`, `care` | Which red, which amber. One colour or two | `["#c62828", "#ff7b72"]`, `["#9a5700", "#e0a33a"]` |
+| `size` | The paragraph on a wide screen, in rem. 1.4 to 2.4. Smaller screens follow | 1.65 |
+| `line` | Line height. 1.3 to 2 | 1.58 |
+| `width` | The widest the text gets, in rem. 28 to 50 | 38 |
+| `tracking` | Letter spacing, in em. -0.03 to 0.06 | -0.012 |
+| `motion` | How the page itself moves: `calm` or `none`. Readers who ask their device for less motion always get none | `calm` |
+| `style`, `script`, `files`, `key` | No limits. See "Go wild" | None |
+
+## Go wild
+
+Put the taste in its own folder, with its files next to `taste.json`:
+
+```json
+{ "style": "style.css", "script": "script.js", "files": ["ship.glb", "bell.mp3"], "key": ["English works today.", "日本語 does not yet."] }
+```
+
+| Field | What it is |
+|---|---|
+| `style` | Any CSS. It wins over the CSS of the page. Pictures and fonts with `url(...)`, from the same folder |
+| `script` | One script or a list, run in order, with the whole page to play with. A library goes first in the list. It must be one plain script, so bundle it if it comes as modules |
+| `files` | Pictures, sound, video, 3D models, data |
+| `key` | The line under the paragraph, if bold and light no longer tell the two apart: first what works, then what does not yet. At most 60 characters each. Write it whenever the look changes, or readers cannot know what they see |
+
+### With CSS alone
+
+Every sentence (`.s`) and every reason under it (`.one .ask`) carries what code knows about it on the day that is shown. So "what is 100% done in a huge font" is one line:
+
+```css
+.s[data-level="4"] { font-size: 4em }
+```
+
+| | |
+|---|---|
+| `data-level` | `0` not started, `1` groundwork, `2` being built, `3` built but not out, `4` people can use it |
+| `data-step` | The same in words. Also `broken`, `dropped` and `no ticket yet` |
+| `data-tone` | `stop`, `care` or empty |
+| `--progress` | The level as a number to calculate with: 0, 0.25, 0.5, 0.75, 1. Try `font-size: calc(.6em + 2em * var(--progress))` |
+| `--done` | The share of its tickets that are finished, 0 to 1. This moves in small steps. It can be 1 while nobody can use it yet, so do not let it look like "works" |
+
+A sentence is as far as its weakest reason. `em` is the sentence that only sets the scene.
+
+### With a script
+
+The simple fields still count, and the plain page behind "Effects off" uses them, so they are still checked.
+
+A script finds everything in `already`:
+
+| | |
+|---|---|
+| `already.sentences` | Everything known about each sentence on this day: `el` (the text on the page), `text`, `works`, `level`, `step`, `progress`, `done` and `of` (tickets), `tone`, `scene`, `was` (earlier wording) and `reasons` |
+| `reasons` of a sentence | The same for each reason, and also `more`, `counts`, `since`, `limit`, `gap` (what nobody is on), `stuck`, `risks`, `breaks`, `quotes`, and the tickets in `makes`, `groundwork` and `problems`: `{ key, title, url, state, over }` |
+| `already.title`, `closed`, `gone`, `aside` | The project, the day the tracker closed it, promises given up, tickets left out |
+| `already.days`, `already.show(day)` | Every day on which something changed, and a way to go there. Play them one after another and the project grows |
+| `already.open(sentence, reason)`, `already.close()` | Opens a sentence, or one of its reasons, counted from 0. Closes it |
+| `already.split(el)` | Cuts a text into letters and returns them, so that each can move, turn or change alone. Screen readers still hear the text |
+| `already.back`, `already.front` | Two canvases that fill the window, behind and in front of the text. For 3D or 2D |
+| `already.colours` | `paper`, `ink`, `stop` and `care`, as they are now |
+| `already.files` | Your files by name. Use them as an address: `new Audio(already.files['bell.mp3'])` |
+| `already.on(what, f)` | Calls `f` when something happens |
+
+| What | When | What `f` gets |
+|---|---|---|
+| `day` | At the start, and when the reader picks another day or goes from light to dark. A sentence may start or stop working here | `date`, `sentences` |
+| `open`, `close` | The reader opens or closes something | `depth` (1 sentence, 2 reason, 3 tickets), `el` that was touched, `opened` under it, `about` (its sentence, as above), `sentence` (its number), `works`, `tone`, and `x`, `y` in the window |
+| `move` | The pointer moves | `x`, `y` |
+
+```js
+// What does not work yet is upside down, and stands up when it is touched.
+already.on('day', e => { for (const s of e.sentences) if (!s.scene && !s.works) already.split(s.el).forEach(l => l.style.rotate = '180deg') })
+already.on('open', e => e.el.querySelectorAll('.letter').forEach(l => { l.style.transition = 'rotate .6s'; l.style.rotate = '0deg' }))
+```
+
+Three examples are in `examples/tastes` of the repository. In `loud`, what works is huge and the rest grows step by step, with CSS alone. In `kana`, what does not work yet is written in Japanese characters, and each letter turns over in 3D when it is touched. In `orbit`, each sentence is a planet: solid if it works, glass if it does not.
+
+Good to know:
+
+- A veil of `paper` lies between the text and the back canvas, just thick enough to read on. To take it away: `#read::before { display: none }`.
+- No sound before the reader touches something.
+- Readers who ask their device for less motion start on the plain page. The button is remembered.
+- Everything ends up inside the one page, so large files make a large page.
+
+### Someone else's taste
+
+A taste from someone else is code from someone else. The page runs it sealed off: it cannot load or send anything the ordinary way, open other pages, or read other files, and it can only take files from its own folder. But it can read the story, and a script written to steal can still find a way out of a browser. Read it first, or try it on a project that is not secret.
+
+## Do it
+
+1. Ask for one thing they like the look of, or take the fonts and colours from what they already have. Do not send them through the table.
+2. Write `taste.json` with as few fields as possible.
+3. Build. You can try a taste without moving it, by naming it last:
+
+   ```sh
+   node SKILL/scripts/paragraph.mjs tickets.json story.json paragraph.html other-taste.json
+   ```
+
+   The build stops if a simple field cannot be read or would blur the two looks, and says why. Someone who wants exactly that goes wild instead.
+4. Look at the page, light and dark, if you can. Code checks the simple fields. It does not check that the page is beautiful, or that a wild one can be understood.
+5. If the taste will be used for more than one project, run the test in `readers.md` once on a page that has both bold and light sentences.
+
+A simple page also protects itself. If the font turns out to have only one thickness, the page uses a plain font instead.
+
+A font inside a page is a copy of that font. Check that its licence allows it before the page is shared.
+
+The full page from `lens.mjs view` is a plain working view and has no taste.

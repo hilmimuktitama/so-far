@@ -1,0 +1,15 @@
+{
+  "mode": "dark",
+  "font": "ui-monospace, Menlo, Consolas, monospace",
+  "light": 300,
+  "bold": 700,
+  "paper": "#0d1210",
+  "ink": "#d9f2e3",
+  "stop": "#ff7a70",
+  "care": "#f0b040",
+  "size": 1.4,
+  "line": 1.7,
+  "width": 44,
+  "tracking": -0.01,
+  "motion": "none"
+}

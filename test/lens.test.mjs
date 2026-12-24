@@ -117,7 +117,7 @@ test('paragraph page keeps paragraph centered with coloured text and hidden draw
   const { data } = await import('../skills/already/scripts/paragraph.mjs')
   const h = paragraph({ title: 'My <b>Project</b>', sentences: [], aside: {} }, [T.G], '2026-01-01')
   assert.ok(h.includes('accent-color:currentColor'))
-  assert.ok(h.includes('em{font-weight:300'))
+  assert.ok(h.includes('em{font-weight:var(--light)'))
   assert.ok(h.includes('<span id="meta-line">My &lt;b>Project&lt;/b> · <span id="asof"></span></span>'))
   assert.ok(h.includes('id="more"'))
   assert.ok(h.includes('aria-live="polite"'))

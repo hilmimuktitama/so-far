@@ -3,7 +3,7 @@
 //   linear.mjs list <key-file>                     teams and projects you can choose
 //   linear.mjs get <key-file> <team key or project name>   writes tickets.json
 // The key is read from a file, or from LINEAR_API_KEY when <key-file> is "env". It is never printed or saved.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
 const STATE = { triage: 'todo', backlog: 'todo', unstarted: 'todo', started: 'doing', completed: 'done', canceled: 'dropped', duplicate: 'dropped' }
@@ -37,4 +37,4 @@ async function main([cmd, file, name]) {
   writeFileSync('tickets.json', JSON.stringify({ collected: new Date().toLocaleDateString('sv'), tickets: fromLinear(issues) }, null, 1)); console.log(`${issues.length} tickets.`)
   if (!team && (found[0].description || found[0].content)) console.log('The project says:\n' + [found[0].description, found[0].content].filter(Boolean).join('\n\n'))
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exitCode = 1 })
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exitCode = 1 })

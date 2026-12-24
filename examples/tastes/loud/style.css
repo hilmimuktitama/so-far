@@ -1,0 +1,4 @@
+/* 100% is HUGE. The rest grows step by step. Move the date under "More", then "History", and watch it happen. */
+#p .s { font-size: calc(.62em + .7em * var(--progress)); line-height: 1.15; transition: font-size .8s cubic-bezier(.3, 1.6, .5, 1), color .35s, opacity .45s }
+#p .s[data-level="4"] { font-size: 3em; line-height: .95; text-transform: uppercase; overflow-wrap: anywhere }
+@media (max-width: 40rem) { #p .s[data-level="4"] { font-size: 2em } }

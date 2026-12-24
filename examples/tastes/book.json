@@ -1,0 +1,13 @@
+{
+  "font": "Charter, Georgia, serif",
+  "light": 400,
+  "bold": 700,
+  "paper": ["#fbf6ea", "#1d1a16"],
+  "ink": ["#241c15", "#f3ebdf"],
+  "stop": ["#b3261e", "#ff7f70"],
+  "care": ["#9a5a00", "#e59a1f"],
+  "size": 1.7,
+  "line": 1.65,
+  "width": 36,
+  "tracking": 0
+}

@@ -30,7 +30,16 @@ Claude wrote a first draft and Gemini Neon challenged it for three rounds.
 - The rule against narrowing a promise came from KAFKA-20427: a controller can move to a new address, but moving all of them at once can fail.
 - Afterwards the owner ruled out testing with other people for now. AI readers stand in, and the owner is the one who uses it for goal 2.
 
+## Taste (24 December 2026)
+
+The owner asked that anyone who forks this can define their own taste, and go wild with it: 3D, moving backgrounds, effects, sound.
+The north star says styling waits for milestone 1. The owner chose to do this earlier. It serves none of the three goals directly. The default look did not change.
+What was learned while building it: a font with one thickness made every sentence look true, so the page now weighs the two looks when it opens. The first version locked what bold, light, red and amber look like. The owner took the locks away: a taste may write what is not ready in Japanese characters if it likes. What replaced them is a button, outside the reach of the taste, that brings the plain page back.
+
 ## Not proven
+
+- Whether readers still understand the paragraph in a wild taste. The reader test has only seen the default look.
+- Tastes were tried only in Chrome. Sound was seen to start after a touch, but nobody has listened to it.
 
 - Whether a person understands the paragraph. AI readers cannot settle that.
 - No owner has checked a story. One agent chose the sentences and the tickets behind them.
@@ -56,6 +65,15 @@ Four of the models had also read round 1, in other conversations. Several said t
 24 December 2026. Five fresh AI readers from four makers each read four pictures of the layered paragraph page (`examples/answers.md`: A, B, C, D) after adding the title/date header, softening resting amber underlines, and fixing the key line so uncoloured bold sentences with known problems are still counted.
 All five got all three questions right on all four pictures, including naming the bold and light sentences separately on picture D and noting the known problems.
 Caveat: these readers ran inside this workspace (where `AGENTS.md` was preloaded) and each saw all four pictures in one turn, so it is not a fully blind test — and AI readers still do not prove a person understands it in a minute.
+
+## Reader test, round 4: not passed, on an invented project
+
+24 December 2026. Five fresh AI readers, three models from one maker, one picture each (`examples/answers.md`: E, the checkout example in the default look). They were told nothing about the project and opened only the picture. One AI wrote the answers and marked them.
+What works now: five of five right. What does not work yet: five of five right, and all five said that the picture does not name who is on it.
+What it promises: nobody named all four promises in that answer. Four gave only the saved cards, one left out the receipts. Every promise did come up somewhere in each reader's answers. Marked strictly, as in round 2, that is a fail.
+Four of five said that red and amber are not explained. One wrote that red might mean nobody is on it, which is wrong.
+Two noticed that the example's first sentence complains about typing the address, and that nothing in it says the address is saved.
+This does not count for milestone 1. That needs two real projects the owner knows.
 
 ## First run by another AI
 

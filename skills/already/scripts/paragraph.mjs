@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 // The whole project in one paragraph, which opens in place, one layer at a time.
 // Same files and same progress rules as lens.mjs.
-//   paragraph.mjs <tickets.json> <story.json> [out.html]
-import { writeFileSync } from 'node:fs'
+//   paragraph.mjs <tickets.json> <story.json> [out.html] [taste.json]
+import { realpathSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { stateOn, over, progress, sentence, closed, check, open } from './lens.mjs'
+import { openTaste, tasteStyle, wildFiles } from './taste.mjs'
+import { AFTER, BEFORE, isWild, POLICY, seal } from './wild.mjs'
 
 export function data(S, L, today) {
   const T = Object.fromEntries(L.map(t => [t.key, t])), shut = closed(S, T, today), P = (r, d) => progress(r, T, S.release ?? [], d)
@@ -19,7 +21,9 @@ export function data(S, L, today) {
   const look = d => S.sentences.map(s => s.scene ? { scene: true } : { level: sentence(s, T, S.release ?? [], d), r: s.because.map(r => reason(r, d)) })
   const days = [...new Set([every[0], ...every.filter((d, i) => i && JSON.stringify(look(d)) !== JSON.stringify(look(every[i - 1]))), shut, today])].filter(Boolean).sort()
   const link = k => ({ k, t: T[k].title, u: T[k].url, history: T[k].history, shipped: T[k].shipped, unreleased: T[k].unreleased })
-  return { title: S.title, shut, frames: days.map(d => ({ d, s: look(d) })),
+  // How much is finished underneath. Not part of what decides the days, or every closed ticket would become one.
+  const count = d => S.sentences.map(s => (s.because ?? []).map(r => { const { done, of } = P(r, d); return { done, of } }))
+  return { title: S.title, shut, frames: days.map(d => { const n = count(d); return { d, s: look(d).map((s, i) => s.scene ? s : { ...s, r: s.r.map((r, j) => ({ ...r, ...n[i][j] })) }) } }),
     s: S.sentences.map(s => ({ t: s.text, was: s.was ?? [], r: (s.because ?? []).map(r => ({ t: r.text, more: r.more, counts: r.counts, limit: r.limit, quotes: r.quotes ?? [], makes: (r.makes ?? []).map(link), ground: (r.groundwork ?? []).map(link), problems: [...r.breaks ?? [], ...r.trouble ?? []].map(link) })) })),
     gone: S.gone ?? [], aside: Object.entries(Object.groupBy(Object.entries(S.aside ?? {}), ([, why]) => why)).map(([why, l]) => ({ why, l: l.map(([k]) => link(k)) })) }
 }
@@ -27,12 +31,15 @@ export function data(S, L, today) {
 const PAGE = () => {
   const $ = i => document.getElementById(i), el = (t, c, ...k) => { const e = document.createElement(t); if (c) e.className = c; e.append(...k); return e }
   const say = d => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), stop = x => /[.!?…]$/.test(x) ? x : x + '.'
-  const still = matchMedia('(prefers-reduced-motion: reduce)'), ease = 'cubic-bezier(.22,.7,.2,1)', frame = () => D.frames[$('d').value]
+  const still = CALM ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true }, ease = 'cubic-bezier(.22,.7,.2,1)', frame = () => D.frames[$('d').value]
   const at = { s: -1, r: -1, w: false }   // where the reader is: sentence, reason, work
   const word = (text, fn, cls = '') => { const e = el('span', 'ask ' + cls, text); e.tabIndex = 0; e.setAttribute('role', 'button'); e.onclick = v => { if (String(getSelection())) return; v.stopPropagation(); fn() }; return e }
 
   // One change at a time. What follows the reader's place steps back, moves unseen, and returns. What they are reading stays where it is.
   let busy = Promise.resolve()
+  // Next to a wild taste the page is sealed, and the page around it opens the tickets and remembers the place.
+  const sealed = window.name.startsWith('already') && parent !== window
+  if (sealed) addEventListener('click', v => { const a = v.target.closest?.('a[href]'); if (a) { v.preventDefault(); parent.postMessage({ link: a.getAttribute('href') }, '*') } })
   const fade = (l, a, b, ms) => Promise.all(l.map(e => e.animate([{ opacity: a }, { opacity: b }], { duration: still.matches ? 0 : ms, easing: 'ease', fill: 'both' }).finished.catch(() => {})))
   const follow = e => { const l = []; for (let x = e; x && x.id !== 'read'; x = x.parentElement) for (let n = x.nextElementSibling; n; n = n.nextElementSibling) l.push(n); return l }
   function change(e, mutate) {
@@ -42,17 +49,20 @@ const PAGE = () => {
       if (fresh) { const h = fresh.offsetHeight; fresh.style.overflow = 'clip'; fresh.animate([{ height: 0, opacity: 0 }, { height: h * .9 + 'px', opacity: .6, offset: .6 }, { height: h + 'px', opacity: 1 }], { duration: still.matches ? 0 : 420, easing: ease }).finished.catch(() => {}).then(() => fresh.style.overflow = '') }
       rest.forEach(x => x.getAnimations().forEach(a => a.cancel())); fade(rest.filter(x => x.isConnected), 0, 1, 460).then(() => rest.forEach(x => x.getAnimations().forEach(a => a.cancel())))
       fresh?.lastElementChild && (() => { const b = fresh.getBoundingClientRect(); if (b.bottom > innerHeight && b.top > 80) scrollBy({ top: Math.min(b.bottom - innerHeight + 40, b.top - 80), behavior: still.matches ? 'instant' : 'smooth' }) })()
-      try { history.replaceState(null, '', at.s < 0 ? '#' : `#${at.s + 1}${at.r < 0 ? '' : '.' + (at.r + 1)}`) } catch {}
+      const place = at.s < 0 ? '#' : `#${at.s + 1}${at.r < 0 ? '' : '.' + (at.r + 1)}`; if (sealed) parent.postMessage({ place }, '*'); else try { history.replaceState(null, '', place) } catch {}
     })
   }
 
   const spans = D.s.map((s, i) => { const e = D.frames[0].s[i].scene ? el('em', '', stop(s.t)) : word(stop(s.t), () => sentence(i), 's'); $('p').append(e, ' '); return e })
   let one = null, two = null, three = null, phrases = []
   const tint = (e, t) => { e.classList.toggle('stop', t === 'stop'); e.classList.toggle('care', t === 'care') }, worst = s => ['stop', 'care'].find(t => s.r.some(r => r.tone === t))
+  // Everything code knows about a sentence or a reason, on the text itself, so that a taste needs no script: data-level, data-step, data-tone, --progress, --done.
+  const known = x => { const l = x.r ?? [x], weak = l.find(r => r.level === Math.min(...l.map(r => r.level))), sum = k => l.reduce((n, r) => n + r[k], 0); return { level: x.level, step: weak.word || 'not started', progress: x.level / 4, done: sum('done'), of: sum('of') } }
+  const wear = (e, x, tone) => { const k = known(x); e.dataset.level = k.level; e.dataset.step = k.step; e.dataset.tone = tone ?? ''; e.style.setProperty('--progress', k.progress); e.style.setProperty('--done', k.of ? k.done / k.of : 0) }
   const announce = msg => { const n = $('live'); if (n) { n.textContent = ''; n.textContent = msg } }
-  const mark = () => { $('foot').classList.toggle('back', at.s >= 0); spans.forEach((e, i) => { const s = frame().s[i]; if (s.scene) { e.classList.toggle('quiet', at.s >= 0); return } e.classList.toggle('on', s.level === 4); tint(e, worst(s)); e.classList.toggle('quiet', at.s >= 0 && at.s !== i); e.setAttribute('aria-expanded', at.s === i) })
+  const mark = () => { $('foot').classList.toggle('back', at.s >= 0); spans.forEach((e, i) => { const s = frame().s[i]; if (s.scene) { e.classList.toggle('quiet', at.s >= 0); return } e.classList.toggle('on', s.level === 4); wear(e, s, worst(s)); tint(e, worst(s)); e.classList.toggle('quiet', at.s >= 0 && at.s !== i); e.setAttribute('aria-expanded', at.s === i) })
     one?.querySelectorAll('.join').forEach(e => e.classList.toggle('quiet', at.r >= 0))
-    phrases.forEach((e, i) => { e.classList.toggle('on', frame().s[at.s].r[i].level === 4); tint(e, frame().s[at.s].r[i].tone); e.classList.toggle('quiet', at.r >= 0 && at.r !== i); e.setAttribute('aria-expanded', at.r === i) }) }
+    phrases.forEach((e, i) => { wear(e, frame().s[at.s].r[i], frame().s[at.s].r[i].tone); e.classList.toggle('on', frame().s[at.s].r[i].level === 4); tint(e, frame().s[at.s].r[i].tone); e.classList.toggle('quiet', at.r >= 0 && at.r !== i); e.setAttribute('aria-expanded', at.r === i) }) }
 
   // Layer 1: the same sentence, told a little more slowly.
   function layer1() {
@@ -83,10 +93,12 @@ const PAGE = () => {
     few('Known problems', sort(r.problems).filter(x => !over(x, day))); few('What makes it true', sort(r.makes)); few('What prepared the way', sort(r.ground))
     for (const [k, q] of r.quotes) { const x = [...r.makes, ...r.ground, ...r.problems].find(x => x.k === k); if (!x || stateOn(x, day)) { const p = el('p', 'aside', `“${q}” `); if (x) { const a = el('a', '', k); a.href = x.u; a.target = '_blank'; a.rel = 'noreferrer'; p.append(a) } else p.append(k); b.append(p) } } return b
   }
+  // What a wild taste hears: what was touched, and what opened under it.
+  const heard = (depth, same, s, x, el, opened) => window.already?.tell(same ? 'close' : 'open', { depth, sentence: at.s < 0 ? s : at.s, works: x.level === 4, tone: x.tone, el, opened, about: window.already?.sentences[at.s < 0 ? s : at.s] })
   const shut = n => { if (n <= 1) { one?.remove(); one = null; phrases = [] } if (n <= 2) { two?.remove(); two = null } three?.remove(); three = null }
-  const sentence = (i, r = -1) => change(spans[i], () => { const same = at.s === i && r < 0; shut(1); at.s = same ? -1 : i; at.r = -1; at.w = false; if (!same) { toggleMore(false); one = layer1(); spans[i].after(one); if (r >= 0) { at.r = r; two = layer2(); phrases[r].after(two) } } mark(); announce(same ? 'Closed sentence details.' : r >= 0 ? `Opened sentence ${i + 1}, reason ${r + 1}.` : `Opened details for sentence ${i + 1}.`); return same ? null : one })
-  const reason = i => change(phrases[i], () => { const same = at.r === i; shut(2); at.r = same ? -1 : i; at.w = false; if (!same) { two = layer2(); phrases[i].after(two) } mark(); announce(same ? 'Closed reason details.' : `Opened reason ${i + 1}.`); return same ? null : two })
-  const tickets = w => change(w, () => { at.w = !at.w; w.setAttribute('aria-expanded', at.w); if (at.w) { three = layer3(); w.after(three) } else shut(3); announce(at.w ? 'Showing tickets and quotes.' : 'Hid tickets and quotes.'); return three })
+  const sentence = (i, r = -1) => change(spans[i], () => { const same = at.s === i && r < 0; shut(1); at.s = same ? -1 : i; at.r = -1; at.w = false; if (!same) { toggleMore(false); one = layer1(); spans[i].after(one); if (r >= 0) { at.r = r; two = layer2(); phrases[r].after(two) } } mark(); heard(1, same, i, { level: frame().s[i].level, tone: worst(frame().s[i]) ?? '' }, spans[i], same ? null : one); announce(same ? 'Closed sentence details.' : r >= 0 ? `Opened sentence ${i + 1}, reason ${r + 1}.` : `Opened details for sentence ${i + 1}.`); return same ? null : one })
+  const reason = i => change(phrases[i], () => { const same = at.r === i; shut(2); at.r = same ? -1 : i; at.w = false; if (!same) { two = layer2(); phrases[i].after(two) } mark(); heard(2, same, at.s, frame().s[at.s].r[i], phrases[i], same ? null : two); announce(same ? 'Closed reason details.' : `Opened reason ${i + 1}.`); return same ? null : two })
+  const tickets = w => change(w, () => { at.w = !at.w; w.setAttribute('aria-expanded', at.w); if (at.w) { three = layer3(); w.after(three) } else shut(3); heard(3, !at.w, at.s, frame().s[at.s].r[at.r], w, three); announce(at.w ? 'Showing tickets and quotes.' : 'Hid tickets and quotes.'); return three })
 
   // The keyboard walks the same path: up and down along a layer, right to go deeper, left to come back.
   addEventListener('keydown', async v => {
@@ -118,7 +130,7 @@ const PAGE = () => {
   function day() {
     const f = frame(); $('asof').textContent = say(f.d); $('date').textContent = say(f.d); $('shut').textContent = f.d === D.shut ? ' The tracker says: done.' : ''
     const real = f.s.map((s, i) => ({ ...s, i })).filter(s => !s.scene), on = real.filter(s => s.level === 4)
-    $('key').replaceChildren(...(on.length === real.length ? [el('b', '', 'All of this works today.')] : !on.length ? ['None of this works yet.'] : [el('b', '', 'Bold works today.'), ' ', el('i', '', 'Light does not yet.')]))
+    const own = window.already?.key; $('key').replaceChildren(...(own ? [on.length ? el('b', '', own[0]) : '', ' ', on.length < real.length ? el('i', '', own[1]) : ''] : on.length === real.length ? [el('b', '', 'All of this works today.')] : !on.length ? ['None of this works yet.'] : [el('b', '', 'Bold works today.'), ' ', el('i', '', 'Light does not yet.')]))
     // Each thing that needs attention leads to its own place in the story.
     const line = (id, label, pick) => { const seen = new Set(), l = real.flatMap(s => s.r.flatMap((r, j) => pick(r).filter(x => !seen.has(x) && seen.add(x)).map(x => [x, s.i, j]))), box = $(id)
       if (!l.length) { box.replaceChildren(); return 0 }
@@ -131,7 +143,11 @@ const PAGE = () => {
     const bc = $('b-care'); if (bc) { bc.hidden = !nCare; if (!nCare && openTab === 'care') panel(firstTab()) }
     $('more').hidden = !firstTab()
     if (at.s >= 0) { const { s, r } = at; shut(1); at.w = false; one = layer1(); spans[s].after(one); if (r >= 0) { two = layer2(); phrases[r].after(two) } }
-    mark()
+    mark(); window.already?.tell('day', { date: f.d, sentences: f.s.map((s, i) => {
+      const me = { el: spans[i], text: stop(D.s[i].t), scene: !!s.scene, was: D.s[i].was }; if (s.scene) return { ...me, works: false, tone: '', reasons: [] }
+      const tickets = l => l.filter(x => stateOn(x, f.d)).map(x => ({ key: x.k, title: x.t, url: x.u, state: stateOn(x, f.d), over: over(x, f.d) }))
+      return { ...me, works: s.level === 4, tone: worst(s) ?? '', ...known(s), reasons: s.r.map((r, j) => { const w = D.s[i].r[j]; return { text: w.t, more: w.more, counts: w.counts, limit: w.limit, quotes: w.quotes, works: r.level === 4, tone: r.tone, ...known(r), since: r.since, gap: r.gap, stuck: r.stuck, breaks: r.broke, risks: r.risk, makes: tickets(w.makes), groundwork: tickets(w.ground), problems: tickets(w.problems) } }) }
+    }) })
   }
   const addTab = (id, label) => { const b = el('button', 'tab', label); b.id = 'b-' + id; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.onclick = () => panel(id); $('bar').append(b); return b }
   addTab('care', 'Needs attention')
@@ -140,20 +156,28 @@ const PAGE = () => {
   if (out) { addTab('out', `Left out (${out})`); $('p-out').append(...D.aside.flatMap(a => [el('p', 'label', a.why), el('ul', '', ...a.l.map(x => el('li', '', link(x))))])) }
   if (D.gone.length) { addTab('gone', `Given up (${D.gone.length})`); $('p-gone').append(el('ul', '', ...D.gone.map(g => el('li', '', `${g.text} (until ${say(g.until)}): ${g.why}`)))) }
   $('more').onclick = () => toggleMore()
+  // A taste can also drive the page: open, close, and go to any day.
+  if (window.already) Object.assign(already, { title: D.title, days: D.frames.map(f => f.d), closed: D.shut, gone: D.gone, aside: D.aside.map(a => ({ why: a.why, tickets: a.l.map(x => ({ key: x.k, title: x.t, url: x.u })) })),
+    open: (s, r = -1) => { if (D.s[s]?.r.length && !(at.s === s && r < 0)) sentence(s, D.s[s].r[r] ? r : -1) }, close: () => { if (at.s >= 0) sentence(at.s) },
+    show: d => { $('d').value = Math.max(0, D.frames.findLastIndex(f => f.d <= d)); day() } })
   $('d').max = D.frames.length - 1; $('d').value = D.frames.length - 1; $('d').oninput = day; day()
-  const [, s, r] = location.hash.match(/^#(\d+)(?:\.(\d+))?$/) ?? []; if (D.s[s - 1]?.r.length) sentence(s - 1, D.s[s - 1].r[r - 1] ? r - 1 : -1)
+  // Some fonts have one thickness, and then every sentence would look true. Weigh both looks here, on the reader's own machine, and use a plain font if they are alike.
+  const root = getComputedStyle(document.documentElement), face = w => `${root.getPropertyValue(w)} 40px ${root.getPropertyValue('--font')}`
+  const weigh = w => { const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 480; c.height = 60; x.font = face(w); x.fillText('works today', 0, 44); return x.getImageData(0, 0, 480, 60).data.reduce((n, v, i) => i % 4 === 3 ? n + v : n, 0) }
+  if (!window.already) Promise.all(['--light', '--bold'].map(w => document.fonts.load(face(w)))).catch(() => {}).then(() => { if (weigh('--bold') < weigh('--light') * 1.06) document.documentElement.style.setProperty('--font', 'system-ui,sans-serif') })
+  const [, s, r] = (sealed ? window.name.slice(7) : location.hash).match(/^#(\d+)(?:\.(\d+))?$/) ?? []; if (D.s[s - 1]?.r.length) sentence(s - 1, D.s[s - 1].r[r - 1] ? r - 1 : -1)
 }
 
+// Every choice of taste arrives as a variable from taste.mjs. What is written out here is not up to taste.
 const STYLE = `
-:root{color-scheme:light dark;--stop:light-dark(#c62828,#ff7b72);--care:light-dark(#9a5700,#e0a33a)}
-body{font-family:system-ui,sans-serif;background:var(--background,Canvas);color:var(--foreground,CanvasText);line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
-main{max-width:38rem;margin:0 auto;padding:clamp(3.5rem,18vh,10rem) 1.25rem 4rem}
-#note{margin:0 0 1.6rem;font-size:.75rem;opacity:.38;transition:opacity .3s}#note:hover{opacity:.75}
-#p{font-size:clamp(1.35rem,1.1rem + 1.15vw,1.65rem);line-height:1.58;letter-spacing:-.012em;text-wrap:pretty}
-.ask{cursor:pointer;border-radius:3px;font-weight:300;color:color-mix(in srgb,currentColor 78%,transparent);transition:color .35s,opacity .45s;text-decoration:underline transparent 1px;text-underline-offset:.24em;transition-property:color,opacity,text-decoration-color}
-.ask.on{font-weight:680;color:inherit}
-em{font-weight:300;color:color-mix(in srgb,currentColor 78%,transparent);transition:opacity .45s}
-.join{font-weight:300;color:color-mix(in srgb,currentColor 78%,transparent);transition:opacity .45s}
+body{font-family:var(--font);background:var(--paper);color:var(--ink);line-height:1.6;margin:0;-webkit-font-smoothing:antialiased}
+main{max-width:var(--width);margin:0 auto;padding:clamp(3.5rem,18vh,10rem) 1.25rem 4rem}
+#note{margin:0 0 1.6rem;font-size:.75rem;opacity:var(--note);transition:opacity .3s}#note:hover{opacity:.75}
+#p{font-size:calc(var(--size)/1.65*clamp(1.35rem,1.1rem + 1.15vw,1.65rem));line-height:var(--line);letter-spacing:var(--tracking);text-wrap:pretty}
+.ask{cursor:pointer;border-radius:3px;font-weight:var(--light);color:color-mix(in srgb,currentColor var(--not-yet),transparent);transition:color .35s,opacity .45s;text-decoration:underline transparent 1px;text-underline-offset:.24em;transition-property:color,opacity,text-decoration-color}
+.ask.on{font-weight:var(--bold);color:inherit}
+em{font-weight:var(--light);color:color-mix(in srgb,currentColor var(--not-yet),transparent);transition:opacity .45s}
+.join{font-weight:var(--light);color:color-mix(in srgb,currentColor var(--not-yet),transparent);transition:opacity .45s}
 .quiet{opacity:.42}
 @media(hover:hover){.ask:hover{text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.quiet:hover{opacity:.85}}
 .stop,.ask.stop{color:var(--stop)}.care,.ask.care{color:var(--care)}.tag{font-weight:500}
@@ -169,7 +193,7 @@ em{font-weight:300;color:color-mix(in srgb,currentColor 78%,transparent);transit
 a{color:inherit;text-decoration:underline 1px color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:.22em}a:hover{text-decoration-color:currentColor}
 #foot{margin-top:2.2rem;transition:opacity .45s}#foot.back:not(:hover):not(:focus-within){opacity:.3}
 #row{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-#key{margin:0;font-size:.85rem;opacity:.52}#key i{font-style:normal;font-weight:300}
+#key{margin:0;font-size:.85rem;opacity:var(--key)}#key b{font-weight:var(--bold)}#key i{font-style:normal;font-weight:var(--light)}
 #more{opacity:.48;transition:opacity .25s}#more:hover,#more:focus-visible,#more.active{opacity:.9}
 #drawer{margin-top:1.15rem;padding-top:1rem;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);font-size:.88rem}
 #nav{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem}
@@ -182,20 +206,29 @@ a{color:inherit;text-decoration:underline 1px color-mix(in srgb,currentColor 35%
 input{width:100%;margin-top:.4rem;accent-color:currentColor}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:30rem){.one,.two{padding-left:.9rem}}
+#back,#front{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#back{z-index:-1}#front{z-index:2}.word{display:inline-block;white-space:nowrap}.letter{display:inline-block;position:relative}
+.wild #note{visibility:hidden}.wild #read{position:relative;z-index:0}.wild body{overflow-x:clip}
+.wild #read::before{content:"";position:absolute;z-index:-1;inset:calc(clamp(3.5rem,18vh,10rem) - 3rem) max(-2rem,(100% - 100vw)/2) 1rem;border-radius:2rem;filter:blur(.6rem);background:color-mix(in srgb,var(--paper) var(--veil),transparent)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}`
 
-export const page = (S, L, today) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])}</title><style>${STYLE}</style></head><body><main id="read">
+const plain = (S, L, today, taste) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><meta name="viewport" content="width=device-width"><title>${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])}</title><style>@layer page{${tasteStyle(taste)}${STYLE}}</style></head><body>${BEFORE}<main id="read">
 <p id="note">AI can make mistakes.</p>
 <div id="p"></div><div id="foot"><div id="row"><p id="key"></p><button id="more" class="tab" type="button" aria-expanded="false">More</button></div><div id="drawer" hidden><div id="nav"><div id="bar"></div><span id="meta-line">${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])} · <span id="asof"></span></span></div><div id="p-care" hidden><p id="stuck"></p><p id="risk"></p><p id="gaps"></p></div><div id="p-past" hidden><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p></div><div id="p-out" hidden></div><div id="p-gone" hidden></div></div></div><div id="live" class="sr" aria-live="polite"></div></main><script>
-const D=${JSON.stringify(data(S, L, today)).replace(/</g, '\\u003c')};
+const D=${JSON.stringify(data(S, L, today)).replace(/</g, '\\u003c')},CALM=${taste.motion !== 'none'};
 ${stateOn}
 ${over}
-(${PAGE})()</script></body></html>`
+(${PAGE})()</script>${AFTER}</body></html>`
+// A plain page is one document. A wild one is the same document in a sealed frame, with the plain page one touch away.
+export function page(S, L, today, taste = {}) {
+  const own = wildFiles(taste), html = plain(S, L, today, taste); if (!isWild(own)) return html
+  return seal(html, own, { title: S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c]), look: tasteStyle({ ...taste, fontFiles: [] }), links: [...new Set(L.map(t => t.url).filter(u => /^https?:/i.test(u)))] })
+}
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [a, b, out = 'paragraph.html'] = process.argv.slice(2)
-  if (!b) { console.error('paragraph.mjs <tickets.json> <story.json> [out.html]'); process.exit(1) }
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  const [a, b, out = 'paragraph.html', chosen] = process.argv.slice(2)
+  if (!b) { console.error('paragraph.mjs <tickets.json> <story.json> [out.html] [taste.json]'); process.exit(1) }
   const { list: L, story: S, day, headings } = open(a, b), bad = check(S, L, undefined, headings)
   if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
-  writeFileSync(out, page(S, L, day)); console.log(out)
+  let taste; try { taste = openTaste(b, chosen) } catch (e) { console.error(e.message); process.exit(1) }
+  writeFileSync(out, page(S, L, day, taste)); console.log(out)
 }

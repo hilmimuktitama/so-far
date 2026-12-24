@@ -1,0 +1,9 @@
+/* A letter is a card. English is on the front, a Japanese character on the back. The English keeps its place, so nothing jumps when it turns. */
+.letter { transform-style: preserve-3d; transition: transform .9s cubic-bezier(.3, 1.5, .5, 1); transition-delay: calc(var(--i) * 9ms) }
+.letter > * { backface-visibility: hidden; -webkit-backface-visibility: hidden; font-style: normal }
+.letter > .front { display: inline-block }
+.letter > .back { position: absolute; inset: 0; display: flex; justify-content: center; transform: rotateY(180deg); font-weight: 400 }
+.hidden .letter { transform: perspective(500px) rotateY(180deg) }
+.letter { transform: perspective(500px) }
+/* Thickness: the same letter, stacked. Only while it moves. */
+.deep .letter { text-shadow: 1px 1px 0 #0002, 2px 2px 0 #0002, 3px 3px 0 #0002, 4px 4px 0 #0002, 5px 5px 6px #0003 }
