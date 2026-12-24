@@ -27,16 +27,20 @@ const BOOT = ({ files, looks, network }, saved) => {
   if (window.AudioContext) window.AudioContext = new Proxy(AudioContext, { construct: (C, a) => { const s = new C(...a); sounds.add(s); return s } })
   const touch = () => { sounds.forEach(s => s.state === 'suspended' && s.resume()); sounds.clear() }
   addEventListener('click', v => { touch(); point = v.detail ? { x: v.clientX, y: v.clientY } : null }, true); addEventListener('keydown', touch, true)
-  addEventListener('pointermove', v => tell('move', { x: v.clientX, y: v.clientY }))
-  const paint = v => { const e = document.createElement('i'); e.style.color = v; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c }
+  let mv = null, raf = 0
+  addEventListener('pointermove', v => { if (!hear.move?.length) return; mv = { x: v.clientX, y: v.clientY }; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (mv) tell('move', mv) }) }, { passive: true })
+  const palette = () => { const e = document.createElement('i'); document.body.append(e); const out = Object.fromEntries(['paper', 'ink', 'stop', 'care'].map(k => { e.style.color = `var(--${k})`; return [k, getComputedStyle(e).color] })); e.remove(); return out }
+  let colours = null, _back = null, _front = null
   const tell = (type, m) => {
     const b = m.el?.getClientRects()[0], e = { type, ...m, ...(b && (point ?? { x: b.x + b.width / 2, y: b.y + b.height / 2 })) }
-    if (type === 'day') { sofar.colours = Object.fromEntries(['paper', 'ink', 'stop', 'care'].map(k => [k, paint(`var(--${k})`)])); sofar.sentences = m.sentences; last.day = e }
+    if (type === 'day') { sofar.colours = colours ??= palette(); sofar.sentences = m.sentences; last.day = e }
     // One broken effect never stops the story.
     for (const f of hear[type] ?? []) try { f(e) } catch (x) { console.error(x) }
   }
   window.sofar = {
-    files, url, looks, tell, saved, sentences: [], colours: {}, back: canvas('back'), front: canvas('front'),
+    files, url, looks, tell, saved, sentences: [], colours: {},
+    get back() { return _back ??= canvas('back') },
+    get front() { return _front ??= canvas('front') },
     on(type, f) { (hear[type] ??= []).push(f); if (last[type]) f(last[type]) },
     // Remembers one value for the next visit: a score, a choice, anything that can be JSON.
     save(x) { sofar.saved = x; parent.postMessage({ save: x }, '*') },
@@ -47,7 +51,7 @@ const BOOT = ({ files, looks, network }, saved) => {
       el.replaceChildren(said, all); return letters
     }
   }
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => last.day && tell('day', last.day))
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colours = null; if (last.day) tell('day', last.day) })
 }
 
 // Runs around the page. The only part a wild taste cannot touch, so it stays small.

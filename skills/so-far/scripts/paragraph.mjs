@@ -36,19 +36,24 @@ const PAGE = () => {
   const word = (text, fn, cls = '') => { const e = el('span', 'ask ' + cls, text); e.tabIndex = 0; e.setAttribute('role', 'button'); e.onclick = v => { if (String(getSelection())) return; v.stopPropagation(); fn() }; return e }
 
   // One change at a time. What follows the reader's place steps back, moves unseen, and returns. What they are reading stays where it is.
-  let busy = Promise.resolve()
+  let busy = Promise.resolve(), seq = 0
   // Next to a wild taste the page is sealed, and the page around it opens the tickets and remembers the place.
   const sealed = window.name.startsWith('so-far') && parent !== window
   if (sealed) addEventListener('click', v => { const a = v.target.closest?.('a[href]'); if (a && !/^(#|blob:|data:)/i.test(a.getAttribute('href'))) { v.preventDefault(); parent.postMessage({ link: a.getAttribute('href') }, '*') } })
   const fade = (l, a, b, ms) => Promise.all(l.map(e => { const from = a ?? +getComputedStyle(e).opacity, to = b ?? +getComputedStyle(e).opacity; return e.animate([{ opacity: from }, { opacity: to }], { duration: still.matches ? 0 : ms, easing: 'ease', fill: 'both' }).finished.catch(() => {}) }))
   const follow = e => { const l = []; for (let x = e; x && x.id !== 'read'; x = x.parentElement) for (let n = x.nextElementSibling; n; n = n.nextElementSibling) l.push(n); return l }
   function change(e, mutate) {
+    const id = ++seq
     return busy = busy.then(async () => {
-      const rest = follow(e); await fade(rest, null, 0, 90)
+      const rest = follow(e), fast = id !== seq
+      if (!fast && !still.matches) await fade(rest, null, 0, 60)
       const y = e.getClientRects()[0]?.top, fresh = mutate(); const y2 = e.getClientRects()[0]?.top; if (y !== undefined && y2 !== undefined) scrollBy({ top: y2 - y, behavior: 'instant' })
-      if (fresh && !still.matches) fresh.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: ease })
-      const live = rest.filter(x => x.isConnected); const targets = live.map(x => { x.getAnimations().forEach(a => a.cancel()); x.style.transition = 'none'; const to = +getComputedStyle(x).opacity; x.style.transition = ''; return [x, to] })
-      Promise.all(targets.map(([x, to]) => x.animate([{ opacity: 0 }, { opacity: to }], { duration: still.matches ? 0 : 220, easing: 'ease', fill: 'both' }).finished.catch(() => {}))).then(() => live.forEach(x => x.getAnimations().forEach(a => a.cancel())))
+      if (fresh && !still.matches && id === seq) fresh.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: ease })
+      const live = rest.filter(x => x.isConnected)
+      for (const x of live) { x.getAnimations().forEach(a => a.cancel()); x.style.transition = 'none' }
+      const targets = live.map(x => [x, +getComputedStyle(x).opacity])
+      for (const x of live) x.style.transition = ''
+      if (!fast && !still.matches && id === seq) Promise.all(targets.map(([x, to]) => x.animate([{ opacity: 0 }, { opacity: to }], { duration: 160, easing: 'ease', fill: 'both' }).finished.catch(() => {}))).then(() => live.forEach(x => x.getAnimations().forEach(a => a.cancel())))
       fresh?.lastElementChild && (() => { const b = fresh.getBoundingClientRect(); if (b.bottom > innerHeight && b.top > 80) scrollBy({ top: Math.min(b.bottom - innerHeight + 40, b.top - 80), behavior: still.matches ? 'instant' : 'smooth' }) })()
       const place = at.s < 0 ? '#' : `#${at.s + 1}${at.r < 0 ? '' : '.' + (at.r + 1)}`; if (sealed) parent.postMessage({ place }, '*'); else try { history.replaceState(null, '', place) } catch {}
     })
