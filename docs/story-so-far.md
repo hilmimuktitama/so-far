@@ -34,7 +34,7 @@ Claude wrote a first draft and Gemini Neon challenged it for three rounds.
 
 The owner asked that anyone who forks this can define their own taste, and go wild with it: 3D, moving backgrounds, effects, sound.
 The north star says styling waits for milestone 1. The owner chose to do this earlier. It serves none of the three goals directly. The default look did not change.
-What was learned while building it: a font with one thickness made every sentence look true, so the page now weighs the two looks when it opens. The first version locked what bold, light, red and amber look like. The owner took the locks away: a taste may write what is not ready in Japanese characters if it likes. What replaced them is a button, outside the reach of the taste, that brings the plain page back.
+What was learned while building it: a font with one thickness made every sentence look true, so the page now weighs the two looks when it opens. The first version locked what bold, light, red and amber look like. The owner took the locks away: a taste may write what is not ready in Japanese characters if it likes. Then red and amber stopped being special too: a state is a fact, and its look is a choice. The next limits to go were technical: no libraries, no modules, no internet, only some kinds of files. A taste now works like an ordinary web page. What replaced the locks is a button, outside the reach of the taste, that brings the plain page back.
 
 ## Not proven
 

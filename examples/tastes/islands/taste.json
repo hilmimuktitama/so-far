@@ -1,0 +1,12 @@
+{
+  "mode": "dark",
+  "paper": "#0d1330",
+  "ink": "#f2f5ff",
+  "stop": "#ff8a80",
+  "care": "#f5bd52",
+  "width": 34,
+  "style": "style.css",
+  "script": "world.mjs",
+  "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js" },
+  "network": ["https://cdn.jsdelivr.net"]
+}

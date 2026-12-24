@@ -4,7 +4,7 @@ Taste is how the page looks, sounds and moves. It belongs to the person. There a
 
 | | Simple | Wild |
 |---|---|---|
-| What they change | Fonts, weights, colours, size, spacing | Anything, the text too: their own CSS, scripts, 3D, sound, files |
+| What they change | Fonts, weights, colours, size, spacing | Anything, the text too: their own CSS, scripts, libraries, 3D, sound, files, the internet |
 | What is checked | That it can be read, and that what works and what does not still look different. Bold, light, red and amber keep their meaning | Nothing. How it looks and what a look means is up to them |
 | What always holds | "AI can make mistakes." at the top, and a key that explains the look | The same line, and one button, "Effects off", that brings the simple page back. Both are outside the reach of the taste |
 
@@ -40,22 +40,70 @@ If both exist, the one next to the story wins, field by field. Write only the fi
 | `width` | The widest the text gets, in rem. 28 to 50 | 38 |
 | `tracking` | Letter spacing, in em. -0.03 to 0.06 | -0.012 |
 | `motion` | How the page itself moves: `calm` or `none`. Readers who ask their device for less motion always get none | `calm` |
-| `style`, `script`, `files`, `key` | No limits. See "Go wild" | None |
+| `looks`, `style`, `script`, `files`, `imports`, `network` | No limits. See "Go wild" | None |
 
 ## Go wild
 
-Put the taste in its own folder, with its files next to `taste.json`:
+### Give any state any look
+
+Bold, light, red and amber are only our way to show what is going on. `looks` replaces any of them, with a sign, words, a shape, a pattern, an animation or anything else CSS can do:
 
 ```json
-{ "style": "style.css", "script": "script.js", "files": ["ship.glb", "bell.mp3"], "key": ["English works today.", "日本語 does not yet."] }
+{
+  "looks": {
+    "works": { "css": "background: #111; color: #fff; padding: .1em .3em" },
+    "stop": "✋",
+    "care": { "css": "text-decoration: underline wavy 2px" },
+    "gap": { "after": " 👻", "say": "👻 means nobody is on a part of it." }
+  }
+}
+```
+
+| State | When |
+|---|---|
+| `works`, `not-yet` | People can use it today, or not |
+| `not-started`, `groundwork`, `being-built`, `built`, `broken`, `dropped`, `no-ticket-yet` | Where a sentence that does not work yet stands |
+| `stop`, `care` | Something open stops it, or something could go wrong. If both, only `stop` |
+| `gap`, `problem`, `limit` | Nobody is on a part of it, it has an open problem, it has a known limit |
+| `scene` | It only sets the scene |
+
+| In a look | |
+|---|---|
+| a text alone | A sign in front, such as `"✋"` |
+| `before`, `after` | Text or signs around the sentence |
+| `css` | Any CSS for the sentence |
+| `say` | The words for it under the paragraph |
+
+- A look replaces ours. With `"stop": "✋"` nothing is red any more. With a look for `works`, nothing is bold unless your CSS says so. A look with only `say` keeps ours and changes the words.
+- A sentence can be in several states. Their looks add up.
+- The line under the paragraph explains each look that is on the page now, with a small sample of it. You do not have to write anything.
+
+### Or change everything
+
+Build what they imagine, not what is easy. A game, a city, a film, a living painting, an instrument: if a web page can do it, a taste can do it. Do not hold back to what the examples show, and do not tell people that something is too much.
+
+Put the taste in its own folder and write it like an ordinary web page. Everything it names is packed into the one page:
+
+```json
+{
+  "style": "style.css",
+  "script": "src/main.mjs",
+  "files": ["models", "bell.mp3"],
+  "imports": { "three": "lib/three.module.js", "three/addons/": "lib/jsm" }
+}
 ```
 
 | Field | What it is |
 |---|---|
-| `style` | Any CSS. It wins over the CSS of the page. Pictures and fonts with `url(...)`, from the same folder |
-| `script` | One script or a list, run in order, with the whole page to play with. A library goes first in the list. It must be one plain script, so bundle it if it comes as modules |
-| `files` | Pictures, sound, video, 3D models, data |
-| `key` | The line under the paragraph, if bold and light no longer tell the two apart: first what works, then what does not yet. At most 60 characters each. Write it whenever the look changes, or readers cannot know what they see |
+| `style` | Any CSS, one file or a list. It wins over the CSS of the page. `url(...)` and `@import` find what lies next to it |
+| `script` | One script or a list. Modules too: `import` finds other files in the folder and packs them |
+| `files` | Files or whole folders, of any kind. Scripts find them by name, as in `fetch('models/ship.gltf')`, `image.src = 'sky.png'` or `new Audio('bell.mp3')`. A model finds its own parts |
+| `imports` | Where the name of a library leads: a file, a folder (a name that ends in `/`), or an address on the internet |
+| `network` | `true` for the whole internet, or a list of places, such as `["https://cdn.jsdelivr.net"]`. For libraries, live data, video, people together on one page. Without it the page stays offline |
+
+Without `network`, nothing leaves the page and it works anywhere, also without a connection. With it, a script can also send the story somewhere. If the story is not public, ask the person first. The build says when a page can use the internet.
+
+A wild taste may also use simple fields as it likes: red that is blue, letters as high as the window. The plain page behind "Effects off" then leaves out what would blur it.
 
 ### With CSS alone
 
@@ -67,17 +115,14 @@ Every sentence (`.s`) and every reason under it (`.one .ask`) carries what code 
 
 | | |
 |---|---|
+| `data-is` | Every state it is in, as in `looks`. `[data-is~="stop"]` finds what is stopped |
 | `data-level` | `0` not started, `1` groundwork, `2` being built, `3` built but not out, `4` people can use it |
-| `data-step` | The same in words. Also `broken`, `dropped` and `no ticket yet` |
-| `data-tone` | `stop`, `care` or empty |
 | `--progress` | The level as a number to calculate with: 0, 0.25, 0.5, 0.75, 1. Try `font-size: calc(.6em + 2em * var(--progress))` |
 | `--done` | The share of its tickets that are finished, 0 to 1. This moves in small steps. It can be 1 while nobody can use it yet, so do not let it look like "works" |
 
 A sentence is as far as its weakest reason. `em` is the sentence that only sets the scene.
 
 ### With a script
-
-The simple fields still count, and the plain page behind "Effects off" uses them, so they are still checked.
 
 A script finds everything in `already`:
 
@@ -91,7 +136,9 @@ A script finds everything in `already`:
 | `already.split(el)` | Cuts a text into letters and returns them, so that each can move, turn or change alone. Screen readers still hear the text |
 | `already.back`, `already.front` | Two canvases that fill the window, behind and in front of the text. For 3D or 2D |
 | `already.colours` | `paper`, `ink`, `stop` and `care`, as they are now |
-| `already.files` | Your files by name. Use them as an address: `new Audio(already.files['bell.mp3'])` |
+| `already.looks` | The looks of the taste, by state |
+| `already.files`, `already.url(name)` | Your files as addresses, by their path from `taste.json`. Only needed where a name alone does not work |
+| `already.save(value)`, `already.saved` | Remembers one value for the next visit of this reader, and gives it back |
 | `already.on(what, f)` | Calls `f` when something happens |
 
 | What | When | What `f` gets |
@@ -106,18 +153,19 @@ already.on('day', e => { for (const s of e.sentences) if (!s.scene && !s.works) 
 already.on('open', e => e.el.querySelectorAll('.letter').forEach(l => { l.style.transition = 'rotate .6s'; l.style.rotate = '0deg' }))
 ```
 
-Three examples are in `examples/tastes` of the repository. In `loud`, what works is huge and the rest grows step by step, with CSS alone. In `kana`, what does not work yet is written in Japanese characters, and each letter turns over in 3D when it is touched. In `orbit`, each sentence is a planet: solid if it works, glass if it does not.
+Five examples are in `examples/tastes` of the repository. In `signs`, no state has a colour of its own: a black marker, a hand, a wavy line and a ghost say it all. In `loud`, what works is huge and the rest grows step by step, with CSS alone. In `kana`, what does not work yet is written in Japanese characters, and each letter turns over in 3D when it is touched. In `orbit`, each sentence is a planet: solid if it works, glass if it does not. In `islands`, made with a 3D library from the internet, each sentence is an island that grows with its progress, and the lights go on when it works.
 
 Good to know:
 
 - A veil of `paper` lies between the text and the back canvas, just thick enough to read on. To take it away: `#read::before { display: none }`.
-- No sound before the reader touches something.
+- Browsers hold sound back until the reader touches something. Sound made before that starts at the first touch.
 - Readers who ask their device for less motion start on the plain page. The button is remembered.
-- Everything ends up inside the one page, so large files make a large page.
+- Everything ends up inside the one page, so large files make a large page. With `network` they can stay on the internet.
+- The frame that protects the notice and the button has a price. A browser gives it no camera, no microphone and not the place of the reader. `localStorage` does not work either: use `already.save`.
 
 ### Someone else's taste
 
-A taste from someone else is code from someone else. The page runs it sealed off: it cannot load or send anything the ordinary way, open other pages, or read other files, and it can only take files from its own folder. But it can read the story, and a script written to steal can still find a way out of a browser. Read it first, or try it on a project that is not secret.
+A taste from someone else is code from someone else. Look for `network` first: with it, the taste can send the story away. Without it, the page runs the taste sealed off: it cannot load or send anything the ordinary way, open other pages, or read other files. A taste can only take files from its own folder. But it can read the story, and a script written to steal can still find a way out of a browser. Read it first, or try it on a project that is not secret.
 
 ## Do it
 

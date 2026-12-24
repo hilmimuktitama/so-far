@@ -5,12 +5,12 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, sy
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { page } from '../skills/already/scripts/paragraph.mjs'
-import { checkTaste, openTaste, tasteStyle, DEFAULT } from '../skills/already/scripts/taste.mjs'
+import { checkTaste, openTaste, plainTaste, tasteStyle, wildFiles, DEFAULT } from '../skills/already/scripts/taste.mjs'
 
 const c = t => checkTaste(t).join('\n'), root = join(import.meta.dirname, '..'), story = { title: 't', sentences: [], aside: {} }, L = [{ key: 'G', title: 'g', text: '', url: 'u', history: [['2026-01-01', 'todo']] }]
 const temp = t => { const d = realpathSync(mkdtempSync(join(tmpdir(), 'taste-'))); t.after(() => rmSync(d, { recursive: true })); return (name, x) => { const f = join(d, name); if (x !== undefined) writeFileSync(f, typeof x === 'string' || Buffer.isBuffer(x) ? x : JSON.stringify(x)); return f } }
 
-test('the default and every example taste hold together', () => { assert.equal(c({}), ''); assert.equal(c(DEFAULT), ''); for (const f of ['book', 'terminal', 'orbit/taste', 'kana/taste', 'loud/taste']) assert.doesNotThrow(() => openTaste('nowhere/story.json', `${root}/examples/tastes/${f}.json`)) })
+test('the default and every example taste hold together', () => { assert.equal(c({}), ''); assert.equal(c(DEFAULT), ''); for (const f of ['book', 'terminal', 'signs', 'orbit/taste', 'kana/taste', 'loud/taste', 'islands/taste']) assert.doesNotThrow(() => openTaste('nowhere/story.json', `${root}/examples/tastes/${f}.json`)) })
 test('no taste can blur what works and what does not', () => {
   for (const t of [{ bold: 500 }, { light: 500 }, { light: null }, { bold: '700' }, { bold: NaN }]) assert.ok(c(t).includes('cannot tell what works'), JSON.stringify(t))
   assert.ok(c({ font: 'X', fontFiles: [{ file: 'x.woff2', weight: '700' }] }).includes('would look bold')); assert.equal(c({ font: 'X', fontFiles: [{ file: 'x.woff2', weight: '200 900' }] }), '') })
@@ -44,23 +44,46 @@ test('the command stops on a bad taste, and the skill works when it is copied or
   cpSync(join(root, 'skills/already'), f('copy'), { recursive: true }); writeFileSync(join(f('copy'), 'taste.json'), '{"width":44}'); run(f('copy'), f('copy.html')); assert.ok(readFileSync(f('copy.html'), 'utf8').includes('--width:44rem')) })
 test('a wild taste may change everything, inside a sealed frame with the plain page one touch away', t => {
   const f = temp(t), s = f('story.json'); f('a.js', 'already.on("open", f)'); f('b.js', '</script><b>'); f('p.png', 'png'); f('s.css', 'main{background:url(p.png)}</style><b>x')
-  f('taste.json', { mode: 'light', script: ['a.js', 'b.js'], style: 's.css', files: 'p.png', key: ['Yes.', 'No.'] })
+  f('taste.json', { mode: 'light', script: ['a.js', 'b.js'], style: 's.css', files: 'p.png' })
   const link = { ...L[0], url: 'https://x.example/G' }, bad = { ...L[0], key: 'J', url: 'javascript:alert(1)' }, h = page({ ...story, title: '</title><b>' }, [link, bad], '2026-01-01', openTaste(s, undefined, 'none')), outer = h.slice(0, h.indexOf('<script>')), get = (n, next) => JSON.parse(h.slice(h.indexOf(`${n}=`) + n.length + 1, h.lastIndexOf(`,${next}=`)))
-  assert.equal(h.split('</script>').length, 2); assert.ok(outer.includes('AI can make mistakes.') && outer.includes('<button') && !outer.includes('<b>')); assert.ok(h.includes("setAttribute('sandbox', 'allow-scripts')") && !h.includes('allow-same-origin') && !h.includes('allow-popups'))
+  assert.equal(h.split('</script>').length, 2); assert.ok(outer.includes('AI can make mistakes.') && outer.includes('<button') && !outer.includes('<b>')); assert.ok(/MAY=\["allow-scripts /.test(h) && !/allow-same-origin|allow-popups|allow-top-navigation/.test(h))
   const plain = get('PLAIN', 'WILD'), [before, after] = get('WILD', 'MARKS'); assert.equal(plain, page({ ...story, title: '</title><b>' }, [link, bad], '2026-01-01', { mode: 'light' }).replace(/--(note|key|veil):[^;}]+/g, m => plain.match(new RegExp(m.split(':')[0] + ':[^;}]+'))[0]))
   assert.ok(plain.includes('<!--before-->') && plain.includes('<!--after-->') && !plain.includes('already.on("open"')); assert.ok(before.includes(`url("data:image/png;base64,${Buffer.from('png').toString('base64')}")`)); assert.equal(before.split('</style>').length, 2); assert.equal(after.split('<script').length, 3)
   assert.ok(h.includes('LINKS=["https://x.example/G"];')) })
-test('no page can reach the network, wild or not', () => { const h = page(story, L, '2026-01-01'); assert.ok(/Content-Security-Policy" content="default-src 'none'/.test(h)); assert.ok(/frame-src 'none'"/.test(h)); assert.ok(!/https?:|\*;/.test(/Content-Security-Policy" content="([^"]+)"/.exec(h)[1])); assert.ok(!h.includes('PLAIN=')) })
-test('a taste cannot take files from outside its folder, or files a page cannot hold', t => {
+test('a plain page cannot reach the network', () => { const h = page(story, L, '2026-01-01'); assert.ok(/Content-Security-Policy" content="default-src 'none'/.test(h)); assert.ok(/frame-src 'none'; form-action 'none'"/.test(h)); assert.ok(!/https?:|\*;/.test(/Content-Security-Policy" content="([^"]+)"/.exec(h)[1])); assert.ok(!h.includes('PLAIN=')) })
+test('a taste cannot take files from outside its folder, or hidden ones', t => {
   const f = temp(t), no = x => { try { openTaste('x/story.json', f('t.json', x), 'none') } catch (e) { return e.message } return '' }
   f('key.json', '{}'); execFileSync('mkdir', [f('in')]); symlinkSync(f('key.json'), f('in/link.json')); f('in/up.css', 'a{background:url(../key.json)}'); f('up.css', 'a{background:url(gone.png)}')
   const inner = x => { try { openTaste('x/story.json', f('in/t.json', x), 'none') } catch (e) { return e.message } return '' }
   for (const x of [{ files: '../key.json' }, { files: 'link.json' }, { style: 'up.css' }]) assert.ok(inner(x).includes('outside the folder'), JSON.stringify(x))
-  assert.ok(no({ script: 'x.exe' }).includes('files that end in .js')); assert.ok(no({ files: '.env' }).includes('files that end in')); assert.ok(no({ script: 'gone.js' }).includes('no file')); assert.ok(no({ style: 'up.css' }).includes('no file')) })
+  assert.ok(no({ script: 'x.exe' }).includes('files that end in .js')); f('.env', 'x'); assert.ok(no({ files: '.env' }).includes('hidden file')); assert.ok(no({ script: 'gone.js' }).includes('no file')); assert.ok(no({ style: 'up.css' }).includes('no file')) })
 test('a project can turn off the wild taste of the fork', t => { const f = temp(t); f('a.js', ''); const house = f('house.json', { script: 'a.js', width: 44 }); f('taste.json', { script: null }); assert.deepEqual([openTaste(f('story.json'), undefined, house).script, openTaste('x/story.json', undefined, house).script], [null, [f('a.js')]]) })
 test('text stays readable over any background', () => { const v = t => +/--veil:([\d.]+)%/.exec(tasteStyle(t))[1]; assert.ok(v({ script: 'x.js' }) >= 70); assert.ok(v({ script: 'x.js', mode: 'dark', paper: '#000', ink: '#fff' }) < v({ script: 'x.js', mode: 'dark', paper: '#1d1a16', ink: '#d8cfc0' })) })
-test('a look of its own can explain itself, a plain page cannot', () => { const key = ['English works.', '日本語 does not yet.']; assert.equal(c({ key, style: 'x.css' }), ''); assert.ok(c({ key }).includes('a look of your own')); for (const k of [['a'], 'a', ['a', ''], ['a', 'b'.repeat(61)]]) assert.ok(c({ key: k, style: 'x.css' }).includes('two short lines')) })
+test('any state can have any look, and it replaces ours', t => {
+  const css = x => wildFiles({ looks: x }).style.join(''), l = { stop: '✋', care: { css: 'text-decoration:underline wavy' }, gap: { after: '"</style>\\' }, works: { say: 'Yes.' } }; assert.equal(c({ looks: l }), '')
+  assert.ok(css(l).includes('--stop:currentColor') && css(l).includes('--care:currentColor') && !css(l).includes('.ask.on')); assert.ok(css(l).includes('[data-is~="stop"]{--before-stop:"✋\u00a0";}')); assert.ok(css(l).includes('"\\22 \\3c /style>\\5c "')); assert.equal(css({ works: { say: 'Yes.' } }), '')
+  assert.ok(page(story, L, '2026-01-01', { looks: { stop: { say: 'x' } } }).includes('PLAIN=')); assert.deepEqual(wildFiles({ looks: l }).looks.works, { say: 'Yes.', own: false, means: 'works today.' })
+  assert.ok(c({ looks: { red: '✋' } }).includes('there is no state "red"')); for (const bad of [{ stop: 3 }, { stop: {} }, { stop: null }, { stop: { colour: 'x' } }]) assert.ok(c({ looks: bad }).includes('write a sign')); assert.ok(c({ looks: ['x'] }).includes('gives a state a look'))
+  const f = temp(t); f('i.png', 'png'); f('taste.json', { looks: { stop: { css: 'background:url(i.png)' } } }); assert.ok(openTaste(f('story.json'), undefined, 'none').looks.stop.css.includes('data:image/png')); f('taste.json', { looks: { stop: { css: 'background:url(../x.png)' } } }); assert.throws(() => openTaste(f('story.json'), undefined, 'none')) })
 test('a taste gets every step of progress, and counting tickets adds no days to the history', async () => {
   const { data } = await import('../skills/already/scripts/paragraph.mjs'), k = (key, ...h) => ({ key, title: key, text: '', url: 'u', history: h }), S = { title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['A', 'B', 'C'] }] }] }
   const T = [k('A', ['2026-01-01', 'todo'], ['2026-01-02', 'done']), k('B', ['2026-01-01', 'todo'], ['2026-01-03', 'done']), k('C', ['2026-01-01', 'todo'])], f = data(S, T, '2026-01-09').frames
   assert.deepEqual(f.map(x => [x.d, x.s[0].level, x.s[0].r[0].done, x.s[0].r[0].of]), [['2026-01-01', 0, 0, 3], ['2026-01-02', 2, 1, 3], ['2026-01-09', 2, 2, 3]]) })
+
+test('a wild taste works like an ordinary folder: modules, libraries, folders, any kind of file', t => {
+  const f = temp(t), text = u => Buffer.from(u.split(',')[1], 'base64').toString(); execFileSync('mkdir', ['-p', f('src'), f('lib/more'), f('art/deep')])
+  f('src/main.mjs', "import a from './a.js'; import { x } from 'big'; import 'big/more/y.js'; import 'far'; import('./gone.js')"); f('src/a.js', "import '../src/main.mjs'; export default 1"); f('lib/big.js', 'export const x = 1'); f('lib/more/y.js', ''); f('old.js', 'var a = 1'); f('art/ship.zzz', '1'); f('art/deep/b.bin', '2'); f('art/.secret', '3')
+  f('one.css', '@import "two.css"; a{}'); f('two.css', 'b{background:url(art/ship.zzz)}'); f('taste.json', { style: ['one.css', 'two.css'], script: ['old.js', 'src/main.mjs', 'src/a.js'], files: ['art', 'old.js'], imports: { big: 'lib/big.js', 'big/': 'lib', far: 'https://x.example/far.js' } })
+  const w = wildFiles(openTaste(f('story.json'), undefined, 'none')), of = n => Object.entries(w.imports).find(([k]) => k.endsWith('/' + n)), main = text(of('main.mjs')[1])
+  assert.deepEqual(w.script.map(s => Object.keys(s)[0]), ['src', 'module', 'module']); assert.deepEqual(Object.keys(w.files).sort(), ['art/deep/b.bin', 'art/ship.zzz', 'old.js']); assert.ok(w.files['art/ship.zzz'].startsWith('data:application/octet-stream'))
+  for (const n of ['a.js', 'big.js', 'y.js']) assert.ok(main.includes(`${of(n)[0]}'`), n); assert.ok(main.includes("import 'far'") && main.includes("import('./gone.js')")); assert.equal(w.imports.far, 'https://x.example/far.js'); assert.ok(text(of('a.js')[1]).includes(of('main.mjs')[0]))
+  assert.equal(w.style.length, 2); assert.ok(text(/url\("([^"]+)/.exec(w.style[0])[1]).includes('data:application/octet-stream'))
+  f('taste.json', { script: 'src/main.mjs', imports: { big: '../out.js' } }); f('../out.js'); assert.throws(() => openTaste(f('story.json'), undefined, 'none')) })
+test('the network is a choice of the taste, and only of a wild one', t => {
+  const f = temp(t); f('a.js', ''); const csp = n => /Content-Security-Policy" content="([^"]+)"/.exec(page(story, L, '2026-01-01', { script: f('a.js'), ...(n !== undefined && { network: n }) }))[1]
+  assert.ok(!/https?:|\*/.test(csp()) && csp().includes("form-action 'none'")); assert.ok(csp(['https://x.example']).includes('connect-src data: blob: https://x.example;')); assert.ok(csp(true).includes('connect-src data: blob: *;')); assert.ok(page(story, L, '2026-01-01', { script: f('a.js'), network: true }).includes('allow-popups'))
+  assert.ok(/default-src 'none'; script-src 'unsafe-inline';/.test(page(story, L, '2026-01-01', { network: true }))); for (const bad of ['yes', ["https://x.example; script-src *"], [3]]) assert.ok(c({ network: bad }).includes('"network" is true')) })
+test('a wild taste may break every rule of a simple one, and the plain page behind it stays clear', t => {
+  const f = temp(t); f('a.js', ''); const own = { stop: '#0000ff', bold: 400, size: 9, width: 44 }; assert.ok(c(own)); assert.equal(c({ ...own, script: 'a.js' }), ''); assert.equal(c({ ...own, looks: { stop: '✋' } }), ''); assert.ok(c({ ...own, script: 'a.js', size: 'big' }).includes('"size" is a number'))
+  const clear = plainTaste({ ...own, script: 'a.js' }); assert.deepEqual([clear.stop, clear.bold, clear.size, clear.width], [undefined, undefined, undefined, 44]); assert.equal(plainTaste(clear), clear)
+  const h = page(story, L, '2026-01-01', { ...own, script: f('a.js') }), wild = h.indexOf(',WILD='); assert.ok(h.slice(wild).includes('--size:9;')); assert.ok(!h.slice(0, wild).includes('--size:9;') && h.slice(0, wild).includes('--width:44rem')) })

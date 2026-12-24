@@ -88,9 +88,23 @@ node skills/already/scripts/paragraph.mjs examples/checkout/tickets.json example
 
 That is [`loud`](examples/tastes/loud). The rest grows step by step as it comes true.
 
+No colours? In [`signs`](examples/tastes/signs.json), a black marker means it works, ✋ means it is stopped, a wavy line means a risk and 👻 means nobody is on it. The page explains the signs by itself:
+
+```json
+{ "looks": { "stop": "✋", "gap": { "after": " 👻" } } }
+```
+
+![The checkout example with signs instead of colours, and a line that explains each sign](docs/taste-signs.png)
+
 In [`kana`](examples/tastes/kana), what does not work yet is written in Japanese characters. Touch it, and every letter turns over in 3D until you can read it:
 
 ![A sentence half way from Japanese characters to English, each letter turning in 3D](docs/taste-kana.png)
+
+In [`islands`](examples/tastes/islands), each sentence is a floating island. It grows with real progress, and the lights go on when people can use it:
+
+![The checkout example beside four floating islands, two of them with lit houses](docs/taste-islands.png)
+
+That one uses Three.js from the internet. Any library, module, 3D model, shader or live data works, packed into the page or loaded from the web. Tell your AI what you imagine; [taste.md](skills/already/references/taste.md) tells it how.
 
 In [`orbit`](examples/tastes/orbit), each sentence is a planet: solid if it works today, glass if it does not.
 

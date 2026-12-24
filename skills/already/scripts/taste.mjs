@@ -1,20 +1,24 @@
 // How the paragraph looks. Taste belongs to a person and lives in taste.json. What the look means stays in code.
 //   <skill>/taste.json         the taste of a whole team or fork. Not shipped, so an update never overwrites it.
 //   taste.json by story.json   the taste of one project. It wins, field by field.
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
-import { basename, dirname, extname, join, resolve, sep } from 'node:path'
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
+import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path'
+import { Script } from 'node:vm'
 import { fileURLToPath } from 'node:url'
 
 export const HOUSE = join(dirname(fileURLToPath(import.meta.url)), '..', 'taste.json')
 // A colour is one value, or two: on a light page, on a dark page. null leaves it to the browser.
-export const DEFAULT = { mode: 'auto', font: 'system-ui', fontFiles: [], light: 300, bold: 680, paper: null, ink: null, stop: ['#c62828', '#ff7b72'], care: ['#9a5700', '#e0a33a'], size: 1.65, line: 1.58, width: 38, tracking: -.012, motion: 'calm', style: null, script: null, files: [], key: null }
+export const DEFAULT = { mode: 'auto', font: 'system-ui', fontFiles: [], light: 300, bold: 680, paper: null, ink: null, stop: ['#c62828', '#ff7b72'], care: ['#9a5700', '#e0a33a'], size: 1.65, line: 1.58, width: 38, tracking: -.012, motion: 'calm', style: null, script: null, files: [], looks: null, imports: null, network: false }
 
 // At 400 or less, and 600 or more, the two looks stay apart: a browser thickens a font that has no bold of its own. The page checks again when it opens.
 const RANGE = { light: [200, 400], bold: [600, 900], size: [1.4, 2.4], line: [1.3, 2], width: [28, 50], tracking: [-.03, .06] }
 const CHOICE = { mode: ['auto', 'light', 'dark'], motion: ['calm', 'none'] }, FONT = { '.woff2': 'woff2', '.woff': 'woff', '.ttf': 'truetype', '.otf': 'opentype' }
 const GENERIC = ['system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'serif', 'sans-serif', 'monospace']
-const WILD = { style: ['.css'], script: ['.js'], files: null }, list = v => v == null ? [] : [v].flat()
-const TYPE = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.webm': 'video/webm', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.hdr': 'image/vnd.radiance', '.glsl': 'text/plain', '.json': 'application/json', '.wasm': 'application/wasm', '.js': 'text/javascript', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' }
+const WILD = { style: ['.css'], script: ['.js', '.mjs'], files: null }, ROOT = Symbol('the folder of the scripts'), list = v => v == null ? [] : [v].flat()
+const TYPE = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.webm': 'video/webm', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.hdr': 'image/vnd.radiance', '.glsl': 'text/plain', '.json': 'application/json', '.wasm': 'application/wasm', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' }
+// Every state the engine knows, and what the key says about it. A taste can give any of them any look.
+export const STATES = { works: 'works today.', 'not-yet': 'does not yet.', stop: 'is stopped.', care: 'has a risk.', gap: 'has a part nobody is on.', problem: 'has a known problem.', limit: 'has a limit.', 'not-started': 'has not been started.', groundwork: 'has only the groundwork.', 'being-built': 'is being built.', built: 'is built, but not out yet.', broken: 'was built, but a problem stops it.', dropped: 'was given up.', 'no-ticket-yet': 'has no ticket yet.', scene: 'sets the scene.' }
+const LOOK = ['before', 'after', 'css', 'say'], full = l => typeof l === 'string' ? { before: l + '\u00a0' } : l
 const BROWSER = { paper: ['#ffffff', '#1e1e1e'], ink: ['#000000', '#ffffff'] }   // what null comes to, close enough to measure
 
 // ---- colour
@@ -28,28 +32,35 @@ const apart = (a, b) => Math.hypot(...lab(a).map((x, i) => x - lab(b)[i])), hue 
 const SIDES = { auto: [0, 1], light: [0], dark: [1] }, on = (t, k, i) => { const v = [t[k] ?? BROWSER[k]].flat(); return rgb(v[i] ?? v[0]) }
 const NOT_YET = .78   // how much ink a light sentence keeps
 
-// Refuses a taste that would change what the page says. Never judges whether it is pretty.
-export function checkTaste(own) {
-  if (!own || typeof own !== 'object' || Array.isArray(own)) return ['taste.json holds one object, such as { "font": "Georgia, serif" }.']
-  const out = [], t = { ...DEFAULT, ...own }
+// Finds what is written wrong. In a simple taste, also what would blur the page. A wild taste may blur whatever it wants.
+export const checkTaste = own => { const { out, blur } = look(own); return own && isWild(own) ? out : [...out, ...blur] }
+const isWild = t => wild(t) || !!Object.keys(t.looks ?? {}).length
+function look(own) {
+  if (!own || typeof own !== 'object' || Array.isArray(own)) return { out: ['taste.json holds one object, such as { "font": "Georgia, serif" }.'], blur: [] }
+  const out = [], blur = [], t = { ...DEFAULT, ...own }
   for (const k of Object.keys(own)) if (!(k in DEFAULT)) out.push(`"${k}" is not a matter of taste here. You can choose: ${Object.keys(DEFAULT).join(', ')}.`)
   for (const [k, l] of Object.entries(CHOICE)) if (!l.includes(t[k])) out.push(`"${k}" is one of: ${l.join(', ')}.`)
-  for (const [k, [a, b]] of Object.entries(RANGE)) if (typeof t[k] !== 'number' || !(t[k] >= a && t[k] <= b)) out.push(`"${k}" is a number from ${a} to ${b}.${k === 'light' || k === 'bold' ? ' Closer together, people cannot tell what works from what does not.' : ''}`)
+  for (const [k, [a, b]] of Object.entries(RANGE)) if (typeof t[k] !== 'number' || !(t[k] >= a && t[k] <= b)) (Number.isFinite(t[k]) ? blur : out).push(`"${k}" is a number from ${a} to ${b}.${k === 'light' || k === 'bold' ? ' Closer together, people cannot tell what works from what does not.' : ''}`)
   if (typeof t.font !== 'string' || !names(t.font).length || !names(t.font).every(n => /^[\p{L}\p{N} _.-]+$/u.test(n))) out.push('"font" is one or more font names with commas between them.')
   if (!Array.isArray(t.fontFiles)) out.push('"fontFiles" is a list, such as [{ "file": "My.woff2", "weight": "200 900" }].')
   else if (t.fontFiles.length) {
     const good = t.fontFiles.filter(f => { const ok = f && typeof f.file === 'string' && FONT[extname(f.file).toLowerCase()] && /^\d{3}( \d{3})?$/.test(f.weight ?? ''); if (!ok) out.push(`"fontFiles": each needs a "file" (${Object.keys(FONT).join(', ')}) and a "weight", such as "400" or "200 900".`); return ok })
     if (GENERIC.includes(names(String(t.font))[0])) out.push('"fontFiles" needs "font" to start with the name of that font.')
-    if (good.length && !good.some(f => !f.italic && parseInt(f.weight) <= 400)) out.push('"fontFiles" has no upright file of weight 400 or less, so a light sentence would look bold.')
+    if (good.length && !good.some(f => !f.italic && parseInt(f.weight) <= 400)) blur.push('"fontFiles" has no upright file of weight 400 or less, so a light sentence would look bold.')
   }
-  for (const [k, only] of Object.entries(WILD)) for (const f of list(t[k])) if (typeof f !== 'string' || !(only ?? Object.keys(TYPE)).includes(extname(f).toLowerCase())) out.push(`"${k}" names files that end in ${(only ?? Object.keys(TYPE)).join(', ')}.`)
-  if (t.key !== null && !(Array.isArray(t.key) && t.key.length === 2 && t.key.every(x => typeof x === 'string' && x.trim() && x.length <= 60))) out.push('"key" is two short lines: what works, and what does not yet.')
-  else if (t.key && !wild(t)) out.push('"key" explains a look of your own, so it needs a "style" or a "script".')
+  for (const [k, only] of Object.entries(WILD)) for (const f of list(t[k])) if (!f?.file && (typeof f !== 'string' || !f || (only && !only.includes(extname(f).toLowerCase())))) out.push(only ? `"${k}" names files that end in ${only.join(', ')}.` : `"${k}" names files or folders.`)
+  if (t.imports !== null && (typeof t.imports !== 'object' || Array.isArray(t.imports) || !Object.values(t.imports).every(v => typeof v === 'string' && v))) out.push('"imports" says where a name in a script leads, such as { "three": "lib/three.module.js" }.')
+  if (typeof t.network !== 'boolean' && !(Array.isArray(t.network) && t.network.every(x => /^(https?|wss?):\/\/[\w.*:-]+$/.test(x)))) out.push('"network" is true, or a list of places such as ["https://cdn.jsdelivr.net"].')
+  if (t.looks !== null && (typeof t.looks !== 'object' || Array.isArray(t.looks))) out.push('"looks" gives a state a look, such as { "stop": "✋" }.')
+  else for (const [k, l] of Object.entries(t.looks ?? {})) {
+    if (!(k in STATES)) out.push(`"looks": there is no state "${k}". There is: ${Object.keys(STATES).join(', ')}.`)
+    if (typeof l !== 'string' && !(l && typeof l === 'object' && Object.keys(l).length && Object.entries(l).every(([n, v]) => LOOK.includes(n) && typeof v === 'string'))) out.push(`"looks", "${k}": write a sign, such as "✋", or any of ${LOOK.join(', ')} as text.`)
+  }
   const wrong = ['paper', 'ink', 'stop', 'care'].filter(k => !(t[k] === null && k in BROWSER) && !isColour(t[k]))
   for (const k of wrong) out.push(`"${k}" is a colour such as "#1a1a1a", or two: ["on a light page", "on a dark page"].`)
-  if (wrong.length || !SIDES[t.mode]) return out
+  if (wrong.length || !SIDES[t.mode]) return { out, blur }
   for (const i of SIDES[t.mode]) {
-    const [paper, ink, stop, care] = ['paper', 'ink', 'stop', 'care'].map(k => on(t, k, i)), faint = mix(ink, paper, NOT_YET), page = `On the ${i ? 'dark' : 'light'} page, `, say = x => out.push(page + x)
+    const [paper, ink, stop, care] = ['paper', 'ink', 'stop', 'care'].map(k => on(t, k, i)), faint = mix(ink, paper, NOT_YET), page = `On the ${i ? 'dark' : 'light'} page, `, say = x => blur.push(page + x)
     if (contrast(faint, paper) < 4.5) say('light sentences are too faint to read. Move "ink" and "paper" further apart.')
     for (const [k, c, what, ok] of [['stop', stop, 'red', h => h >= 345 || h <= 45], ['care', care, 'amber', h => h >= 50 && h <= 110]]) {
       const { h, c: strong } = hue(c)
@@ -59,8 +70,15 @@ export function checkTaste(own) {
     }
     if (apart(stop, care) < .08) say('"stop" and "care" look too much alike.')
   }
-  const one = [t.paper].flat(); if (t.mode === 'auto' && one[0] && one.length === 1 && out.some(x => x.startsWith('On the '))) out.push(`"paper" is one colour for both pages. If the page is always the same, add "mode": "${lum(rgb(one[0])) < .18 ? 'dark' : 'light'}".`)
-  return out
+  const one = [t.paper].flat(); if (t.mode === 'auto' && one[0] && one.length === 1 && blur.some(x => x.startsWith('On the '))) blur.push(`"paper" is one colour for both pages. If the page is always the same, add "mode": "${lum(rgb(one[0])) < .18 ? 'dark' : 'light'}".`)
+  return { out, blur }
+}
+// The plain page behind a wild taste stays clear: it takes over every simple choice that does not blur it.
+export function plainTaste(t) {
+  if (!look(t).blur.length) return t
+  let keep = Object.fromEntries(['style', 'script', 'looks'].filter(k => k in t).map(k => [k, t[k]]))
+  for (const g of [['mode', 'paper', 'ink', 'stop', 'care'], ['font', 'fontFiles'], ...['light', 'bold', 'size', 'line', 'width', 'tracking', 'motion'].map(k => [k])]) { const next = { ...keep, ...Object.fromEntries(g.filter(k => k in t).map(k => [k, t[k]])) }; if (!look(next).blur.length) keep = next }
+  return keep
 }
 
 const names = s => s.split(',').map(x => x.trim().replace(/^(["'])(.*)\1$/, '$2').trim()).filter(Boolean)
@@ -80,19 +98,40 @@ export function tasteStyle(own = {}) {
   return `${faces}:root{color-scheme:${t.mode === 'auto' ? 'light dark' : t.mode};--paper:${paper};--ink:${ink};--stop:${two(t.stop)};--care:${two(t.care)};--font:${family};--light:${t.light};--bold:${t.bold};--not-yet:${NOT_YET * 100}%;--size:${t.size};--line:${t.line};--width:${t.width}rem;--tracking:${t.tracking}em;--note:${quiet(t, .38, 2.6)};--key:${quiet(t, .52, 3.9)};--veil:${veilOf(t) * 100}%}${t.motion === 'none' ? '\n*{transition:none!important}' : ''}`
 }
 
-// The person's own files, as they go into the page. Styles may point at pictures and fonts next to them.
-const data = f => `data:${TYPE[extname(f).toLowerCase()]};base64,${readFileSync(f).toString('base64')}`
+// The person's own files, as they go into the page. They work as in an ordinary folder: styles and scripts can point at what lies next to them.
+const pack = (type, x) => `data:${type};base64,${Buffer.from(x).toString('base64')}`, typeOf = f => TYPE[extname(f).toLowerCase()] ?? 'application/octet-stream', data = f => pack(typeOf(f), readFileSync(f))
+const embed = (css, dir, root = dir) => css.replace(/(@import\s+)?(?:url\(\s*(["']?)(?!data:|#|https?:|\/\/)([^"')]+)\2\s*\)|(?<=@import\s+)(["'])(?!data:|https?:|\/\/)([^"']+)\4)/gi, (_, at = '', q, f, q2, g) => { const x = inside(dir, (f ?? g).trim(), root); return `${at}url("${extname(x).toLowerCase() === '.css' ? pack('text/css', embed(readFileSync(x, 'utf8'), dirname(x), root)) : data(x)}")` })
+// Scripts can import each other, and libraries. Everything found is packed into the page under a name of its own.
+const IMPORT = /(\bfrom\s*|\bimport\s*\(?\s*)(["'])([^"'\n]+)\2/g, isModule = f => { if (extname(f).toLowerCase() === '.mjs') return true; try { new Script(readFileSync(f, 'utf8')) } catch (e) { return /import|export|await/.test(e.message) } return false }
+function scripts(t) {
+  const names = new Map(), map = {}, own = t.imports ?? {}, web = /^(https?:)?\/\//, prefix = Object.keys(own).filter(k => k.endsWith('/')).sort((a, b) => b.length - a.length)
+  const find = (x, from) => { if (/^\.\.?\//.test(x)) return resolve(dirname(from), x); const p = own[x] ? x : prefix.find(k => x.startsWith(k)); return p && !web.test(own[p]) ? join(own[p], x.slice(p.length)) : null }
+  const visit = (f, root) => {
+    if (names.has(f)) return names.get(f); const name = `already/${names.size}/${basename(f)}`; names.set(f, name)
+    map[name] = typeOf(f) !== 'text/javascript' ? data(f) : pack('text/javascript', readFileSync(f, 'utf8').replace(IMPORT, (all, head, q, x) => { const g = find(x, f); return g && existsSync(g) && statSync(g).isFile() ? head + q + visit(inside(root, g), root) + q : all })); return name
+  }
+  const all = list(t.script).map(f => { const name = visit(f, t[ROOT] ?? dirname(f)); return isModule(f) ? { module: name } : { src: map[name] } })
+  return { script: all, imports: { ...Object.fromEntries(Object.entries(own).filter(([, v]) => web.test(v))), ...map } }
+}
 export function wildFiles(t = {}) {
-  const css = t.style && readFileSync(t.style, 'utf8').replace(/url\(\s*(["']?)(?!data:|#|https?:)([^"')]+)\1\s*\)/gi, (_, q, f) => `url("${data(inside(dirname(t.style), f.trim()))}")`)
-  return { style: css || '', script: list(t.script).map(data), key: t.key ?? null, files: Object.fromEntries(list(t.files).map(f => [basename(f), data(f)])) }
+  return { style: [looksStyle(t.looks), ...list(t.style).map(f => embed(readFileSync(f, 'utf8'), dirname(f), t[ROOT]))].filter(Boolean), ...scripts(t), network: t.network ?? false, looks: Object.fromEntries(Object.entries(t.looks ?? {}).map(([k, l]) => { const { css, ...x } = full(l); return [k, { ...x, own: !!(css || x.before || x.after), means: STATES[k] }] })), files: Object.fromEntries(list(t.files).map(f => [f.name, data(f.file)])) }
+}
+// A look of their own replaces ours: no bold where they say what works, no red where they say what is stopped. Several looks on one sentence add up.
+function looksStyle(looks) {
+  const all = Object.entries(looks ?? {}).map(([k, l]) => [k, full(l)]).filter(([, l]) => l.css || l.before || l.after); if (!all.length) return ''
+  const text = x => `"${x.replace(/[\\"<\n]/g, c => `\\${c.charCodeAt(0).toString(16)} `)}"`, at = k => `[data-is~="${k}"]`, plain = { works: `.ask.on{font-weight:var(--light)}`, stop: ':root{--stop:currentColor}', care: ':root{--care:currentColor}' }
+  const sides = ['before', 'after'].filter(p => all.some(([, l]) => l[p]))
+  return [...all.map(([k]) => plain[k]), ...all.flatMap(([k, l]) => [`${at(k)}{${sides.map(p => l[p] ? `--${p}-${k}:${text(l[p])};` : '').join('')}${l.css ?? ''}}`]), ...sides.map(p => `[data-is]::${p}{content:${all.filter(([, l]) => l[p]).map(([k]) => `var(--${p}-${k},"")`).join(' ')}}`)].filter(Boolean).join('\n')
 }
 // A taste can come from someone else. It may only take files from its own folder, so that nothing private ends up in a page.
-function inside(dir, f) {
+function inside(dir, f, root = dir) {
   const at = resolve(dir, f); if (!existsSync(at)) throw new Error(`there is no file ${at}.`)
-  if (!realpathSync(at).startsWith(realpathSync(dir) + sep)) throw new Error(`${f} is outside the folder of the taste. Copy it there.`)
-  if (!TYPE[extname(at).toLowerCase()] && extname(at).toLowerCase() !== '.css') throw new Error(`${f} is not a kind of file a page can hold.`)
+  if (!realpathSync(at).startsWith(realpathSync(root) + sep)) throw new Error(`${f} is outside the folder of the taste. Copy it there.`)
+  if (basename(at).startsWith('.')) throw new Error(`${f} is a hidden file. Rename it if it belongs in the page.`)
   return at
 }
+// A file, or everything in a folder, under the name a script would use for it.
+const within = (root, f) => { const at = inside(root, f), name = x => relative(root, x).split(sep).join('/'); return statSync(at).isDirectory() ? readdirSync(at).filter(x => !x.startsWith('.')).flatMap(x => within(root, join(at, x))) : [{ name: name(at), file: at }] }
 
 // Reads the tastes that apply, the widest first. Throws one readable message if they do not hold together.
 export function openTaste(storyFile, chosen, house = HOUSE) {
@@ -104,9 +143,12 @@ export function openTaste(storyFile, chosen, house = HOUSE) {
     const find = x => { try { return inside(dirname(f), x) } catch (e) { bad.push(e.message); return x } }
     if (!bad.length) {
       if (own.fontFiles) next.fontFiles = own.fontFiles.map(x => ({ ...x, file: find(x.file) }))
-      for (const k of Object.keys(WILD)) if (own[k]) next[k] = k === 'style' ? find([own[k]].flat()[0]) : list(own[k]).map(find)
+      for (const k of Object.keys(WILD)) if (own[k]) next[k] = k === 'files' ? list(own[k]).flatMap(x => { try { return within(dirname(f), x) } catch (e) { bad.push(e.message); return [] } }) : list(own[k]).map(find)
+      if (own.imports) next.imports = Object.fromEntries(Object.entries(own.imports).map(([k, v]) => [k, /^(https?:)?\/\//.test(v) ? v : find(v)]))
+      if (own.script || own.style) next[ROOT] = dirname(resolve(f))
       if (!bad.length && own.fontFiles) for (const x of next.fontFiles) if (!['wOF2', 'wOFF', 'OTTO', 'true', '\0\x01\0\0'].includes(readFileSync(x.file).subarray(0, 4).toString('latin1'))) bad.push(`${x.file} is not a font.`)
-      if (!bad.length && own.style) try { wildFiles({ style: next.style }) } catch (e) { bad.push(e.message) }
+      if (own.looks) next.looks = Object.fromEntries(Object.entries(own.looks).map(([k, l]) => { try { return [k, l.css ? { ...l, css: embed(l.css, dirname(f)) } : l] } catch (e) { bad.push(e.message); return [k, l] } }))
+      if (!bad.length && (own.style || own.script)) try { wildFiles({ style: next.style, script: next.script, imports: next.imports, [ROOT]: next[ROOT] }) } catch (e) { bad.push(e.message) }
     }
     if (bad.length) throw new Error(bad.map(x => `${f}: ${x}`).join('\n'))
     t = next

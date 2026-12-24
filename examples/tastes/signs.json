@@ -1,0 +1,13 @@
+{
+  "mode": "light",
+  "paper": "#ffffff",
+  "ink": "#111111",
+  "line": 1.75,
+  "looks": {
+    "works": { "css": "background: #111; color: #fff; padding: .08em .3em; border-radius: .2em; box-decoration-break: clone; -webkit-box-decoration-break: clone" },
+    "not-yet": { "css": "color: #111; font-weight: 300" },
+    "stop": "✋",
+    "care": { "css": "text-decoration: underline wavy 2px; text-underline-offset: .3em" },
+    "gap": { "after": " 👻" }
+  }
+}

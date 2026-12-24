@@ -6,7 +6,14 @@
   "care": "#955700",
   "size": 1.8,
   "motion": "calm",
-  "key": ["English works today.", "ﾆﾎﾝｺﾞ does not yet. Touch it to read it."],
   "style": "style.css",
-  "script": "script.js"
+  "script": "script.js",
+  "looks": {
+    "works": {
+      "say": "English works today."
+    },
+    "not-yet": {
+      "say": "ﾆﾎﾝｺﾞ does not yet. Touch it to read it."
+    }
+  }
 }

@@ -5,7 +5,7 @@
 import { realpathSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { stateOn, over, progress, sentence, closed, check, open } from './lens.mjs'
-import { openTaste, tasteStyle, wildFiles } from './taste.mjs'
+import { openTaste, plainTaste, tasteStyle, wildFiles } from './taste.mjs'
 import { AFTER, BEFORE, isWild, POLICY, seal } from './wild.mjs'
 
 export function data(S, L, today) {
@@ -39,7 +39,7 @@ const PAGE = () => {
   let busy = Promise.resolve()
   // Next to a wild taste the page is sealed, and the page around it opens the tickets and remembers the place.
   const sealed = window.name.startsWith('already') && parent !== window
-  if (sealed) addEventListener('click', v => { const a = v.target.closest?.('a[href]'); if (a) { v.preventDefault(); parent.postMessage({ link: a.getAttribute('href') }, '*') } })
+  if (sealed) addEventListener('click', v => { const a = v.target.closest?.('a[href]'); if (a && !/^(#|blob:|data:)/i.test(a.getAttribute('href'))) { v.preventDefault(); parent.postMessage({ link: a.getAttribute('href') }, '*') } })
   const fade = (l, a, b, ms) => Promise.all(l.map(e => e.animate([{ opacity: a }, { opacity: b }], { duration: still.matches ? 0 : ms, easing: 'ease', fill: 'both' }).finished.catch(() => {})))
   const follow = e => { const l = []; for (let x = e; x && x.id !== 'read'; x = x.parentElement) for (let n = x.nextElementSibling; n; n = n.nextElementSibling) l.push(n); return l }
   function change(e, mutate) {
@@ -56,13 +56,14 @@ const PAGE = () => {
   const spans = D.s.map((s, i) => { const e = D.frames[0].s[i].scene ? el('em', '', stop(s.t)) : word(stop(s.t), () => sentence(i), 's'); $('p').append(e, ' '); return e })
   let one = null, two = null, three = null, phrases = []
   const tint = (e, t) => { e.classList.toggle('stop', t === 'stop'); e.classList.toggle('care', t === 'care') }, worst = s => ['stop', 'care'].find(t => s.r.some(r => r.tone === t))
-  // Everything code knows about a sentence or a reason, on the text itself, so that a taste needs no script: data-level, data-step, data-tone, --progress, --done.
+  // Everything code knows about a sentence or a reason, on the text itself, so that a taste needs no script: data-is, data-level, --progress, --done.
   const known = x => { const l = x.r ?? [x], weak = l.find(r => r.level === Math.min(...l.map(r => r.level))), sum = k => l.reduce((n, r) => n + r[k], 0); return { level: x.level, step: weak.word || 'not started', progress: x.level / 4, done: sum('done'), of: sum('of') } }
-  const wear = (e, x, tone) => { const k = known(x); e.dataset.level = k.level; e.dataset.step = k.step; e.dataset.tone = tone ?? ''; e.style.setProperty('--progress', k.progress); e.style.setProperty('--done', k.of ? k.done / k.of : 0) }
+  const states = (x, tone, about) => { const step = known(x).step, l = x.r ?? [x]; return [x.level === 4 ? 'works' : 'not-yet', ...(step === 'usable' ? [] : [step.replaceAll(' ', '-')]), tone, l.some(r => r.gap) && 'gap', about.some(r => r.problems.some(p => !over(p, frame().d))) && 'problem', about.some((r, i) => r.limit && l[i].level === 4) && 'limit'].filter(Boolean) }
+  const wear = (e, x, tone, about) => { const k = known(x); e.dataset.is = states(x, tone, about).join(' '); e.dataset.level = k.level; e.style.setProperty('--progress', k.progress); e.style.setProperty('--done', k.of ? k.done / k.of : 0) }
   const announce = msg => { const n = $('live'); if (n) { n.textContent = ''; n.textContent = msg } }
-  const mark = () => { $('foot').classList.toggle('back', at.s >= 0); spans.forEach((e, i) => { const s = frame().s[i]; if (s.scene) { e.classList.toggle('quiet', at.s >= 0); return } e.classList.toggle('on', s.level === 4); wear(e, s, worst(s)); tint(e, worst(s)); e.classList.toggle('quiet', at.s >= 0 && at.s !== i); e.setAttribute('aria-expanded', at.s === i) })
+  const mark = () => { $('foot').classList.toggle('back', at.s >= 0); spans.forEach((e, i) => { const s = frame().s[i]; if (s.scene) { e.dataset.is = 'scene'; e.classList.toggle('quiet', at.s >= 0); return } e.classList.toggle('on', s.level === 4); wear(e, s, worst(s), D.s[i].r); tint(e, worst(s)); e.classList.toggle('quiet', at.s >= 0 && at.s !== i); e.setAttribute('aria-expanded', at.s === i) })
     one?.querySelectorAll('.join').forEach(e => e.classList.toggle('quiet', at.r >= 0))
-    phrases.forEach((e, i) => { wear(e, frame().s[at.s].r[i], frame().s[at.s].r[i].tone); e.classList.toggle('on', frame().s[at.s].r[i].level === 4); tint(e, frame().s[at.s].r[i].tone); e.classList.toggle('quiet', at.r >= 0 && at.r !== i); e.setAttribute('aria-expanded', at.r === i) }) }
+    phrases.forEach((e, i) => { wear(e, frame().s[at.s].r[i], frame().s[at.s].r[i].tone, [D.s[at.s].r[i]]); e.classList.toggle('on', frame().s[at.s].r[i].level === 4); tint(e, frame().s[at.s].r[i].tone); e.classList.toggle('quiet', at.r >= 0 && at.r !== i); e.setAttribute('aria-expanded', at.r === i) }) }
 
   // Layer 1: the same sentence, told a little more slowly.
   function layer1() {
@@ -130,9 +131,11 @@ const PAGE = () => {
   function day() {
     const f = frame(); $('asof').textContent = say(f.d); $('date').textContent = say(f.d); $('shut').textContent = f.d === D.shut ? ' The tracker says: done.' : ''
     const real = f.s.map((s, i) => ({ ...s, i })).filter(s => !s.scene), on = real.filter(s => s.level === 4)
-    const own = window.already?.key; $('key').replaceChildren(...(own ? [on.length ? el('b', '', own[0]) : '', ' ', on.length < real.length ? el('i', '', own[1]) : ''] : on.length === real.length ? [el('b', '', 'All of this works today.')] : !on.length ? ['None of this works yet.'] : [el('b', '', 'Bold works today.'), ' ', el('i', '', 'Light does not yet.')]))
-    // A colour is explained only while it is there.
-    if (!own) for (const [tone, name, means] of [['stop', 'Red', 'is stopped.'], ['care', 'Amber', 'has a risk.']]) if (real.some(s => worst(s) === tone)) $('key').append(' ', el('span', tone, name), ` ${means}`)
+    // The key explains what is on the page now, and nothing else. A look of their own explains itself: a small sample, and what it means.
+    const own = window.already?.looks ?? {}, seen = new Set(f.s.flatMap((s, i) => s.scene ? ['scene'] : states(s, worst(s), D.s[i].r))), all = on.length === real.length
+    const show = k => { const l = own[k]; if (l.say !== undefined) return el('span', '', l.say); const e = el('span', 'sample ask', 'This'); e.dataset.is = k; if (k === 'works') e.classList.add('on'); if (k === 'stop' || k === 'care') e.classList.add(k); return el('span', '', e, ' ' + l.means) }
+    const ours = { works: () => el('b', '', all ? 'All of this works today.' : 'Bold works today.'), 'not-yet': () => el('i', '', on.length ? 'Light does not yet.' : 'None of this works yet.'), stop: () => el('span', '', el('span', 'stop', 'Red'), ' is stopped.'), care: () => el('span', '', el('span', 'care', 'Amber'), ' has a risk.') }
+    $('key').replaceChildren(...['works', 'not-yet', 'stop', 'care', ...Object.keys(own).filter(k => !(k in ours))].filter(k => seen.has(k)).flatMap(k => [(own[k]?.own || own[k]?.say !== undefined ? show : ours[k])(k), ' ']))
     // Each thing that needs attention leads to its own place in the story.
     const line = (id, label, pick) => { const seen = new Set(), l = real.flatMap(s => s.r.flatMap((r, j) => pick(r).filter(x => !seen.has(x) && seen.add(x)).map(x => [x, s.i, j]))), box = $(id)
       if (!l.length) { box.replaceChildren(); return 0 }
@@ -196,6 +199,7 @@ a{color:inherit;text-decoration:underline 1px color-mix(in srgb,currentColor 35%
 #foot{margin-top:2.2rem;transition:opacity .45s}#foot.back:not(:hover):not(:focus-within){opacity:.3}
 #row{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 #key{margin:0;font-size:.85rem;color:color-mix(in srgb,currentColor calc(var(--key)*100%),transparent)}#key b{font-weight:var(--bold)}#key i{font-style:normal;font-weight:var(--light)}
+#key .sample{cursor:auto}
 #more{opacity:.48;transition:opacity .25s}#more:hover,#more:focus-visible,#more.active{opacity:.9}
 #drawer{margin-top:1.15rem;padding-top:1rem;border-top:1px solid color-mix(in srgb,currentColor 10%,transparent);font-size:.88rem}
 #nav{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem}
@@ -222,8 +226,9 @@ ${over}
 (${PAGE})()</script>${AFTER}</body></html>`
 // A plain page is one document. A wild one is the same document in a sealed frame, with the plain page one touch away.
 export function page(S, L, today, taste = {}) {
-  const own = wildFiles(taste), html = plain(S, L, today, taste); if (!isWild(own)) return html
-  return seal(html, own, { title: S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c]), look: tasteStyle({ ...taste, fontFiles: [] }), links: [...new Set(L.map(t => t.url).filter(u => /^https?:/i.test(u)))] })
+  const own = wildFiles(taste), clear = plainTaste(taste), html = plain(S, L, today, clear); if (!isWild(own)) return html
+  if (clear !== taste) own.style.unshift(tasteStyle(taste))
+  return seal(html, own, { title: S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c]), look: tasteStyle({ ...clear, fontFiles: [] }), links: [...new Set(L.map(t => t.url).filter(u => /^https?:/i.test(u)))] })
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
@@ -233,4 +238,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
   if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
   let taste; try { taste = openTaste(b, chosen) } catch (e) { console.error(e.message); process.exit(1) }
   writeFileSync(out, page(S, L, day, taste)); console.log(out)
+  if (taste.network) console.error(`This page can use the internet${Array.isArray(taste.network) ? `: ${taste.network.join(', ')}` : ''}, because its taste says so.`)
 }

@@ -1,0 +1,5 @@
+body { background: linear-gradient(#0d1330, #3a2a5c 70%, #7a4a6a) fixed }
+@media (min-width: 60rem) {
+  main { margin-left: 5vw }
+  #read::before { display: none }
+}

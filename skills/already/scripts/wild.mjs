@@ -1,22 +1,31 @@
 // A wild taste may change everything on the page, the text too. Nothing inside is locked.
 // Two things make that safe, and both are outside its reach: the page runs in a sealed frame, and one button brings the plain page back.
-export const POLICY = "default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' data: blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src data: blob:; worker-src blob:; frame-src 'none'"
-export const BEFORE = '<!--before-->', AFTER = '<!--after-->'   // where a wild taste goes into the plain page
+// A plain page never needs the network. A wild one gets everything a page can do, and the network if the taste says so.
+export const POLICY = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; frame-src 'none'; form-action 'none'"
+export const policy = network => { const net = network === true ? ' *' : [network || []].flat().map(x => ' ' + x).join(''), own = `data: blob:${net}`; return `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' ${own}; style-src 'unsafe-inline' ${own}; ${['img', 'media', 'font', 'connect', 'worker', 'frame'].map(k => `${k}-src ${own}`).join('; ')}; form-action ${net || "'none'"}` }
+// Only what would let a taste reach the notice and the button is missing here. A browser refuses a camera, a microphone and the place of the reader in a sealed frame.
+const SANDBOX = 'allow-scripts allow-pointer-lock allow-modals allow-downloads allow-forms allow-orientation-lock allow-presentation', ALLOW = 'accelerometer autoplay bluetooth clipboard-read clipboard-write encrypted-media fullscreen gamepad gyroscope hid local-fonts magnetometer midi picture-in-picture screen-wake-lock serial usb web-share xr-spatial-tracking'.split(' ').map(x => x + ' *').join('; ')
+export const BEFORE = '<!--before-->', AFTER = '<!--after-->', SAVED = '/*saved*/null'   // where a wild taste goes into the plain page
 
 // Runs in the page before the story is written. Gives the person's scripts everything they need: window.already.
-const BOOT = ({ files, key }) => {
-  const hear = {}, sounds = new Set(), last = {}; let touched = false, point = null
+const BOOT = ({ files, looks, network }, saved) => {
+  const hear = {}, sounds = new Set(), last = {}; let point = null
   document.documentElement.classList.add('wild')
   const canvas = name => { const c = document.createElement('canvas'); c.id = name; c.setAttribute('aria-hidden', 'true'); document.body.append(c)
     // A page can run before it has a size, so the canvas is watched, not the window.
     const fit = () => { const k = Math.min(devicePixelRatio, 2), w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k); if (c.width !== w || c.height !== h) { c.width = w; c.height = h } }; new ResizeObserver(fit).observe(c); return c }
-  // The policy does not cover calls between browsers. This closes the plain way, not every way: see "Someone else's taste" in taste.md.
-  for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection']) delete window[k]
-  // Nothing makes a sound before the reader touches something.
-  const Sound = window.AudioContext, play = HTMLMediaElement.prototype.play
-  if (Sound) window.AudioContext = class extends Sound { constructor(o) { super(o); sounds.add(this); if (!touched) super.suspend() } resume() { return touched ? super.resume() : Promise.resolve() } }
-  HTMLMediaElement.prototype.play = function () { return touched ? play.call(this) : Promise.reject(new DOMException('Sound waits for a touch.', 'NotAllowedError')) }
-  const touch = () => { if (!touched) { touched = true; sounds.forEach(s => s.resume()) } }
+  // Without the network, the policy does not cover calls between browsers. This closes the plain way, not every way: see "Someone else's taste" in taste.md.
+  if (!network) for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection']) delete window[k]
+  // The person's files lie inside the page. Code that asks for them by name, as in an ordinary folder, finds them.
+  const base = new URL('.', document.baseURI).href, url = x => { const s = String(x), name = (s.startsWith(base) ? decodeURI(s.slice(base.length)) : s).replace(/^\.\//, '').replace(/[?#].*$/, ''), end = s.slice(s.lastIndexOf('/') + 1); return Object.hasOwn(files, name) ? files[name] : s.startsWith('data:') && end.includes('.') ? files[Object.keys(files).find(k => k === end || k.endsWith('/' + end))] ?? s : s }
+  const get = window.fetch, ask = XMLHttpRequest.prototype.open
+  window.fetch = (x, o) => { if (!(x instanceof Request)) return get(url(x), o); const u = url(x.url); return get(u === x.url ? x : u, u === x.url ? o : { signal: x.signal, ...o }) }
+  XMLHttpRequest.prototype.open = function (how, x, ...more) { return ask.call(this, how, url(x), ...more) }
+  for (const C of [HTMLImageElement, HTMLMediaElement, HTMLSourceElement]) { const src = Object.getOwnPropertyDescriptor(C.prototype, 'src'); Object.defineProperty(C.prototype, 'src', { ...src, set(x) { src.set.call(this, url(x)) } }) }
+  for (const k of ['Audio', 'Worker']) window[k] = new Proxy(window[k], { construct: (C, [x, ...more]) => new C(...(x === undefined ? [] : [url(x)]), ...more) })
+  // A browser holds sound back until the reader touches something. What was made before then starts at that touch.
+  if (window.AudioContext) window.AudioContext = new Proxy(AudioContext, { construct: (C, a) => { const s = new C(...a); sounds.add(s); return s } })
+  const touch = () => { sounds.forEach(s => s.state === 'suspended' && s.resume()); sounds.clear() }
   addEventListener('click', v => { touch(); point = v.detail ? { x: v.clientX, y: v.clientY } : null }, true); addEventListener('keydown', touch, true)
   addEventListener('pointermove', v => tell('move', { x: v.clientX, y: v.clientY }))
   const paint = v => { const e = document.createElement('i'); e.style.color = v; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c }
@@ -27,8 +36,10 @@ const BOOT = ({ files, key }) => {
     for (const f of hear[type] ?? []) try { f(e) } catch (x) { console.error(x) }
   }
   window.already = {
-    files, key, tell, sentences: [], colours: {}, back: canvas('back'), front: canvas('front'),
+    files, url, looks, tell, saved, sentences: [], colours: {}, back: canvas('back'), front: canvas('front'),
     on(type, f) { (hear[type] ??= []).push(f); if (last[type]) f(last[type]) },
+    // Remembers one value for the next visit: a score, a choice, anything that can be JSON.
+    save(x) { already.saved = x; parent.postMessage({ save: x }, '*') },
     // Cuts a text into letters that can move alone. Words still wrap as words, and a screen reader still hears the text.
     split(el) {
       const text = el.textContent, all = document.createElement('span'), said = document.createElement('span'), letters = []; all.setAttribute('aria-hidden', 'true'); said.className = 'sr'; said.textContent = text
@@ -42,30 +53,31 @@ const BOOT = ({ files, key }) => {
 // Runs around the page. The only part a wild taste cannot touch, so it stays small.
 const SHELL = () => {
   const button = document.querySelector('button'); let frame, on
-  const saved = () => { try { return localStorage.getItem('already-effects') } catch { return null } }
+  const saved = (k = 'already-effects') => { try { return localStorage.getItem(k) } catch { return null } }, KEEP = 'already-taste:' + location.pathname
   const show = wild => {
     on = wild; button.textContent = on ? 'Effects off' : 'Effects on'; frame?.remove(); frame = document.createElement('iframe'); frame.title = document.title
-    frame.setAttribute('sandbox', 'allow-scripts'); frame.allow = 'autoplay'; frame.name = 'already' + location.hash
-    frame.srcdoc = on ? PLAIN.replace(MARKS[0], () => WILD[0]).replace(MARKS[1], () => WILD[1]) : PLAIN; document.body.prepend(frame)
+    frame.setAttribute('sandbox', MAY[0]); frame.allow = MAY[1]; frame.name = 'already' + location.hash
+    frame.srcdoc = on ? PLAIN.replace(MARKS[2], () => WILD[2]).replace(MARKS[0], () => WILD[0].replace(MARKS[3], () => (saved(KEEP) ?? 'null').replace(/</g, '\\u003c'))).replace(MARKS[1], () => WILD[1]) : PLAIN; document.body.prepend(frame)
   }
   button.onclick = () => { show(!on); try { localStorage.setItem('already-effects', on ? 'on' : 'off') } catch {} }
-  // The page inside can ask for two things: to remember the place, and to open a ticket this story really has.
+  // The page inside can ask for three things: to remember the place, to keep a value for the next visit, and to open a ticket this story really has. With the whole network, any page.
   addEventListener('message', ({ source, data }) => {
     if (source !== frame.contentWindow || !data) return
     if (/^#[\d.]*$/.test(data.place)) try { history.replaceState(null, '', data.place) } catch {}
-    if (LINKS.includes(data.link) && navigator.userActivation?.isActive !== false) open(data.link, '_blank', 'noopener,noreferrer')
+    if ('save' in data) try { localStorage.setItem(KEEP, JSON.stringify(data.save) ?? 'null') } catch {}
+    if ((LINKS.includes(data.link) || (MAY[2] && /^https?:/i.test(data.link))) && navigator.userActivation?.isActive !== false) open(data.link, '_blank', 'noopener,noreferrer')
   })
   show(saved() ? saved() === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches)
 }
 
 const safe = x => JSON.stringify(x).replace(/</g, '\\u003c'), script = '<' + 'script', end = '<' + '/script>'
-export const isWild = w => !!(w?.style || w?.script.length)
+export const isWild = w => !!(w && (w.style.length || w.script.length || Object.keys(w.looks).length))
 export function seal(plain, w, { title, look, links }) {
-  const before = `<style>${w.style.replace(/<\//g, '<\\/')}</style>${script}>(${BOOT})(${safe({ files: w.files, key: w.key })})${end}`, after = w.script.map(s => `${script} src="${s}">${end}`).join('')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><meta name="viewport" content="width=device-width"><title>${title}</title><style>${look}
+  const before = `${w.style.map(s => `<style>${s.replace(/<\//g, '<\\/')}</style>`).join('')}${Object.keys(w.imports).length ? `${script} type="importmap">${safe({ imports: w.imports })}${end}` : ''}${script}>(${BOOT})(${safe({ files: w.files, looks: w.looks, network: !!w.network })},${SAVED})${end}`, after = w.script.map(s => s.module ? `${script} type="module">import ${safe(s.module)}${end}` : `${script} src="${s.src}">${end}`).join(''), all = w.network === true
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy(w.network)}"><meta name="viewport" content="width=device-width"><title>${title}</title><style>${look}
 html,body{margin:0;height:100%;background:var(--paper)}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 #bar{position:fixed;z-index:1;top:.6rem;right:.6rem;padding:.25rem .7rem;border-radius:1rem;background:var(--paper);color:var(--ink);font:.75rem/1.5 system-ui,sans-serif}
 #bar span{opacity:.7}button{all:unset;cursor:pointer;margin-left:.6rem;text-decoration:underline 1px;text-underline-offset:.24em}button:focus-visible{outline:2px solid;outline-offset:2px}</style></head><body><div id="bar"><span>AI can make mistakes.</span><button type="button"></button></div><script>
-const PLAIN=${safe(plain)},WILD=${safe([before, after])},MARKS=${safe([BEFORE, AFTER])},LINKS=${safe(links)};
+const PLAIN=${safe(plain)},WILD=${safe([before, after, policy(w.network)])},MARKS=${safe([BEFORE, AFTER, POLICY, SAVED])},MAY=${safe([SANDBOX + (all ? ' allow-popups allow-popups-to-escape-sandbox' : ''), ALLOW, all])},LINKS=${safe(links)};
 (${SHELL})()</script></body></html>`
 }
