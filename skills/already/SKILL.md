@@ -9,7 +9,7 @@ This is for a person with far too much to read. You read the hundred tickets so 
 
 You read the tracker, find what the project promised, and explain it in one short paragraph, the way a good colleague would. You also decide which tickets make each promise true. The scripts decide how true it is. You never write a status, a percentage or an opinion about how it is going.
 
-Needs Node 22 or newer. Nothing to install. `SKILL` below is the folder this file is in.
+Needs Node 22 or newer. Nothing to install. In the commands, `SKILL` stands for the full path of the folder this file is in, starting from `/` or the drive. You run them from the project's folder, so a relative path does not work.
 
 ## Rules
 
@@ -28,13 +28,14 @@ Needs Node 22 or newer. Nothing to install. `SKILL` below is the folder this fil
 | An existing story brought up to date | `references/refresh.md` |
 | To know if the paragraph can be understood | `references/readers.md` |
 
-`references/format.md` describes both files. Read it before you write either one.
+`references/format.md` describes the files. Read it before you write either one.
 
 ## Where files go
 
 Use the folder the person names. Otherwise make `already/<epic or project>/` in the current folder, and if that is a git repository, tell them the files are not meant to be committed. It holds:
 
 - `tickets.json`: facts from the tracker. Only replaced, never edited by hand.
+- `design.md`: the design or product document, if there is one. Only replaced, never edited by hand.
 - `story.json`: your part.
 - `paragraph.html`: what the person reads. Made by the script.
 

@@ -1,17 +1,26 @@
 # Write a story
 
-1. **Get the tickets** into `tickets.json`. See `format.md`. Include the epic itself.
-2. **Look wider than the epic.** Read the design or product document it links to. Then search the tracker for the feature's name, its commands and its screens. You are looking for work that was moved out, follow-up epics and problems reported later. Add those that matter.
+1. **Get the tickets** into `tickets.json`, and the design or product document into `design.md`, with its headings. See `format.md`. Include the epic itself.
+2. **Look wider than the epic.** Read the design. Then search the tracker for the feature's name, its commands and its screens. You are looking for work that was moved out, follow-up epics and problems reported later. Add those that matter.
 3. **Find the promises.** Take them from what the project told its users it would do, not from the ticket titles.
-   Make a plain list for yourself, as if finished, in words a user of the product would recognise. Include the promises that have no ticket.
+   Go through the design one section at a time and write each promise in `promises`, as if finished, in words a user of the product would recognise. Do this before you write the paragraph. Then give every heading of the design its promise in `design`, or `not: ` and why. Include the promises that have no ticket, and the quiet ones that are easy to miss: limits, permissions, moving or repairing things, seeing what goes on, upgrades, and being ready for real use.
 4. **Write the paragraph.** See "The paragraph" below. This is what people will read, so give it real care.
-   Then give each sentence its reasons, and for each reason write `counts`.
+   Then give each sentence its reasons, and for each reason write `counts`. Name in `promises` the reason that carries each promise. Also name the ticket that delivers it, if there is one.
+   **The paragraph is not the list of promises.** It holds the few that a newcomer needs. A small promise waits underneath, as a reason of the sentence it belongs to or as part of a wider reason, and the sentence does not mention it. If you have to squeeze something in, leave it underneath.
+   Put an unfinished small promise under a sentence that is unfinished too, or give it its own. One unfinished reason takes the bold from the whole sentence, even if the sentence never mentions it.
 5. **Sort the tickets under the reasons.** Read their full text, not only the title. A closed ticket may only add a button that answers "not supported". That is `groundwork`. If a ticket has no text, judge by the design and the tickets it links to. If still unsure, choose `groundwork` and tell the person.
 6. **Look for what no ticket covers.** Search the whole tracker first, then write `missing`. Name it in `gap`, in at most 10 plain words that read well after "Nobody is on:", such as "refunds for expired cards". A sentence is as true as its weakest reason, so one gap keeps it light.
    Also name what is `stuck`: tickets marked blocked, or whose text says they wait on something.
-7. **Sort the open problems.** Read the comments too. Ask: does `counts` still hold for a user today? If not, `breaks`. If so, `trouble`, and `limit` if it only works under a condition.
+7. **Sort the open problems.** Read the comments too. An open problem does not remove the bold by itself. Almost everything people use has bugs. Read `counts` and ask: does it fail for everyone who tries, every time?
+   - Every time: `breaks`. "Every saved card is refused" breaks "a customer pays with a saved card".
+   - Sometimes, for some, or only after something else goes wrong: `trouble`. It works, and it has a risk. "Payment can hang when two people pay at once" is serious, but customers do pay with saved cards.
+   - Under a condition you can name: also write `limit`.
+
+   If the problem breaks a different promise, put it under that one.
+
+   Then pick the few that could really hurt a user: lost data, a crash, something that happens without asking, being unable to go back. Say each one in `risk`, in plain words. Leave out rare cases, wording and cleanup. If every sentence has a risk, you picked too many.
 8. **Put the rest in `aside`.** Every ticket must be somewhere.
-9. **Check and build**, in the project folder. Fix what `check` reports. Do not work around it.
+9. **Check and build**, in the project folder. Fix what `check` reports. Do not work around it. After `Fine.` it may ask questions about things it noticed but cannot judge. Answer each one for yourself from the ticket text, and change the story where the answer says so. "No" is a good answer.
 
    ```sh
    node SKILL/scripts/lens.mjs check tickets.json story.json
@@ -40,6 +49,10 @@ A list, with nothing holding it together:
 
 > A customer can pay with a saved card. A customer can get a refund. A customer can see past orders.
 
+Still a list, only with different subjects:
+
+> Now customers can pay with a saved card. A new customer can start without an account. An old account can be moved over. Staff can see every payment.
+
 Too much:
 
 > Once, buying a second time felt like buying the first. But the shop remembers, and with one tap the shoes are on their way.
@@ -48,7 +61,7 @@ Right:
 
 > *Returning customers had to enter their card for every order.* Now the shop saves the card, so a repeat order takes one tap. If something doesn't fit, they can ask for a refund from the same page. Past orders are kept there too, which makes it easy to buy the same thing again.
 
-**Test it.** Say it out loud to an imaginary colleague. If you would feel silly, it is too literary. If you could shuffle the sentences, it is a list. Then check that every promise from step 3 is in there, and that nothing promises more than the project did.
+**Test it.** Say it out loud to an imaginary colleague. If you would feel silly, it is too literary. Then swap two sentences in the middle. If it reads just as well, it is a list: say why the second follows from the first, or join them. Last, check that nothing promises more than the project did.
 
 ## The layers beneath
 
@@ -58,6 +71,8 @@ The paragraph opens in place, one layer at a time, and the reader sets the pace.
 2. **`more`**: one sentence for each reason, at most 30 words. It adds the next thing a curious colleague would ask: how it works, for whom, or how far it goes. Add a fact, not a mood. Read one after another, they should sound like the same person still explaining.
 3. **`counts`**: what it looks like when it is true, in one plain sentence. The page adds where it stands, in words.
 4. **The tickets.** The page shows a few at a time.
+
+The page underlines a sentence in red when something open stops it (`stuck` or `breaks`), and in amber when something could go wrong (`risk`). The same colour leads down to the cause. You never choose a colour. You name the ticket and the cause, and the colour goes away when that ticket is over.
 
 Never repeat a layer in the next one. If you have nothing to add, leave `more` out. The page then uses the reason's `text`.
 

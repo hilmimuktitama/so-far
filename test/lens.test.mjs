@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { progress, check, fromJira, reopened, page, moments, closed } from '../skills/already/scripts/lens.mjs'
+import { progress, check as strict, fromJira, reopened, page, moments, closed, questions, toDesign, headingsOf } from '../skills/already/scripts/lens.mjs'
+const check = (s, l, b) => strict({ promises: [['p', 'r']], ...s }, l, b)
 const T = { G: { key: 'G', title: 'g', text: 'plumbing only', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-05', 'done']] }, M: { key: 'M', title: 'm', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-06', 'doing'], ['2026-01-08', 'done'], ['2026-01-10', 'todo']] }, R: { key: 'R', title: 'r', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-09', 'done']] }, X: { key: 'X', title: 'x', text: '', url: 'u', history: [['2026-01-01', 'dropped']] } }
 const at = (r, d, rel = ['R']) => progress(r, T, rel, d).level
 test('groundwork never makes a sentence true', () => assert.equal(at({ groundwork: ['G'] }, '2026-02-01'), 1))
@@ -50,3 +51,35 @@ test('Linear: states, reviews, cancelled work and today winning over history', a
 test('stuck work is named while its ticket is open', async () => {
   const { data } = await import('../skills/already/scripts/paragraph.mjs'), s = { title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], stuck: [['B', 'the contract']] }] }] }
   const at = d => data(s, [F.S, F.B], d).frames.at(-1).s[0].r[0].stuck; assert.deepEqual(at('2026-01-23'), ['the contract']); assert.deepEqual(at('2026-01-26'), []) })
+test('every promise is carried by a reason, and stays', () => {
+  const s = promises => ({ title: 't', promises, sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['S'] }] }] }), c = (p, b) => strict(s(p), [F.S], b).join()
+  assert.equal(c([['pay', 'r'], ['refund', 'r']]), ''); assert.ok(c().includes('List every promise')); assert.ok(c([['pay', 'nope']]).includes('"pay" is not in the story'))
+  assert.ok(c([['pay', 'r']], s([['pay', 'r'], ['refund', 'r']])).includes('"refund" was promised before')); assert.deepEqual(strict({ ...s([['pay', 'r']]), gone: [{ text: 'refund', until: '2026-01-01', why: 'w' }] }, [F.S], s([['refund', 'r']])), []) })
+test('no part of the design is skipped in silence', () => {
+  const h = headingsOf('# Goals\n## Pay\n# Inside\n## Tables\n```\n# a comment\n```\n'), s = design => strict({ title: 't', promises: [['pay', 'r', 'S']], design, sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['S'] }] }] }, [F.S], undefined, h).join()
+  assert.deepEqual(h.map(x => [x.name, x.under]), [['Goals', []], ['Pay', ['Goals']], ['Inside', []], ['Tables', ['Inside']]])
+  assert.equal(s({ Goals: 'pay', Inside: 'not: nobody sees it' }), ''); assert.ok(s({ Pay: 'pay' }).includes('does not mention: "Goals", "Inside", "Tables"')); assert.ok(s({ Goals: 'fly', Inside: 'not: x' }).includes('"fly" is not in "promises"')); assert.ok(s({ Goals: 'pay', Inside: 'not:' }).includes('and why')); assert.ok(s({ Goals: 'pay', Inside: 'not: x', Gone: 'pay' }).includes('no heading "Gone"')) })
+test('a design keeps its headings, and code in it does not make new ones', () => {
+  const md = toDesign('<h1>Goals &amp; more</h1><p>a&nbsp;b</p><h2><span>Pay</span></h2><ac:plain-text-body><![CDATA[# not a heading\nif a < b]]></ac:plain-text-body><p>end</p><script># no</script>')
+  assert.deepEqual(headingsOf(md).map(x => x.name), ['Goals & more', 'Pay']); assert.ok(md.includes('a b') && md.includes('if a < b\n') && !md.includes('# no\n')); assert.equal(toDesign(JSON.stringify({ body: { storage: { value: '<h1>X</h1>' } } })), '# X\n') })
+test('code asks about what it cannot judge, and only that', () => {
+  const L = [{ ...F.S, text: '' }, { ...F.B, key: 'O', title: 'odd', text: 'after S it fails', history: [['2026-01-22', 'todo']] }, { ...F.B, key: 'C', title: 'closed', text: '' }], r = n => ({ text: 'r' + n, counts: 'c', makes: ['S'] })
+  const q = (s, h) => questions({ title: 't', ...s }, L, '2026-02-01', h).join('\n'), one = { sentences: [{ text: 's', because: [r(1)] }], promises: [['p', 'r1']], aside: { O: 'x', C: 'x' } }, a = q(one, headingsOf('# A\n## B'))
+  for (const x of ['O odd', 'O odd is open and mentions S', 'C closed', '"p"']) assert.ok(a.includes(x), x)
+  assert.ok(!a.includes('reasons. Is it')); assert.ok(q({ sentences: [{ text: 's', because: [1, 2, 3, 4, 5].map(r) }] }).includes('carries 5 reasons')); assert.ok(!q({ ...one, promises: [['p', 'r1', 'S']] }).includes('no ticket is named'))
+  assert.ok(q({ ...one, design: { A: 'not: x' } }, headingsOf('# A\n## B')).includes('Left out together')); assert.ok(q(one).includes('no design.md'))
+  assert.ok(strict({ title: 't', promises: [['p', 'r1', 'C']], sentences: one.sentences, aside: { O: 'x', C: 'x' } }, L).join().includes('names C')) })
+test('colour comes from open tickets: red for what stops it, amber for what could go wrong', async () => {
+  const { data } = await import('../skills/already/scripts/paragraph.mjs'), at = (r, d = '2026-01-23') => { const x = data({ title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], ...r }] }] }, [F.S, F.B], d).frames.at(-1).s[0].r[0]; return x.tone }
+  const risk = [['B', 'it can crash']]; assert.equal(at({ trouble: ['B'] }), ''); assert.equal(at({ trouble: ['B'], risk }), 'care'); assert.equal(at({ breaks: ['B'], risk }), 'stop'); assert.equal(at({ stuck: [['B', 'x']] }), 'stop'); assert.equal(at({ trouble: ['B'], risk }, '2026-01-26'), '')
+  const c = r => check({ title: 't', sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['S'], ...r }] }] }, [F.S, { ...F.B, text: 'it crashed' }]).join()
+  assert.equal(c({ trouble: ['B'], risk, quotes: [['B', 'it crashed']] }), ''); assert.ok(c({ trouble: ['B'], risk }).includes('shows the risk')); assert.ok(c({ groundwork: ['B'], risk, quotes: [['B', 'it crashed']] }).includes('also belongs in')) })
+test('Jira: finished work without a version goes out with its epic, and nothing else does', () => {
+  const j = (key, day, v, more = {}) => ({ key, fields: { summary: key, status: { name: 'Done', statusCategory: { key: 'done' } }, resolution: { name: 'Fixed' }, created: '2026-01-01T0', updated: day + 'T0', resolutiondate: day + 'T0', fixVersions: v, ...more } }), out = [{ name: '1', released: true, releaseDate: '2026-03-01' }]
+  const t = Object.fromEntries(fromJira({ issues: [j('E-1', '2026-02-20', out), j('E-2', '2026-02-10', [], { parent: { key: 'E-1' } }), j('E-3', '2026-02-10', [{ name: 'NA', released: false }], { customfield_1: 'E-1' }), j('E-4', '2026-03-05', [], { parent: { key: 'E-1' } }), j('E-5', '2026-02-10', [{ name: '2', released: false }], { parent: { key: 'E-1' } }), j('E-6', '2026-02-10', [])] }, 's').map(x => [x.key, x]))
+  assert.deepEqual(['E-1', 'E-2', 'E-3', 'E-4', 'E-5', 'E-6'].map(k => [t[k].shipped, t[k].with]), [['2026-03-01', undefined], ['2026-03-01', 'E-1'], ['2026-03-01', 'E-1'], [undefined, undefined], [undefined, undefined], [undefined, undefined]]); assert.ok(t['E-5'].unreleased) })
+test('a release ticket counts from the day it is out, not the day it is closed', () => { const w = d => progress({ makes: ['R'] }, F, ['S'], '2026-01-' + d).word; assert.deepEqual([w('16'), w('20')], ['built', 'usable']) })
+test('code asks when a rare bug or a small detail takes the bold away', () => {
+  const O = { ...F.B, key: 'O', title: 'odd', history: [['2026-01-22', 'todo']] }, r = (text, more = {}) => ({ text, counts: 'c', makes: ['S'], ...more }), q = (...because) => questions({ title: 't', sentences: [{ text: 'big', because }] }, [F.S, O], '2026-02-01').join('\n')
+  assert.ok(q(r('a', { breaks: ['O'] })).includes('every time?')); assert.ok(!q(r('a', { trouble: ['O'] })).includes('every time?'))
+  assert.ok(q(r('a'), r('b', { missing: 'x' })).includes('is light only because of: "b"')); assert.ok(!q(r('a'), r('b')).includes('light only')); assert.ok(!q(r('b', { missing: 'x' })).includes('light only')) })

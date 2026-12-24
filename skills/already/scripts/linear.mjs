@@ -34,7 +34,7 @@ async function main([cmd, file, name]) {
   const H = 'nodes{ createdAt fromState{ name type } toState{ name type } } pageInfo{ hasNextPage endCursor }'
   const issues = await pages('issues', `id identifier url title description createdAt updatedAt completedAt canceledAt state{ name type } assignee{ id } labels(first:10){ nodes{ name } } comments(first:20){ nodes{ body } } history(first:30){ ${H} }`, 20, ', includeArchived:true, filter:$filter', ', $filter:IssueFilter', { filter: team ? { team: { key: { eq: name } } } : { project: { id: { eq: found[0].id } } } })
   for (const i of issues) for (let p = i.history.pageInfo; p.hasNextPage;) { const h = (await ask(`query($id:String!,$after:String){ issue(id:$id){ history(first:50, after:$after){ ${H} } } }`, { id: i.id, after: p.endCursor })).issue.history; i.history.nodes.push(...h.nodes); p = h.pageInfo }
-  writeFileSync('tickets.json', JSON.stringify(fromLinear(issues), null, 1)); console.log(`${issues.length} tickets.`)
+  writeFileSync('tickets.json', JSON.stringify({ collected: new Date().toLocaleDateString('sv'), tickets: fromLinear(issues) }, null, 1)); console.log(`${issues.length} tickets.`)
   if (!team && (found[0].description || found[0].content)) console.log('The project says:\n' + [found[0].description, found[0].content].filter(Boolean).join('\n\n'))
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exitCode = 1 })

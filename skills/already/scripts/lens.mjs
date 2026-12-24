@@ -3,7 +3,8 @@
 //   tickets.json  facts from the tracker. Nobody edits this.
 //   story.json    written by an AI agent: the sentences, and what counts as progress for each.
 //   story.html    progress, worked out here from the two files. No AI involved.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 const STATES = ['todo', 'doing', 'review', 'done', 'dropped']
@@ -22,7 +23,7 @@ export function progress(r, tickets, release, day) {
   // Something the agent found missing keeps a sentence from ever counting as built.
   if (makes.length && makes.every(done) && !r.missing) level = 3
   // Usable: the release tickets are done or, when the story names none, every ticket is in a version that is out.
-  if (level === 3 && (release.length ? release.every(k => st(k) === 'done') : makes.every(k => tickets[k].shipped && tickets[k].shipped <= day))) level = 4
+  if (level === 3 && (release.length ? release.every(k => st(k) === 'done' && over(tickets[k], day)) : makes.every(k => tickets[k].shipped && tickets[k].shipped <= day))) level = 4
   // A problem that stops the promise from holding takes the bold away. Any other problem is only shown.
   const open = l => known(l).filter(k => !over(tickets[k], day)).length, broken = open(r.breaks)
   let word = LEVELS[level]
@@ -46,24 +47,41 @@ export function reopened(t, day) { const h = t.history.filter(x => x[0] <= day);
 export function fromJira(raw, site, words = {}) {
   const review = /review|patch|qa|test/i, dropped = /won.t|duplicate|invalid|incomplete|cannot|not a|abandon|obsolete/i
   const guess = n => words[n] ?? (/^(resolved|closed|done)$/i.test(n) ? 'done' : review.test(n) ? 'review' : /progress|doing|develop/i.test(n) ? 'doing' : 'todo')
-  return raw.issues.map(i => {
+  const out = raw.issues.map(i => {
     const f = i.fields, cat = f.status.statusCategory?.key, history = [[f.created.slice(0, 10), 'todo']]
     for (const h of [...(i.changelog?.histories ?? [])].sort((a, b) => a.created < b.created ? -1 : 1)) for (const x of h.items) if (x.field === 'status') history.push([h.created.slice(0, 10), guess(x.toString)])
-    const out = (f.fixVersions ?? []).filter(v => v.released && v.releaseDate).map(v => v.releaseDate).sort()[0], left = {}
+    const shipped = (f.fixVersions ?? []).filter(v => v.released && v.releaseDate).map(v => v.releaseDate).sort()[0], left = {}; let into
     // A ticket can leave an epic so that the epic can close. The epic does not show that. The ticket does.
-    for (const h of [...(i.changelog?.histories ?? [])].sort((a, b) => a.created < b.created ? -1 : 1)) for (const x of h.items) if (/^(parent|parent issue|epic link|IssueParentAssociation)$/i.test(x.field)) { if (x.fromString) left[x.fromString] = h.created.slice(0, 10); if (x.toString) delete left[x.toString] }
+    for (const h of [...(i.changelog?.histories ?? [])].sort((a, b) => a.created < b.created ? -1 : 1)) for (const x of h.items) if (/^(parent|parent issue|epic link|IssueParentAssociation)$/i.test(x.field)) { if (x.fromString) left[x.fromString] = h.created.slice(0, 10); if (x.toString) delete left[x.toString]; into = /^[A-Z][A-Z0-9_]*-\d+$/.test(x.toString ?? '') ? x.toString : undefined }
     const now = words[f.status.name] ?? (cat === 'done' ? (dropped.test(f.resolution?.name ?? '') ? 'dropped' : 'done') : cat === 'new' ? 'todo' : guess(f.status.name) === 'todo' ? 'doing' : guess(f.status.name))
     // The status today is a fact. History is a reading of names, so today wins.
     if (history.at(-1)[1] !== now) history.length > 1 ? history.at(-1)[1] = now : history.push([(f.resolutiondate ?? f.updated).slice(0, 10), now])
-    return { key: i.key, url: `${site}/browse/${i.key}`, title: f.summary.trim(), text: f.description ?? '', status: f.status.name + (f.resolution ? `, ${f.resolution.name}` : ''), assigned: !!f.assignee, history, ...(out && now === 'done' && { shipped: out }), ...(!out && now === 'done' && f.fixVersions?.length && { unreleased: true }), ...(Object.keys(left).length && { left }) }
+    // The epic it is in: a parent, an epic link field, or the last epic it was moved to.
+    const link = f.parent?.key ?? Object.entries(f).find(([n, v]) => n.startsWith('customfield_') && typeof v === 'string' && /^[A-Z][A-Z0-9_]*-\d+$/.test(v))?.[1] ?? into
+    return { key: i.key, url: `${site}/browse/${i.key}`, title: f.summary.trim(), text: f.description ?? '', status: f.status.name + (f.resolution ? `, ${f.resolution.name}` : ''), assigned: !!f.assignee, history, ...(shipped && now === 'done' && { shipped }), ...(!shipped && now === 'done' && f.fixVersions?.some(v => v.released === false && !/^n\/?a$/i.test(v.name)) && { unreleased: true }), ...(link && { parent: link }), ...(Object.keys(left).length && { left }) }
   })
+  // Work inside an epic often has no version of its own and goes out with the epic.
+  const T = Object.fromEntries(out.map(t => [t.key, t]))
+  for (const t of out) { const up = T[t.parent]; if (t.history.at(-1)[1] === 'done' && !t.shipped && !t.unreleased && up?.shipped && !up.with && t.history.at(-1)[0] <= up.shipped) { t.shipped = up.shipped; t.with = up.key } }
+  return out
 }
 
 // The agent's file is checked before anyone sees it.
-export function check(story, list, before) {
+export function check(story, list, before, headings = []) {
   const T = Object.fromEntries(list.map(t => [t.key, t])), out = [], used = new Set(), squash = s => s.replace(/\s+/g, ' ')
   const use = (k, at) => { T[k] ? used.add(k) : out.push(`${at}: there is no ticket ${k}.`) }
   if (!story.title || !story.sentences?.length) return ['The story needs a title and sentences.']
+  const told = new Set(story.sentences.flatMap(s => (s.because ?? []).map(r => r.text))), kept = new Set([...(story.promises ?? []).map(p => p[0]), ...(story.gone ?? []).map(g => g.text)])
+  if (!story.promises?.length) out.push('List every promise in "promises", each with the reason that carries it.')
+  for (const [p, r, by] of story.promises ?? []) {
+    if (!told.has(r)) out.push(`The promise "${p}" is not in the story: there is no reason "${r}".`)
+    for (const k of [by ?? []].flat()) if (!story.sentences.some(s => s.because?.some(x => x.text === r && x.makes?.includes(k)))) out.push(`The promise "${p}" names ${k}, which is not in "makes" of "${r}".`)
+  }
+  const names = new Set((story.promises ?? []).map(p => p[0])), part = story.design ?? {}
+  for (const [h, v] of Object.entries(part)) { if (headings.length && !headings.some(x => x.name === h)) out.push(`The design has no heading "${h}".`); if (!/^not: *\S/.test(v) && !names.has(v)) out.push(`Design, "${h}": "${v}" is not in "promises". If it promises nothing, write "not: " and why.`) }
+  const skipped = [...new Set(headings.filter(h => ![h.name, ...h.under].some(x => x in part)).map(h => h.name))]
+  if (skipped.length) out.push(`The design has parts that "design" does not mention: ${skipped.slice(0, 12).map(x => `"${x}"`).join(', ')}${skipped.length > 12 ? ` and ${skipped.length - 12} more` : ''}.`)
+  for (const [p] of before?.promises ?? []) if (!kept.has(p)) out.push(`"${p}" was promised before. Keep it in "promises", or in "gone" if it was given up.`)
   for (const t of list) for (const [, s] of t.history) if (!STATES.includes(s)) out.push(`${t.key}: unknown state "${s}".`)
   const words = story.sentences.map(s => s.text).join(' ').split(/\s+/).length
   if (story.sentences.length > 7 || words > 100) out.push(`One paragraph is at most 7 sentences and 100 words. This has ${story.sentences.length} and ${words}.`)
@@ -79,13 +97,18 @@ export function check(story, list, before) {
     if (!s.text || !s.because?.length) out.push(`"${s.text}" has no reasons.`)
     for (const r of s.because ?? []) {
       const at = `"${r.text}"`
-      for (const k of Object.keys(r)) if (!['text', 'more', 'counts', 'makes', 'groundwork', 'missing', 'gap', 'stuck', 'breaks', 'trouble', 'limit', 'quotes'].includes(k)) out.push(`${at}: "${k}" is not something the agent may decide.`)
+      for (const k of Object.keys(r)) if (!['text', 'more', 'counts', 'makes', 'groundwork', 'missing', 'gap', 'stuck', 'breaks', 'trouble', 'risk', 'limit', 'quotes'].includes(k)) out.push(`${at}: "${k}" is not something the agent may decide.`)
       if (r.more && r.more.split(/\s+/).length > 30) out.push(`${at}: "more" is one sentence of at most 30 words.`)
       if (!r.counts) out.push(`${at}: say what counts as progress.`)
       if (!r.makes?.length && !r.missing) out.push(`${at}: no ticket would make this true, so say what is missing.`)
       for (const k of [...(r.makes ?? []), ...(r.groundwork ?? []), ...(r.trouble ?? []), ...(r.breaks ?? [])]) use(k, at)
       for (const [k, name] of r.stuck ?? []) { use(k, at); if (!name || name.split(/\s+/).length > 10) out.push(`${at}: say what is stuck in ${k} in at most 10 words.`) }
       if (r.missing && !(r.gap && r.gap.split(/\s+/).length <= 10)) out.push(`${at}: name the gap in at most 10 words. It is read after "Nobody is on:".`)
+      for (const [k, name] of r.risk ?? []) {
+        if (![...(r.breaks ?? []), ...(r.trouble ?? [])].includes(k)) out.push(`${at}: ${k} is in "risk", so it also belongs in "trouble" or "breaks".`)
+        if (!name || name.split(/\s+/).length > 12) out.push(`${at}: say what can go wrong with ${k} in at most 12 words.`)
+        if (!r.quotes?.some(q => q[0] === k)) out.push(`${at}: quote the part of ${k} that shows the risk.`)
+      }
       for (const k of r.breaks ?? []) if (!r.quotes?.some(q => q[0] === k)) out.push(`${at}: quote the part of ${k} that shows the promise does not hold.`)
       for (const [k, q] of r.quotes ?? []) if (!T[k] || !squash(T[k].title + ' ' + T[k].text).includes(squash(q))) out.push(`${at}: ${k} does not say "${q}".`)
     }
@@ -93,6 +116,44 @@ export function check(story, list, before) {
   for (const [k, why] of Object.entries(story.aside ?? {})) { use(k, 'aside'); if (!why) out.push(`${k}: say why it is not in the story.`) }
   for (const t of list) if (!used.has(t.key)) out.push(`${t.key} is not in the story: ${t.title}`)
   return out
+}
+
+// What code can notice but not judge. Questions for the agent, never errors.
+export function questions(story, list, day, headings = []) {
+  const T = Object.fromEntries(list.map(t => [t.key, t])), out = [], some = (l, n = 25) => l.slice(0, n).join('\n    ') + (l.length > n ? `\n    and ${l.length - n} more` : ''), name = k => `${k} ${T[k].title}`
+  const isOpen = t => !['done', 'dropped', null].includes(stateOn(t, day)), reasons = story.sentences.flatMap(s => s.because ?? [])
+  const aside = Object.keys(story.aside ?? {}).filter(k => T[k] && isOpen(T[k]) && k !== story.closes)
+  if (aside.length) out.push(`Open, but set aside. Would a user notice one of these? Then it belongs under a reason.\n    ${some(aside.map(name))}`)
+  for (const r of reasons) for (const k of r.makes ?? []) for (const t of list) if (t.key !== k && isOpen(t) && !r.makes.includes(t.key) && new RegExp(`\\b${k}\\b`).test(t.text)) out.push(`${name(t.key)} is open and mentions ${k}, which makes "${r.text}" true. With it, can a user still do exactly this: "${r.counts}"`)
+  if (list.some(t => t.shipped)) { const l = list.filter(t => stateOn(t, day) === 'done' && !t.shipped && !t.unreleased && !story.release?.includes(t.key) && t.key !== story.closes); if (l.length) out.push(`Closed, but no release is known. Was it really fixed or shipped? The page treats a problem in this list as over.\n    ${some(l.map(t => `${name(t.key)} (${t.status})`))}`) }
+  for (const r of reasons) for (const k of r.breaks ?? []) if (T[k] && !over(T[k], day)) out.push(`${name(k)} takes the bold from "${r.text}". Does it fail for everyone who tries, every time? If it only fails sometimes, or for some, it works with a risk: move ${k} to "trouble" and name it in "risk".`)
+  for (const s of story.sentences) { const lv = (s.because ?? []).map(r => progress(r, T, story.release ?? [], day)), low = (s.because ?? []).filter((_, i) => lv[i].level < 4); if (low.length && low.length < lv.length) out.push(`"${s.text}" is light only because of: ${low.map(r => `"${r.text}"`).join(', ')}. The rest works today. Does the sentence itself say that part? If not, move it under a sentence that does, or under one that is light anyway.`) }
+  for (const s of story.sentences) if (s.because?.length > 4) out.push(`"${s.text}" carries ${s.because.length} reasons. Is it still one thought? Keep the main ones in the sentence and let the small ones wait underneath.`)
+  const bare = (story.promises ?? []).filter(([, r, by]) => { const x = reasons.find(x => x.text === r); return x && ![by ?? []].flat().length && progress(x, T, story.release ?? [], day).level === 4 }).map(p => `"${p[0]}"`)
+  if (bare.length) out.push(`These count as working, but no ticket is named for them. Which ticket delivers each one? If none does, give the promise its own reason and say what is missing.\n    ${bare.join('\n    ')}`)
+  const left = [...new Set(headings.filter(h => !(h.name in (story.design ?? {})) && /^not:/.test(story.design?.[h.under.findLast(x => x in (story.design ?? {}))] ?? '')).map(h => h.name))]
+  if (left.length) out.push(`Left out together with the part of the design above them. Does one of these promise a user something?\n    ${left.join(' · ')}`)
+  if (!headings.length) out.push('There is no design.md, so nobody checked that every promise in the design is here. If there is a design, save it. If not, tell the person.')
+  return out
+}
+
+// A design document as plain text that keeps its headings. Takes a web page, or a wiki's JSON answer.
+export function toDesign(raw) {
+  let b = raw; try { const j = JSON.parse(raw), p = j.results?.[0] ?? j; b = (p.body.storage ?? p.body.view).value } catch {}
+  const plain = s => s.replace(/<[^>]+>/g, ' ').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&#x([\da-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&(nbsp|lt|gt|quot|apos|rsquo|lsquo|ldquo|rdquo|ndash|mdash|hellip);/g, (_, n) => ({ nbsp: ' ', lt: '<', gt: '>', quot: '"', apos: "'", rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', ndash: '–', mdash: '—', hellip: '…' })[n]).replace(/&amp;/g, '&')
+  b = b.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'))
+  b = b.replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi, (_, n, x) => { const t = plain(x).replace(/\s+/g, ' ').trim(); return t ? `\n\n${'\u0001'.repeat(+n)} ${t}\n\n` : '\n' }).replace(/<\/(p|li|tr|div|pre|ac:[\w-]+)>|<br\s*\/?>/gi, '\n')
+  return plain(b).replace(/^[ \t\u00a0]*#/gm, '\\#').replace(/\u0001/g, '#').replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, m => '\n'.repeat(Math.min(2, m.split('\n').length - 1))).replace(/\n{3,}/g, '\n\n').trim() + '\n'
+}
+export function headingsOf(md) {
+  const at = [], out = []
+  for (const l of md.replace(/^(```|~~~)[\s\S]*?^\1/gm, '').split('\n')) { const m = /^(#{1,6}) +(.+?)\s*#*$/.exec(l); if (!m) continue; at.length = m[1].length - 1; out.push({ name: m[2], under: at.filter(Boolean) }); at[m[1].length - 1] = m[2] }
+  return out
+}
+// tickets.json is a list, or { collected, tickets } when an import knows the day.
+export function open(ticketsFile, storyFile) {
+  const read = f => JSON.parse(readFileSync(f, 'utf8')), t = read(ticketsFile), md = join(dirname(storyFile), 'design.md')
+  return { list: t.tickets ?? t, day: t.collected ?? new Date().toLocaleDateString('sv'), story: read(storyFile), headings: existsSync(md) ? headingsOf(readFileSync(md, 'utf8')) : [] }
 }
 
 const PAGE = () => {
@@ -156,12 +217,13 @@ ${reopened}
 
 function main([cmd, a, b, c, ...more]) {
   const read = f => JSON.parse(readFileSync(f, 'utf8'))
-  if (cmd === 'from-jira') { const all = [b, c, ...more].filter(Boolean).flatMap(f => read(f).issues ?? [read(f)]), t = fromJira({ issues: [...new Map(all.map(i => [i.key, i])).values()] }, a.replace(/\/$/, '')); writeFileSync('tickets.json', JSON.stringify(t, null, 1)); return console.log(`${t.length} tickets.`) }
+  if (cmd === 'from-jira') { const all = [b, c, ...more].filter(Boolean).flatMap(f => read(f).issues ?? [read(f)]), t = fromJira({ issues: [...new Map(all.map(i => [i.key, i])).values()] }, a.replace(/\/$/, '')); writeFileSync('tickets.json', JSON.stringify({ collected: new Date().toLocaleDateString('sv'), tickets: t }, null, 1)); return console.log(`${t.length} tickets.`) }
+  if (cmd === 'design' && a) { const md = toDesign(readFileSync(a, 'utf8')); writeFileSync('design.md', md); return console.log(`design.md has ${headingsOf(md).length} headings.`) }
   if (cmd === 'check' || cmd === 'view') {
-    const t = read(a), s = read(b), bad = check(s, t, cmd === 'check' && c ? read(c) : undefined); if (bad.length) { console.error(bad.join('\n')); process.exitCode = 1; return }
-    if (cmd === 'check') return console.log('Fine.')
-    writeFileSync(c ?? 'story.html', page(s, t, new Date().toLocaleDateString('sv'))); return console.log(c ?? 'story.html')
+    const { list: t, story: s, day, headings } = open(a, b), bad = check(s, t, cmd === 'check' && c ? read(c) : undefined, headings); if (bad.length) { console.error(bad.join('\n')); process.exitCode = 1; return }
+    if (cmd === 'check') { const q = questions(s, t, day, headings); return console.log('Fine.' + (q.length ? '\n\nLook again. These are questions, not errors. Change the story only where the answer says so.\n' + q.map((x, i) => `${i + 1}. ${x}`).join('\n') : '')) }
+    writeFileSync(c ?? 'story.html', page(s, t, day)); return console.log(c ?? 'story.html')
   }
-  console.log('lens.mjs from-jira <site> <search.json>...   writes tickets.json\nlens.mjs check <tickets.json> <story.json> [story-before.json]\nlens.mjs view <tickets.json> <story.json> [out.html]')
+  console.log('lens.mjs from-jira <site> <search.json>...   writes tickets.json\nlens.mjs design <page.html|page.json>           writes design.md\nlens.mjs check <tickets.json> <story.json> [story-before.json]\nlens.mjs view <tickets.json> <story.json> [out.html]')
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main(process.argv.slice(2))

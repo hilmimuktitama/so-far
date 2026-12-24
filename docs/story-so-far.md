@@ -63,3 +63,22 @@ It found that a problem vanished once its fix was written, even if the fix was n
 - Open on the day the tracker says done and the paragraph is still faint.
 - Use a project a stranger understands, and one whose owner agreed. Do not make an example of a volunteer project.
 - Say how many tickets sit outside the paragraph.
+
+## Old skill against new skill (24 December 2026)
+
+One AI model (Grok 4.7) wrote stories for public Apache projects it had not been given before. The expected answers were written before the runs. A mistake here is a sentence that works today but was shown as light.
+
+| Projects | Old skill | New skill |
+|---|---|---|
+| Cassandra automatic repair and ZSTD dictionaries, two runs each | 9 | 9, before the last three fixes |
+| Cassandra data masking and management through CQL, one run each | 3 | 0, after the last three fixes |
+
+No run on these four projects made an unfinished sentence bold.
+
+The tie showed three causes, and each one got a fix:
+
+- Finished work inside an epic had no release date. It now takes the date of its epic.
+- A bug that only happens sometimes took the bold away. `check` now asks if it fails for everyone, every time.
+- One small unfinished detail made a whole sentence light. `check` now names that detail.
+
+This is one run on two projects, with one model. It is a good sign, not proof. The new skill has not been run again on the two projects that tied.

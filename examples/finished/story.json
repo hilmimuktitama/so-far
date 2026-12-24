@@ -1,6 +1,77 @@
 {
  "title": "Changing the controllers of a running Kafka cluster",
  "closes": "KAFKA-14094",
+ "promises": [
+  [
+   "Add a controller while the cluster runs",
+   "one command adds a controller",
+   [
+    "KAFKA-16522",
+    "KAFKA-16523",
+    "KAFKA-16535"
+   ]
+  ],
+  [
+   "Remove a controller, including the active one",
+   "one command removes one, even the one in charge",
+   [
+    "KAFKA-16522",
+    "KAFKA-16523",
+    "KAFKA-16537",
+    "KAFKA-17332",
+    "KAFKA-17608"
+   ]
+  ],
+  [
+   "Start a cluster with one controller",
+   "one command prepares the first controller",
+   [
+    "KAFKA-16518",
+    "KAFKA-16532",
+    "KAFKA-17794"
+   ]
+  ],
+  [
+   "Replace a controller whose disk failed",
+   "a blank disk is never mistaken for the old one",
+   [
+    "KAFKA-14077",
+    "KAFKA-17426"
+   ]
+  ],
+  [
+   "Move a controller to a new address",
+   "it tells the others where it now is",
+   [
+    "KAFKA-16533",
+    "KAFKA-16534"
+   ]
+  ],
+  [
+   "See the controllers and which one leads",
+   "one command lists them",
+   [
+    "KAFKA-16520",
+    "KAFKA-16521",
+    "KAFKA-16953"
+   ]
+  ],
+  [
+   "Watch the controllers from a monitoring system",
+   "a monitoring system can watch them",
+   "KAFKA-16524"
+  ],
+  [
+   "Upgrade a cluster set up the old way",
+   "one upgrade command turns it on",
+   "KAFKA-16538"
+  ],
+  [
+   "New controllers join on their own",
+   "a setting makes it add itself",
+   "KAFKA-19078"
+  ]
+ ],
  "sentences": [
   {
    "text": "Changing the controllers that run a Kafka cluster used to mean shutting them all down.",
@@ -41,7 +112,8 @@
       "KAFKA-17996",
       "KAFKA-18059",
       "KAFKA-19933",
-      "KAFKA-20228"
+      "KAFKA-20228",
+      "KAFKA-18775"
      ],
      "quotes": [
       [
@@ -73,6 +145,16 @@
       [
        "KAFKA-17752",
        "causes the removed controller to crash"
+      ],
+      [
+       "KAFKA-17752",
+       "causes the removed controller to crash if it is one of the controllers specified using"
+      ]
+     ],
+     "risk": [
+      [
+       "KAFKA-17752",
+       "one of the first controllers can crash when it is removed"
       ]
      ]
     }
@@ -136,9 +218,19 @@
       [
        "KAFKA-20427",
        "not possible to recover a KRaft quorum if the controllers change their hostnames"
+      ],
+      [
+       "KAFKA-20427",
+       "Controllers can't form quorum on restart when hostnames changes with dynamic quorum"
       ]
      ],
-     "limit": "move one controller at a time, while the old and the new address both work. A maintainer says so in KAFKA-20427."
+     "limit": "move one controller at a time, while the old and the new address both work. A maintainer says so in KAFKA-20427.",
+     "risk": [
+      [
+       "KAFKA-20427",
+       "controllers can fail to restart if all their addresses change"
+      ]
+     ]
     }
    ]
   },
@@ -156,7 +248,8 @@
      "trouble": [
       "KAFKA-17243",
       "KAFKA-18602",
-      "KAFKA-19109"
+      "KAFKA-19109",
+      "KAFKA-19108"
      ]
     },
     {
@@ -196,6 +289,16 @@
       [
        "KAFKA-21426",
        "This is unexpected and dangerous"
+      ],
+      [
+       "KAFKA-21426",
+       "It means clusters still using a static quorum get upgraded to dynamic quorum automatically and irreversibly."
+      ]
+     ],
+     "risk": [
+      [
+       "KAFKA-21426",
+       "a normal upgrade can switch a cluster over without asking"
       ]
      ]
     }
@@ -256,9 +359,7 @@
   "KAFKA-17264": "Clean-ups and small improvements that change none of the sentences",
   "KAFKA-17700": "Clean-ups and small improvements that change none of the sentences",
   "KAFKA-18385": "Clean-ups and small improvements that change none of the sentences",
-  "KAFKA-18775": "Clean-ups and small improvements that change none of the sentences",
   "KAFKA-18865": "Clean-ups and small improvements that change none of the sentences",
-  "KAFKA-19021": "Clean-ups and small improvements that change none of the sentences",
-  "KAFKA-19108": "Clean-ups and small improvements that change none of the sentences"
+  "KAFKA-19021": "Clean-ups and small improvements that change none of the sentences"
  }
 }

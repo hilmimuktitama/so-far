@@ -23,20 +23,22 @@ Already keeps the tracker and changes the view: a few sentences a user of the pr
 2. **A sentence is as true as its weakest reason.**
 3. **Groundwork is not progress a user can see.** It never makes a sentence true.
 4. **Every ticket is accounted for**: under a reason or in `aside` with a why.
+   Every heading of the design is accounted for too, so a promise cannot be skipped in silence.
 5. **Quotes are word for word.** `check` compares them with the ticket.
+   What code notices but cannot judge, it asks. A question never blocks. An error always does.
 6. **Closed is not true, and built is not usable.** Usable means it is out.
 7. **Read only.** Never write to anyone's tracker.
 8. **The story is the product, and it is a story.** One connected paragraph, in the voice of a colleague who explains the project. Not a series of statements, and not literature. The agent is the layer beneath it. Do not turn this into a chat, an editor or a board.
 9. **Never narrow a promise to make it bold.** If the promise really changes, keep the earlier wording visible.
 10. **The reader sets the pace.** They never leave the paragraph. One touch opens one layer, where it stands. What they are reading does not move. Nothing plays, pops up or opens by itself, and one way back always works.
-11. **Finesse, not decoration.** Font weight carries meaning. Spacing, quiet and motion may help someone keep their place. Colour, icons and ornament wait until the first milestone passes.
+11. **Finesse, not decoration.** Font weight says what is true. Colour says what needs care, and nothing else: red for what stops a sentence, amber for what could go wrong. Code picks it from open tickets, words always say the same thing, and it leads to the cause. Spacing, quiet and motion may help someone keep their place. Icons, ornament and any other colour wait until the first milestone passes.
 
 ## Files
 
 The product is one skill, `skills/already/`. It must work alone when copied somewhere else, for any AI that can read files and run Node.
 
 - `SKILL.md`: the rules, and which job to read about. Keep it short.
-- `references/`: `write.md`, `refresh.md`, `readers.md` (the three jobs) and `format.md` (the two files).
+- `references/`: `write.md`, `refresh.md`, `readers.md` (the three jobs) and `format.md` (the files).
 - `scripts/lens.mjs`: Jira import, checks, progress and the full story page.
 - `scripts/linear.mjs`: Linear import. Read only.
 - `scripts/paragraph.mjs`: the whole project in one paragraph.

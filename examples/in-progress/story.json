@@ -3,6 +3,95 @@
  "release": [
   "KAFKA-21675"
  ],
+ "promises": [
+  [
+   "Create a mirror with one command",
+   "one command sets the copy up"
+  ],
+  [
+   "Kafka copies the messages itself",
+   "the brokers copy the messages themselves"
+  ],
+  [
+   "Applications continue where they stopped",
+   "consumers continue from where they were"
+  ],
+  [
+   "Write safely to the second cluster after a switch",
+   "producers can write to the second cluster safely",
+   "KAFKA-21502"
+  ],
+  [
+   "See every mirror and how far behind it is",
+   "every mirror and how far behind it is can be listed"
+  ],
+  [
+   "Look inside when something breaks",
+   "the internal state can be read when something breaks",
+   [
+    "KAFKA-21403",
+    "KAFKA-21404"
+   ]
+  ],
+  [
+   "Start, pause, resume and stop the copy",
+   "a topic can be started, paused, resumed and stopped"
+  ],
+  [
+   "Change a mirror without a restart",
+   "a mirror’s settings can change without a restart",
+   "KAFKA-21233"
+  ],
+  [
+   "Bring back a topic that failed",
+   "a topic that failed can be brought back"
+  ],
+  [
+   "Off until someone turns it on",
+   "it stays off until someone turns it on",
+   "KAFKA-21464"
+  ],
+  [
+   "Only people with permission can change it",
+   "only people with permission can touch a mirror",
+   [
+    "KAFKA-21495",
+    "KAFKA-21533",
+    "KAFKA-21534",
+    "KAFKA-21535",
+    "KAFKA-21536",
+    "KAFKA-21537",
+    "KAFKA-21538",
+    "KAFKA-21539",
+    "KAFKA-21540",
+    "KAFKA-21541"
+   ]
+  ],
+  [
+   "A copied topic can't be deleted by accident",
+   "a topic that is being copied can’t be deleted",
+   "KAFKA-21744"
+  ],
+  [
+   "Limit how much traffic the copy uses",
+   "copying can’t crowd out normal traffic"
+  ],
+  [
+   "Try it early",
+   "anyone can try it",
+   "KAFKA-21675"
+  ],
+  [
+   "Formats stop changing",
+   "its formats stop changing",
+   "KAFKA-21774"
+  ],
+  [
+   "Ready for production use",
+   "it is supported for production",
+   "KAFKA-21231"
+  ]
+ ],
  "sentences": [
   {
    "text": "Companies that can't afford to lose a Kafka cluster keep a second one as a backup.",

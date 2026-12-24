@@ -1,8 +1,8 @@
-# The two files
+# The files
 
 ## tickets.json
 
-A list. One entry for each ticket:
+`{ "collected": "2026-02-20", "tickets": [ … ] }`, where `collected` is the day you fetched them. The page speaks for that day. A plain list also works and counts as today. One entry for each ticket:
 
 ```json
 {
@@ -21,6 +21,7 @@ A list. One entry for each ticket:
 - `history`: oldest first. The first entry is the day it was created. States: `todo`, `doing`, `review`, `done`, `dropped`. Work closed without being done (won't do, duplicate, invalid) is `dropped`.
 - `shipped`: the day the version that holds it came out. Leave it out if you do not know.
 - `unreleased`: `true` if it is done but only planned for a version that is not out. A problem whose fix is not out is still a problem.
+- `parent`: the epic it is in. `with`: set by the import when a finished ticket has no version of its own and went out with its epic. `shipped` is then the day of the epic.
 - `left`: epics it was moved out of, and when. Leave it out if none.
 
 If the tracker gives no history, use the created date and the date it reached its current state. Tell the person that past days are less exact.
@@ -28,7 +29,7 @@ If the tracker gives no history, use the created date and the date it reached it
 ### Jira
 
 Save search results that include the change history (`expand=changelog`) and these fields:
-`summary,description,status,resolution,created,updated,resolutiondate,fixVersions,assignee`. Get every page of results. To find what is inside an epic, try `parent = KEY` first, then `"Epic Link" = KEY`. Compare the number with what the epic page shows, if you can. Then, in the project folder:
+`summary,description,status,resolution,created,updated,resolutiondate,fixVersions,assignee,parent`, and the field called "Epic Link" if the site has one (its id looks like `customfield_10014`). Get every page of results. To find what is inside an epic, try `parent = KEY` first, then `"Epic Link" = KEY`. Compare the number with what the epic page shows, if you can. Then, in the project folder:
 
 ```sh
 node SKILL/scripts/lens.mjs from-jira https://your-site.atlassian.net search1.json search2.json
@@ -51,6 +52,16 @@ Write `env` instead of `KEY_FILE` to use `LINEAR_API_KEY`. If you reach Linear a
 
 There is no import. Write `tickets.json` yourself through whatever access you have. In Trello, a list is a state and card activity is the history. Ask the person what each list means if the name does not say.
 
+## design.md
+
+The design or product document as text, with its headings as `#` lines, next to `story.json`. Save the page, or the wiki's answer with the page body in it, then in the project folder:
+
+```sh
+node SKILL/scripts/lens.mjs design saved-page.html
+```
+
+Or write it yourself, word for word. If there is no such document, leave the file out and tell the person.
+
 ## story.json
 
 ```json
@@ -58,6 +69,15 @@ There is no import. Write `tickets.json` yourself through whatever access you ha
   "title": "Checkout",
   "closes": "SHOP-1",
   "release": ["SHOP-40"],
+  "promises": [
+    ["Pay with a saved card", "a saved card can be used again", "SHOP-12"],
+    ["Expired cards are replaced", "a saved card can be used again"]
+  ],
+  "design": {
+    "Saved cards": "Pay with a saved card",
+    "Card expiry": "Expired cards are replaced",
+    "Database changes": "not: users never see it"
+  },
   "sentences": [
     { "text": "Returning customers had to enter their card for every order.", "scene": true },
     {
@@ -91,6 +111,8 @@ Leave out any field you do not need.
 |---|---|
 | `closes` | The epic, if it should be compared with the story. It must be in `tickets.json` too |
 | `release` | Tickets that put the work in people's hands. Without them, `shipped` dates decide |
+| `promises` | Every promise the project made, and the `text` of the reason that carries it. Several can share one reason. Third, the ticket in its `makes` that delivers it, or a list of them. Leave it out if no ticket does. `check` refuses a promise that no reason carries |
+| `design` | Every heading in `design.md`, with the promise it makes, or `not: ` and why it promises nothing. A heading also speaks for the headings below it, so use `not:` high up only if nothing below promises anything |
 | `text` | One sentence of the paragraph, with its punctuation. In a reason, a short phrase that also makes sense alone |
 | `scene` | `true` for a sentence that only sets the scene. It has no reasons. At most 2 |
 | `more` | The next thing a curious colleague would ask, in one sentence of at most 30 words. Read when the sentence is opened |
@@ -100,8 +122,9 @@ Leave out any field you do not need.
 | `missing` | What no ticket covers. Start with "a ticket for" |
 | `gap` | The same in at most 10 plain words, read after "Nobody is on:". Needed with `missing`. Also useful when the work got its ticket late |
 | `stuck` | Work that is waiting on something: `[["SHOP-52", "the bank's approval"]]`. Ticket, then at most 10 plain words read after "Stuck:". Shown until that ticket is over |
-| `breaks` | An open problem that stops `counts` from holding. It takes the bold away. Needs a quote |
+| `breaks` | An open problem that makes `counts` fail for everyone, every time. A problem that only happens sometimes is `trouble`, with a `risk`. It takes the bold away. Needs a quote |
 | `trouble` | Any other problem reported. Shown while open. Does not change the weight |
+| `risk` | What could go wrong for a user, for the few problems in `trouble` or `breaks` that matter to them: `[["SHOP-48", "a deleted card can show up again"]]`. Ticket, then at most 12 plain words read after "Could go wrong:". Needs a quote. Shown until that ticket is over |
 | `limit` | A known limit on something that does work |
 | `quotes` | Ticket and exact words. Exact words, apart from spacing, compared with its title and `text`. If the proof is in a comment, add that comment to the ticket's `text` when you fetch it |
 | `was`, `gone` | Earlier wording, and promises given up. Never removed |
