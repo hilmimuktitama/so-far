@@ -88,7 +88,11 @@ Drop a `taste.json` next to `story.json` (or in `skills/so-far/` for every proje
 
 Taste decides how a sentence looks, never whether it is true. Tracking staging-only work? Use `looks` in `taste.json` to bold `built` (level 3) instead of waiting for `usable` (level 4), and the key updates automatically. Every wild page keeps an **Effects off** button outside its reach to bring the plain page back. All fields are in [taste.md](skills/so-far/references/taste.md).
 
-## Try it locally
+## Try it
+
+**Live interactive demos:** [Plain](https://hilmimuktitama.github.io/demos/so-far/checkout.html) · [Kana](https://hilmimuktitama.github.io/demos/so-far/kana.html) · [Balloons](https://hilmimuktitama.github.io/demos/so-far/balloons.html) · [City](https://hilmimuktitama.github.io/demos/so-far/city.html)
+
+Or build one locally:
 
 ```sh
 node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json
