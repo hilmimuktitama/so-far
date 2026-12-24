@@ -1,4 +1,4 @@
-# So Far
+# so-far
 
 **The whole project lives in one paragraph. Bold works today.**
 
@@ -35,9 +35,9 @@ Using an AI without a skills folder? Point it straight at the file: *"Follow `sk
 
 The AI uses whatever read-only tracker access (Jira, Linear, or exported tickets) it already has:
 
-- **New story:** *"Show me `SHOP-1` as a So Far story."*
-- **Update it later:** *"Refresh the So Far story for `SHOP-1`."*
-- **Change the look:** *"Style this So Far page with a dark monospace taste."*
+- **New story:** *"Show me `SHOP-1` as a so-far story."*
+- **Update it later:** *"Refresh the so-far story for `SHOP-1`."*
+- **Change the look:** *"Style this so-far page with a dark monospace taste."*
 
 It writes `paragraph.html` locally in `so-far/<project>/` and gives you the paragraph plus where to open it.
 
@@ -80,7 +80,7 @@ npm run check:examples
 ```
 
 - `examples/checkout/`: an **illustrative everyday example** (not a real tracker export) that opens on a mixed bold-and-light frame and exercises every story field.
-- `examples/finished/` and `examples/in-progress/`: real projects from the public Apache Kafka tracker. So Far has no link to Apache.
+- `examples/finished/` and `examples/in-progress/`: real projects from the public Apache Kafka tracker. This project has no link to Apache.
 
 ## Make it yours
 

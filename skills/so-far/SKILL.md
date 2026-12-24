@@ -1,9 +1,9 @@
 ---
 name: so-far
-description: Turns a project in Jira, Linear, Trello (via manual tickets.json) or any tracker into a short story, one paragraph long, whose sentences are bold only when people can use them today, with the reasons, gaps and known problems underneath. Use when someone wants to see a project as a story, asks what is really done, usable or missing in an epic or project, wants to replace a status update, or asks to refresh an earlier So Far story. Works for finished projects and work in progress.
+description: Turns a project in Jira, Linear, Trello (via manual tickets.json) or any tracker into a short story, one paragraph long, whose sentences are bold only when people can use them today, with the reasons, gaps and known problems underneath. Use when someone wants to see a project as a story, asks what is really done, usable or missing in an epic or project, wants to replace a status update, or asks to refresh an earlier so-far story. Works for finished projects and work in progress.
 ---
 
-# So Far
+# so-far
 
 This is for a person with far too much to read. You read the hundred tickets so that they read one paragraph. Everything you add to that paragraph costs them, so add almost nothing.
 

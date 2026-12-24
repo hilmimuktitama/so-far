@@ -1,4 +1,4 @@
-# So Far
+# so-far
 
 A project, told as a short story whose words get heavier as they become true.
 
@@ -8,7 +8,7 @@ A project, told as a short story whose words get heavier as they become true.
 It helps a person understand the context. It is not proof of what is finished, so do not present it as proof. Every page says at the top that AI can make mistakes.
 
 A tracker lists work. It does not say what is true. An epic can be closed while half its promise is unbuilt.
-So Far keeps the tracker and changes the view: a few sentences a user of the product would recognise, each with its progress inside it.
+It keeps the tracker and changes the view: a few sentences a user of the product would recognise, each with its progress inside it.
 
 | Layer | Decides | File |
 |---|---|---|
