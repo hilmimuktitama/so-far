@@ -8,11 +8,11 @@
 For people with too much to read. An AI goes through the hundreds of tickets, and you read one short story.
 What works today is bold. Click a sentence only if you want to know why.
 
+<div align="center">
+
 https://github.com/user-attachments/assets/ad90fead-26f3-4594-aacc-8e1d42d4c744
 
-![Illustrative checkout example showing bold and light sentences, risk, stuck work, and a gap](docs/example-checkout.png)
-
-*Illustrative everyday project (`examples/checkout/`, 14 tickets read, 3 set aside): bold vs. light, amber risk, red blocker, and a gap with nobody on it.*
+</div>
 
 ## Install & use
 
@@ -60,6 +60,10 @@ A snapshot from the public Apache Kafka Jira ([KAFKA-14094](https://issues.apach
 ![Finished Kafka example on 12 November 2024 showing mixed bold and light sentences](docs/example-finished-mixed.png)
 
 ## See the examples
+
+![Illustrative checkout example showing bold and light sentences, risk, stuck work, and a gap](docs/example-checkout.png)
+
+*Illustrative everyday project (`examples/checkout/`, 14 tickets read, 3 set aside): bold vs. light, amber risk, red blocker, and a gap with nobody on it.*
 
 Build and open the one-paragraph pages first:
 
