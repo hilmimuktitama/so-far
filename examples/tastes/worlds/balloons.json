@@ -1,0 +1,13 @@
+{
+  "mode": "light",
+  "paper": "#8fd3fb",
+  "ink": "#0b3a63",
+  "looks": {
+    "works": { "say": "Full balloons work today." },
+    "not-yet": { "say": "Flat ones do not yet." },
+    "stop": { "before": "📌 ", "say": "📌 means something stops it." },
+    "care": { "before": "🌵 ", "say": "🌵 means something could go wrong." }
+  },
+  "style": "balloons.css",
+  "script": "balloons.mjs"
+}

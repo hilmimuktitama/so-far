@@ -1,0 +1,13 @@
+{
+  "mode": "dark",
+  "paper": "#0b1030",
+  "ink": "#e9edff",
+  "looks": {
+    "works": { "say": "Buildings with the lights on work today." },
+    "not-yet": { "say": "Dark ones do not yet." },
+    "stop": { "before": "🚧 ", "say": "🚧 means something stops it." },
+    "care": { "before": "⛈️ ", "say": "⛈️ means something could go wrong." }
+  },
+  "style": "city.css",
+  "script": "city.mjs"
+}

@@ -1,0 +1,14 @@
+/* The letters are drawn as balloons. The real text keeps its place and stays clickable, unseen. */
+#read::before { display: none }
+#p { font-size: clamp(1.9rem, 5.4vw, 3.3rem); line-height: 1.28; letter-spacing: 0; max-width: 21em }
+#p > em { color: #fff; font-size: .62em; text-shadow: 0 1px 10px #2b86c566 }
+#p > .s { font-weight: 800; text-decoration: none }
+#p > .s, #p > .s * { color: transparent }
+#p > .s::before { color: #000; font-size: .7em }
+#p > .s:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: .3em }
+.one { font-size: 1.15rem; line-height: 1.6; background: #ffffffe8; padding: 1.1rem 1.3rem; border-radius: 1.4rem; margin: .6rem 0; box-shadow: 0 12px 40px #1b6aa544 }
+
+/* Without 3D the text is simply shown. */
+.flat #p > .s, .flat #p > .s * { color: #c2185b }
+#foot { width: fit-content; max-width: 34rem; margin-top: 2.4rem; padding: .9rem 1.2rem; border-radius: 1.2rem; background: #ffffffd9; opacity: 1 }
+#foot, #key, #key *, #more { color: #0b3a63; opacity: 1 }

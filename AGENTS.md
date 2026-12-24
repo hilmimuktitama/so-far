@@ -50,7 +50,7 @@ The product is one skill, `skills/so-far/`. It must work alone when copied somew
 
 Outside the skill:
 
-- `examples/`: one project under way, one finished, an illustrative checkout project, and seven tastes.
+- `examples/`: one project under way, one finished, an illustrative checkout project, and nine tastes.
 - `test/`: the tests.
 
 Name no AI product, model or tool inside the skill. Say what to do, not which tool to call.
@@ -59,7 +59,7 @@ Name no AI product, model or tool inside the skill. Say what to do, not which to
 
 ## Working here
 
-- Run `node --test`. Then build both examples, open them and click a sentence. The tests do not run the page. After a change to the page, also build it with `examples/tastes/kana` and `examples/tastes/orbit`. No dependencies without a reason.
+- Run `node --test`. Then build both examples, open them and click a sentence. The tests do not run the page. After a change to the page, also build it with `examples/tastes/kana`, `examples/tastes/orbit` and `examples/tastes/worlds/city.json`. No dependencies without a reason.
 - A new rule about progress needs a test and must leave the examples right.
 - Keep raw tracker exports out of the repository. They hold names and email addresses.
 - Stories from work or private projects go in `private/`, which git ignores. Never commit them.

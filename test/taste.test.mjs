@@ -10,7 +10,7 @@ import { checkTaste, openTaste, plainTaste, tasteStyle, wildFiles, DEFAULT } fro
 const c = t => checkTaste(t).join('\n'), root = join(import.meta.dirname, '..'), story = { title: 't', sentences: [], aside: {} }, L = [{ key: 'G', title: 'g', text: '', url: 'u', history: [['2026-01-01', 'todo']] }]
 const temp = t => { const d = realpathSync(mkdtempSync(join(tmpdir(), 'taste-'))); t.after(() => rmSync(d, { recursive: true })); return (name, x) => { const f = join(d, name); if (x !== undefined) writeFileSync(f, typeof x === 'string' || Buffer.isBuffer(x) ? x : JSON.stringify(x)); return f } }
 
-test('the default and every example taste hold together', () => { assert.equal(c({}), ''); assert.equal(c(DEFAULT), ''); for (const f of ['book', 'terminal', 'signs', 'orbit/taste', 'kana/taste', 'loud/taste', 'islands/taste']) assert.doesNotThrow(() => openTaste('nowhere/story.json', `${root}/examples/tastes/${f}.json`)) })
+test('the default and every example taste hold together', () => { assert.equal(c({}), ''); assert.equal(c(DEFAULT), ''); for (const f of ['book', 'terminal', 'signs', 'orbit/taste', 'kana/taste', 'loud/taste', 'islands/taste', 'worlds/balloons', 'worlds/city']) assert.doesNotThrow(() => openTaste('nowhere/story.json', `${root}/examples/tastes/${f}.json`)) })
 test('no taste can blur what works and what does not', () => {
   for (const t of [{ bold: 500 }, { light: 500 }, { light: null }, { bold: '700' }, { bold: NaN }]) assert.ok(c(t).includes('cannot tell what works'), JSON.stringify(t))
   assert.ok(c({ font: 'X', fontFiles: [{ file: 'x.woff2', weight: '700' }] }).includes('would look bold')); assert.equal(c({ font: 'X', fontFiles: [{ file: 'x.woff2', weight: '200 900' }] }), '') })

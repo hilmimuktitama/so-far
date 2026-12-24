@@ -127,6 +127,15 @@ In [`islands`](examples/tastes/islands), each sentence is a floating island. It 
 
 That one uses Three.js from the internet. Any library, module, 3D model, shader or live data works, packed into the page or loaded from the web. Tell your AI what you imagine; [taste.md](skills/so-far/references/taste.md) tells it how.
 
+In [`balloons`](examples/tastes/worlds/balloons.json), sentences fill with air as the work gets on, and float when people can use them. In [`city`](examples/tastes/worlds/city.json), every letter is a building seen from above at night, and the lights go on when it works:
+
+| ![The checkout example made of pink balloons in a blue sky, the unfinished sentence flat and wrinkled](docs/taste-balloons.png) | ![The checkout example as a city at night, lit where it works and dark where it does not](docs/taste-city.png) |
+|---|---|
+
+```sh
+node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json paragraph.html examples/tastes/worlds/balloons.json
+```
+
 In [`orbit`](examples/tastes/orbit), each sentence is a planet: solid if it works today, glass if it does not.
 
 ![The checkout example floating in space, with solid and glass planets beside the text](docs/taste-orbit.png)
