@@ -1,7 +1,13 @@
 {
   "name": "so-far",
+  "description": "A project, told as one paragraph whose words get heavier as they become true.",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hilmimuktitama/so-far.git"
+  },
   "engines": {
     "node": ">=22"
   },

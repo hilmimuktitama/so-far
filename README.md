@@ -26,14 +26,35 @@ AI agent ─> story.json ────┘    (progress)
             (meaning)
 ```
 
-## Use it with any AI
+## Install & use
 
-The whole thing is one skill: `skills/so-far/`. It needs Node 22 or newer and installs nothing.
+Needs Node 22 or newer. Nothing to install in your project, and read-only against your tracker.
 
-- **An AI that supports skills**: link or copy `skills/so-far` into its skills folder. Then ask: "Show me SHOP-1 as a So Far story."
-- **Any other AI that can read files and run commands**: tell it "Follow skills/so-far/SKILL.md for SHOP-1."
+**1. Install the skill**
 
-The AI uses whatever read access to the tracker it already has.
+With the [skills CLI](https://skills.sh):
+
+```sh
+npx skills add hilmimuktitama/so-far
+```
+
+Or clone and copy/symlink `skills/so-far` into your agent's skills folder (for example `.agents/skills/so-far` or `~/.claude/skills/so-far`):
+
+```sh
+git clone https://github.com/hilmimuktitama/so-far.git
+```
+
+Using an AI without a skills folder? Point it straight at the file: *"Follow `skills/so-far/SKILL.md` for `SHOP-1`."*
+
+**2. Ask your AI**
+
+The AI uses whatever read-only tracker access (Jira, Linear, or exported tickets) it already has:
+
+- **New story:** *"Show me `SHOP-1` as a So Far story."*
+- **Update it later:** *"Refresh the So Far story for `SHOP-1`."*
+- **Change the look:** *"Style this So Far page with a dark monospace taste."*
+
+It writes `paragraph.html` locally in `so-far/<project>/` and gives you the paragraph plus where to open it.
 
 ## See the examples
 
@@ -117,22 +138,11 @@ node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples
 Taste decides how a sentence looks. It never decides whether it is true. Every wild page has one button that brings the plain page back.
 Forking? This repository has no `skills/so-far/taste.json`, so yours never conflicts when you pull updates. All fields are in [taste.md](skills/so-far/references/taste.md).
 
-## Reader test progress
-
-We test screenshots of the paragraph against pre-written ground-truth answers ([examples/answers.md](examples/answers.md)) — what the project promises, what works today, and what is unbuilt or has nobody on it:
-
-| Round | Result | What changed after |
-|---|---|---|
-| Round 1 | 1 / 4 | Dropped 4 font weights, dotted lines and asterisks; kept bold vs. light and plain-word gaps |
-| Round 2 | 3 / 5 | Fixed key line so known problems on uncoloured bold sentences aren't hidden; surfaced title and date |
-| Round 3 | 5 / 5* | Passed on all 4 pictures across 4 model families (\*workspace rules were preloaded; AI readers ≠ human readers) |
-| Round 4 | 0 / 5 | The line under the paragraph now explains red and amber. All five knew what works and what does not, but none named every promise. An invented project, fresh readers who were told nothing |
-| Rounds 5 and 6 | 2 / 5, 1 / 5 | Nothing yet. The colours are understood. Most readers still name only the first promise |
-
 ## Read next
 
-- [NORTHSTAR.md](NORTHSTAR.md): what this is for, and how we know it works
-- [AGENTS.md](AGENTS.md): the idea and the rules, for anyone changing this repository
 - [skills/so-far/SKILL.md](skills/so-far/SKILL.md): what the AI follows
-- [docs/story-so-far.md](docs/story-so-far.md): how the idea got here and what is still unproven
-- [docs/first-prototype.html](docs/first-prototype.html): early archived prototype with an invented project, kept for history
+- [AGENTS.md](AGENTS.md): the idea and rules, for anyone changing this repository
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -1,7 +1,6 @@
 # So Far
 
 A project, told as a short story whose words get heavier as they become true.
-Read [NORTHSTAR.md](NORTHSTAR.md) before you propose a feature. If a change serves none of its goals, say so.
 
 ## The idea
 
@@ -51,9 +50,8 @@ The product is one skill, `skills/so-far/`. It must work alone when copied somew
 
 Outside the skill:
 
-- `examples/`: one project under way, one finished, seven tastes, and the answers for the reader test.
+- `examples/`: one project under way, one finished, an illustrative checkout project, and seven tastes.
 - `test/`: the tests.
-- `docs/story-so-far.md`: how the idea got here, what was dropped, and what is unproven.
 
 Name no AI product, model or tool inside the skill. Say what to do, not which tool to call.
 
