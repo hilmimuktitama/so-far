@@ -9,11 +9,13 @@
     "url": "https://github.com/hilmimuktitama/so-far.git"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=20"
   },
   "scripts": {
     "test": "node --test",
     "check:examples": "node skills/so-far/scripts/lens.mjs check examples/finished/tickets.json examples/finished/story.json && node skills/so-far/scripts/lens.mjs check examples/in-progress/tickets.json examples/in-progress/story.json && node skills/so-far/scripts/lens.mjs check examples/checkout/tickets.json examples/checkout/story.json",
-    "build:examples": "node skills/so-far/scripts/paragraph.mjs examples/finished/tickets.json examples/finished/story.json /tmp/so-far-finished-paragraph.html && node skills/so-far/scripts/paragraph.mjs examples/in-progress/tickets.json examples/in-progress/story.json /tmp/so-far-in-progress-paragraph.html && node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json /tmp/so-far-checkout-paragraph.html && node skills/so-far/scripts/lens.mjs view examples/in-progress/tickets.json examples/in-progress/story.json /tmp/so-far-in-progress-story.html"
+    "build:examples": "node skills/so-far/scripts/paragraph.mjs examples/finished/tickets.json examples/finished/story.json /tmp/so-far-finished-paragraph.html && node skills/so-far/scripts/paragraph.mjs examples/in-progress/tickets.json examples/in-progress/story.json /tmp/so-far-in-progress-paragraph.html && node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json /tmp/so-far-checkout-paragraph.html && node skills/so-far/scripts/lens.mjs view examples/in-progress/tickets.json examples/in-progress/story.json /tmp/so-far-in-progress-story.html",
+    "build:tastes": "node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json /tmp/so-far-kana.html examples/tastes/kana/taste.json && node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json /tmp/so-far-orbit.html examples/tastes/orbit/taste.json && node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json /tmp/so-far-city.html examples/tastes/worlds/city.json",
+    "verify": "npm test && npm run check:examples && npm run build:examples && npm run build:tastes"
   }
 }

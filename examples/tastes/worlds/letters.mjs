@@ -41,15 +41,17 @@ export function letters(gl) {
     place(step) {
       const rows = []
       for (const l of list) rows.push([l, l.el.getBoundingClientRect(), l.style ??= (s => ({ fontStyle: s.fontStyle, fontWeight: s.fontWeight, fontFamily: s.fontFamily, size: 0 }))(getComputedStyle(l.el))])
-      const sizes = new Map()
+      const sizes = new Map(), quiet = new Map()
       for (const [l, b, style] of rows) {
-        const s = l.el.parentElement; if (!sizes.has(s)) sizes.set(s, parseFloat(getComputedStyle(s).fontSize)); l.size = sizes.get(s)
+        const s = l.el.parentElement.parentElement ?? l.el.parentElement
+        if (!sizes.has(s)) { sizes.set(s, parseFloat(getComputedStyle(s).fontSize)); quiet.set(s, !!s.closest('.quiet')) }
+        l.size = sizes.get(s)
         // A story with more different letters than fit is still told: those letters stay ordinary text.
         if (l.cell === undefined && !(l.cell = cell(l.el.textContent, style))) l.el.style.color = sofar.colours.ink
-        const x = b.left, y = b.top + b.height / 2 + scrollY, k = l.x === null ? 1 : 1 - Math.exp(-step * 11)
-        l.x = l.x === null ? x : l.x + (x - l.x) * k; l.y = l.x === null || l.y === undefined ? y : l.y + (y - l.y) * k; l.wide = b.width
+        const x = b.left, y = b.top + b.height / 2 + scrollY, first = l.x === null, k = first ? 1 : 1 - Math.exp(-step * 11)
+        l.x = first ? x : l.x + (x - l.x) * k; l.y = first ? y : l.y + (y - l.y) * k; l.wide = b.width
         l.progress += (l.goal - l.progress) * (1 - Math.exp(-step * (2 + l.seed * 3))); l.hit *= Math.exp(-step * 3.5)
-        l.dim = (l.dim ?? 1) + ((l.el.closest('.quiet') ? .35 : 1) - (l.dim ?? 1)) * (1 - Math.exp(-step * 8))
+        l.dim = (l.dim ?? 1) + ((quiet.get(s) ? .35 : 1) - (l.dim ?? 1)) * (1 - Math.exp(-step * 8))
       }
     },
     // Nine numbers a letter: place, size, its cell, progress, touch, dim and a number of its own.

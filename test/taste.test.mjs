@@ -87,3 +87,89 @@ test('a wild taste may break every rule of a simple one, and the plain page behi
   const f = temp(t); f('a.js', ''); const own = { stop: '#0000ff', bold: 400, size: 9, width: 44 }; assert.ok(c(own)); assert.equal(c({ ...own, script: 'a.js' }), ''); assert.equal(c({ ...own, looks: { stop: '✋' } }), ''); assert.ok(c({ ...own, script: 'a.js', size: 'big' }).includes('"size" is a number'))
   const clear = plainTaste({ ...own, script: 'a.js' }); assert.deepEqual([clear.stop, clear.bold, clear.size, clear.width], [undefined, undefined, undefined, 44]); assert.equal(plainTaste(clear), clear)
   const h = page(story, L, '2026-01-01', { ...own, script: f('a.js') }), wild = h.indexOf(',WILD='); assert.ok(h.slice(wild).includes('--size:9;')); assert.ok(!h.slice(0, wild).includes('--size:9;') && h.slice(0, wild).includes('--width:44rem')) })
+
+test('house and project wild tastes merge cleanly with separate roots, and JS comments are not rewritten', t => {
+  const f = temp(t); execFileSync('mkdir', ['-p', f('house/lib'), f('proj')])
+  f('house/bg.png', 'png'); f('house/house.css', 'main{background:url(bg.png)}'); f('house/lib/util.js', 'export const ok = 1')
+  const house = f('house/taste.json', { style: 'house.css', imports: { util: 'lib/util.js' } })
+  f('proj/local.js', 'export const y = 2')
+  f('proj/app.mjs', "// import './local.js'\n/* from './local.js' */\nimport { ok } from 'util'; import { y } from './local.js'; console.log(ok + y)")
+  f('proj/taste.json', { script: 'app.mjs' })
+  const merged = openTaste(f('proj/story.json'), undefined, house)
+  const w = wildFiles(merged)
+  assert.equal(w.style.length, 1)
+  assert.ok(w.style[0].includes('data:image/png;base64,'))
+  const appEntry = Object.entries(w.imports).find(([k]) => k.endsWith('/app.mjs'))
+  const appSrc = Buffer.from(appEntry[1].split(',')[1], 'base64').toString()
+  assert.ok(appSrc.includes("// import './local.js'"))
+  assert.ok(appSrc.includes("/* from './local.js' */"))
+  assert.ok(appSrc.includes("from 'so-far/"))
+})
+
+test('taste security: JS import scanner handles URLs/templates/regexes, blocks hidden symlinks, prefix ../ escape, circular CSS, and merges imports', t => {
+  const f = temp(t); execFileSync('mkdir', ['-p', f('house/lib'), f('proj'), f('sec/.secretdir')])
+  f('house/lib/ok.js', 'export const ok = 1')
+  f('house/secret.js', 'export const leak = 1')
+  const house = f('house/taste.json', { imports: { 'hlib/': 'lib/' } })
+  f('proj/dep.js', 'export const dep = 2')
+  f('proj/app.mjs', [
+    "const u = 'https://example.com'; import { dep } from './dep.js'",
+    "const r = /https:\\/\\//; import { ok } from 'hlib/ok.js'",
+    "const tpl = `/* not a comment */ import { x } from './dep.js'`",
+    'console.log(u, r, tpl, dep, ok)'
+  ].join('\n'))
+  f('proj/taste.json', { script: 'app.mjs', imports: { extra: 'dep.js' } })
+  const merged = openTaste(f('proj/story.json'), undefined, house)
+  const w = wildFiles(merged)
+  const appSrc = Buffer.from(Object.entries(w.imports).find(([k]) => k.endsWith('/app.mjs'))[1].split(',')[1], 'base64').toString()
+  assert.ok(appSrc.includes("`/* not a comment */ import { x } from './dep.js'`"))
+  assert.equal((appSrc.match(/so-far\/\d+\//g) ?? []).length, 2)
+
+  // Prefix ../ sibling escape blocked
+  f('proj/escape.mjs', "import { leak } from 'hlib/../secret.js'; console.log(leak)")
+  f('proj/bad-esc.json', { script: 'escape.mjs' })
+  assert.throws(() => openTaste(f('proj/story.json'), f('proj/bad-esc.json'), house), /outside the folder/)
+
+  // Hidden-file symlink and hidden-dir symlink blocked
+  f('sec/.env', 'SECRET=1'); f('sec/.secretdir/x.js', 'SECRET=2')
+  symlinkSync(f('sec/.env'), f('sec/safe.js'))
+  symlinkSync(f('sec/.secretdir'), f('sec/pub'))
+  assert.throws(() => openTaste('x/story.json', f('sec/t1.json', { script: 'safe.js' }), 'none'), /hidden file/)
+  assert.throws(() => openTaste('x/story.json', f('sec/t2.json', { script: 'pub/x.js' }), 'none'), /hidden file/)
+
+  // Circular CSS @import throws cleanly instead of stack overflow
+  f('sec/c1.css', '@import "c2.css";'); f('sec/c2.css', '@import "c1.css";')
+  assert.throws(() => openTaste('x/story.json', f('sec/t3.json', { style: 'c1.css' }), 'none'), /loop/)
+
+  // Prototype keys rejected by checkTaste (top-level and looks)
+  assert.ok(c({ toString: 'x' }).includes('not a matter of taste'))
+  assert.ok(c({ looks: { toString: 'X' } }).includes('there is no state "toString"'))
+})
+
+test('taste security: quote breakout, {file} bypass, font weight type, symlink loop, base-uri, nested arrays', t => {
+  const f = temp(t); execFileSync('mkdir', ['-p', f('loop/sub'), f('q')])
+  const evilName = "x',alert(1),'.js"
+  f('q/' + evilName, 'export const v = 1')
+  f('q/app.mjs', "import { v } from 'alias'; console.log(v)")
+  f('q/taste.json', { script: 'app.mjs', imports: { alias: evilName } })
+  const qw = wildFiles(openTaste(f('q/story.json'), undefined, 'none'))
+  const qSrc = Buffer.from(Object.entries(qw.imports).find(([k]) => k.endsWith('/app.mjs'))[1].split(',')[1], 'base64').toString()
+  assert.ok(!qSrc.includes("',alert(1),'") && qSrc.includes('%27'))
+
+  assert.ok(c({ style: { file: '/etc/passwd' } }).includes('"style" names files'))
+  assert.ok(c({ files: [{ file: '/etc/passwd' }] }).includes('"files" names files'))
+  assert.ok(c({ font: 'MyFont', fontFiles: [{ file: 'a.woff2', weight: 400 }] }).includes('"fontFiles"'))
+  assert.ok(c({ paper: [['#ffffff']] }).includes('is a colour'))
+  assert.ok(c({ network: [['https://example.com']] }).includes('"network" is true'))
+  assert.ok(wildFiles({ looks: { stop: { before: 'a\rb\fc' } } }).style[0].includes('\\d '))
+
+  f('loop/sub/a.txt', 'ok')
+  symlinkSync(f('loop/sub'), f('loop/sub/back'))
+  f('loop/taste.json', { files: 'sub' })
+  assert.ok(openTaste(f('loop/story.json'), undefined, 'none').files.some(x => x.name === 'sub/a.txt'))
+  symlinkSync(f('q/' + evilName), f('q/.hidden_link.js'))
+  assert.throws(() => openTaste(f('q/story.json'), f('q/t4.json', { script: '.hidden_link.js' }), 'none'), /hidden file/)
+
+  assert.ok(page(story, L, '2026-01-01').includes("base-uri 'none'"))
+  assert.ok(page(story, L, '2026-01-01', { script: f('q/app.mjs') }).includes("base-uri 'none'"))
+})

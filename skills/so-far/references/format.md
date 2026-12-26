@@ -21,36 +21,89 @@
 - `history`: oldest first. The first entry is the day it was created. States: `todo`, `doing`, `review`, `done`, `dropped`. Work closed without being done (won't do, duplicate, invalid) is `dropped`.
 - `shipped`: the day the version that holds it came out. Leave it out if you do not know.
 - `unreleased`: `true` if it is done but only planned for a version that is not out. A problem whose fix is not out is still a problem.
-- `parent`: the epic it is in. `with`: set by the import when a finished ticket has no version of its own and went out with its epic. `shipped` is then the day of the epic.
-- `left`: epics it was moved out of, and when. Leave it out if none.
+- `parent`: the epic or parent item it belongs to. `with`: set by an import when a finished ticket has no version of its own and went out with its parent. `shipped` is then the day of the parent.
+- `left`: epics or scopes it was moved out of, and when. Leave it out if none.
 
 If the tracker gives no history, use the created date and the date it reached its current state. Tell the person that past days are less exact.
 
-### Jira
+### From any tracker (universal)
 
-Save search results that include the change history (`expand=changelog`) and these fields:
-`summary,description,status,resolution,created,updated,resolutiondate,fixVersions,assignee,parent`, and the field called "Epic Link" if the site has one (its id looks like `customfield_10014`). Get every page of results. To find what is inside an epic, try `parent = KEY` first, then `"Epic Link" = KEY`. Compare the number with what the epic page shows, if you can. Then, in the project folder:
+Each row needs a stable tracker key. If an import reports a missing key, map the source identifier before continuing. A boolean `closed` or `completed` supplies a state when the status is absent. An explicit current status takes precedence over older history. Pending deployment and `unreleased` take precedence over a planned release date.
+
+`so-far` does not depend on a specific tracker. Any issue tracker, Kanban board, database, spreadsheet, API or export (GitLab, Notion, Asana, Trello, Shortcut, ClickUp, YouTrack, Azure DevOps, Monday, Basecamp, custom internal tools, Jira, Linear, GitHub) works through `tickets.json`.
+
+**Use the least-friction read-only path available** (do not ask the person for a token file or manual export if an earlier step works):
+
+1. **Already-connected read access**: if the environment already has a read integration for the tracker, or an already-authenticated read-only CLI (for example `gh api`, `glab api`, or a Jira/Linear CLI), fetch the project's issues read-only and save them as JSON or `tickets.json`.
+2. **Built-in `auto` importers** (below): for GitHub, Jira, or Linear, pass `auto` — GitHub accepts repository and milestone URLs, Jira accepts epic URLs, and Linear takes a team key or project name. Public repositories and public Jira sites can work without credentials.
+3. **Any CSV or JSON export**: convert exports automatically, or write `tickets.json` directly:
+
+```sh
+node SKILL/scripts/lens.mjs from-csv export.csv [map.json]
+node SKILL/scripts/lens.mjs from-json export.json [map.json]
+```
+
+Both commands auto-detect common field names (`key`/`id`/`iid`/`number`, `title`/`summary`/`name`, `description`/`body`/`notes`/`task_content`, `status`/`state`/`column`/`list`, `assignee`/`owner`, `created`/`updated`/`closed`/`shipped`, Trello `lists`/`cards`, GraphQL `nodes`/`edges`, etc.) and common status words. Map every status to one of the five states (`todo`, `doing`, `review`, `done`, `dropped`) and preserve history and release facts where the tracker has them. Pass an optional `map.json` when a tracker uses custom column names or custom workflow stages:
+
+```json
+{
+  "fields": { "key": "id", "status": "stage.name", "assigned": "owner", "comments": "Comments" },
+  "states": { "Ready for QA": "review", "Won't Fix": "dropped" },
+  "urlPrefix": "https://tracker.example/items/",
+  "collected": "2026-02-20"
+}
+```
+
+Supported `fields` keys: `key`, `title`, `text`, `comments`, `status`, `resolution`, `assigned`, `labels`, `created`, `closed`, `updated`, `shipped`, `unreleased`, `url`, `parent`. Dot paths (such as `"stage.name"` or `"fields.System.AssignedTo.displayName"`) and literal dotted keys (such as `"System.State"`) both work. `collected` sets the `collected` date written to `tickets.json` (and fallback date for tickets lacking timestamps).
+
+4. **Check `tickets.json`** before writing `story.json`:
+
+```sh
+node SKILL/scripts/lens.mjs check-tickets tickets.json
+```
+
+### Optional built-in importers
+
+For trackers with richer changelog or release metadata, these read-only helpers are also included. All three accept `auto` to reuse existing credentials or public access without prompting:
+
+#### Jira
+
+Fetch an epic directly (public Jira like Apache works with no credentials; private Jira uses `JIRA_API_TOKEN` + optional `JIRA_EMAIL` for Cloud, or a token file):
+
+```sh
+node SKILL/scripts/jira.mjs get auto https://your-site.atlassian.net/browse/PROJ-1
+node SKILL/scripts/jira.mjs get auto https://your-site.atlassian.net PROJ-1
+node SKILL/scripts/jira.mjs list auto https://your-site.atlassian.net
+```
+
+You can also pass a JQL query instead of an epic key, or convert saved Jira search JSON files (`expand=changelog`) offline:
 
 ```sh
 node SKILL/scripts/lens.mjs from-jira https://your-site.atlassian.net search1.json search2.json
 ```
 
-It writes `tickets.json`. If a tool only shows you tickets and cannot save them, write `tickets.json` yourself in the shape above. New Jira sites return descriptions as nested objects. Turn those into plain text first.
+#### Linear
 
-### Linear
-
-If the person gives you a read-only API key, keep it in a file or in `LINEAR_API_KEY`, never in the chat or in a command. In the project folder:
+Keep any read-only API key in `LINEAR_API_KEY` or a file, never in the chat or in a command:
 
 ```sh
-node SKILL/scripts/linear.mjs list KEY_FILE
-node SKILL/scripts/linear.mjs get KEY_FILE "Team key or project name"
+node SKILL/scripts/linear.mjs list auto
+node SKILL/scripts/linear.mjs get auto "Team key or project name"
 ```
 
-Write `env` instead of `KEY_FILE` to use `LINEAR_API_KEY`. If you reach Linear another way, write `tickets.json` yourself. Linear does not know when work was released, so name the launch ticket in `release`. If there is none, ask the person what "out" means here.
+Pass a key file path instead of `auto` (or `env`) if the key is in a file. Linear does not know when work was released, so name the launch ticket in `release`, or ask the person what "out" means here.
 
-### Trello and others
+#### GitHub
 
-There is no import. Write `tickets.json` yourself through whatever access you have. In Trello, a list is a state and card activity is the history. Ask the person what each list means if the name does not say.
+Pass `auto` (reuses `GITHUB_TOKEN`, `GH_TOKEN`, or an already-logged-in `gh` CLI, and falls back to public access), `none` (public only), `env`, or a token file path. Accepts `owner/repo` or a full GitHub repo/milestone URL:
+
+```sh
+node SKILL/scripts/github.mjs list auto owner/repo
+node SKILL/scripts/github.mjs get auto https://github.com/owner/repo/milestone/5
+node SKILL/scripts/github.mjs get auto owner/repo --milestone "Milestone name"
+```
+
+You can also filter with `--label "Label name"`, or convert saved GitHub API JSON files offline with `node SKILL/scripts/github.mjs from-json issues.json --releases releases.json`. Published GitHub releases matching a milestone (or naming `#123` in release notes) set `shipped`; otherwise name the release issue in `release`.
 
 ## design.md
 
@@ -110,9 +163,9 @@ Leave out any field you do not need.
 | Field | Meaning |
 |---|---|
 | `closes` | The epic, if it should be compared with the story. It must be in `tickets.json` too |
-| `release` | Tickets that put the work in people's hands. Without them, `shipped` dates decide |
+| `release` | Name only launch tickets whose completion means people have access. They supply missing release dates, but a feature marked `unreleased` or dated in the future still waits. Without launch tickets, `shipped` dates decide |
 | `promises` | Every promise the project made, and the `text` of the reason that carries it. Several can share one reason. Third, the ticket in its `makes` that delivers it, or a list of them. Leave it out if no ticket does. `check` refuses a promise that no reason carries |
-| `design` | Every heading in `design.md`, with the promise it makes, or `not: ` and why it promises nothing. A heading also speaks for the headings below it, so use `not:` high up only if nothing below promises anything |
+| `design` | Every heading in `design.md`, with the promise it makes, or `not: ` and why it promises nothing. A top-level document title takes `not: document title`. A heading also speaks for the headings below it, so use `not:` high up only if nothing below promises anything (or map each child heading directly) |
 | `text` | One sentence of the paragraph, with its punctuation. In a reason, a short phrase that also makes sense alone |
 | `scene` | `true` for a sentence that only sets the scene. It has no reasons. At most 2 |
 | `more` | The next thing a curious colleague would ask, in one sentence of at most 30 words. Read when the sentence is opened |

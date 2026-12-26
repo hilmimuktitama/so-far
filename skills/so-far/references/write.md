@@ -1,6 +1,13 @@
 # Write a story
 
-1. **Get the tickets** into `tickets.json`, and the design or product document into `design.md`, with its headings. See `format.md`. Include the epic itself.
+1. **Get the tickets** into `tickets.json` using the least-friction read-only path in `format.md` (existing connected read integration or logged-in CLI first, then `github.mjs`/`jira.mjs`/`linear.mjs` with `auto`, then CSV/JSON export). Save the design or product document into `design.md`, with its headings, if one is reachable — do not stall if there is none; build the story from the tickets and note that `design.md` was missing. Include the parent/epic item if there is one, then run:
+
+   ```sh
+   node SKILL/scripts/lens.mjs check-tickets tickets.json
+   node SKILL/scripts/lens.mjs inspect tickets.json
+   ```
+
+   `inspect` gives you a compact digest of open, done, and dropped tickets (including unassigned, blocked, and post-ship updates) so you can scan long exports quickly.
 2. **Look wider than the epic.** Read the design. Then search the tracker for the feature's name, its commands and its screens. You are looking for work that was moved out, follow-up epics and problems reported later. Add those that matter.
 3. **Find the promises.** Take them from what the project told its users it would do, not from the ticket titles.
    Go through the design one section at a time and write each promise in `promises`, as if finished, in words a user of the product would recognise. Do this before you write the paragraph. Then give every heading of the design its promise in `design`, or `not: ` and why. Include the promises that have no ticket, and the quiet ones that are easy to miss: limits, permissions, moving or repairing things, seeing what goes on, upgrades, and being ready for real use.
@@ -25,11 +32,12 @@
    ```sh
    node SKILL/scripts/lens.mjs check tickets.json story.json
    node SKILL/scripts/paragraph.mjs tickets.json story.json
+   node SKILL/scripts/lens.mjs brief tickets.json story.json
    ```
 
-   Only if the person wants every reason and ticket on one page: `node SKILL/scripts/lens.mjs view tickets.json story.json`.
+   Only if the person wants every reason and ticket on one page: `node SKILL/scripts/lens.mjs view tickets.json story.json [out.html]` (writes `story.html` by default).
 
-10. **Read the result against the product.** For each bold sentence, find something that shows it holds: the release notes, the documentation, or trying it. The owner's word alone is not enough. A release date in the tracker shows that it shipped, not that it works. If that is all you had, say so in one line.
+10. **Read the result against the product.** For each bold sentence, find something that shows it holds: the release notes, the documentation, or trying it. The owner's word alone is not enough. A release date in the tracker shows that it shipped, not that it works. If that is all you had, include it in the single evidence note.
 
 ## The paragraph
 
@@ -37,12 +45,12 @@ Write it the way a good colleague explains a project to someone who just joined:
 
 - **Start with the problem**, in one factual sentence: what was hard or missing before. Mark it `"scene": true`. Take it from the design's own reasons for the project. Leave it out if you have no source for it.
 - **Then what the project does about it**, then what that lets people do, then what else it covers. Put the most important thing first.
-- **Connect the sentences** with ordinary words: now, if, so, also, because. Each one should answer the question the last one raises.
+- Follow what the person does next. Instead of repeating “They can also”, connect the actions directly. “Customers download receipts from past orders. If they need a copy elsewhere, they can email it.”
 - **Say who does what.** Use the real names of things a newcomer would know, and real roles: operators, customers, shops. Name the product.
 - Use everyday verbs and exact facts: "one command", "twice the expected traffic", "Spanish and Portuguese".
 - **No literary effects.** No invented scenes, characters, weather or nights. No suspense, metaphors, moods, slogans or clever endings. No praise such as "seamless".
 - No ticket numbers, team names, internal names or unexplained abbreviations.
-- At most 7 sentences and 100 words. Join promises that belong together. A joined sentence is only as true as its weakest part, so keep promises apart if one is done and the other is far away.
+- For a small project, aim for two or three short sentences. At most 7 sentences and 100 words. Join promises that belong together. A joined sentence is only as true as its weakest part, so keep promises apart if one is done and the other is far away.
 - Tell it as if everything is finished. The weight says what is not. Never write "soon", "will" or "partly".
 
 A list, with nothing holding it together:

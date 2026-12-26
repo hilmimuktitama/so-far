@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { page as paragraph } from '../skills/so-far/scripts/paragraph.mjs'
-import { progress, check as strict, fromJira, reopened, page, moments, closed, questions, toDesign, headingsOf } from '../skills/so-far/scripts/lens.mjs'
+import { progress, check as strict, fromJira, reopened, page, moments, closed, questions, toDesign, headingsOf, brief, formatBrief, inspectTickets } from '../skills/so-far/scripts/lens.mjs'
 const check = (s, l, b) => strict({ promises: [['p', 'r']], ...s }, l, b)
 const T = { G: { key: 'G', title: 'g', text: 'plumbing only', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-05', 'done']] }, M: { key: 'M', title: 'm', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-06', 'doing'], ['2026-01-08', 'done'], ['2026-01-10', 'todo']] }, R: { key: 'R', title: 'r', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-09', 'done']] }, X: { key: 'X', title: 'x', text: '', url: 'u', history: [['2026-01-01', 'dropped']] } }
 const at = (r, d, rel = ['R']) => progress(r, T, rel, d).level
@@ -171,4 +171,164 @@ test('all examples pass check and match expected states', async () => {
   assert.ok(coFrame.some(s => s.level === 4 && s.r.every(r => !r.tone) && s.r.some(r => r.known)))
   assert.ok(coFrame.some(s => s.level < 4 && s.r.some(r => r.tone === 'stop')))
   assert.ok(coFrame.some(s => s.level < 4 && s.r.some(r => r.gap)))
+})
+
+test('check rejects overlapping reason/aside, duplicate ticket keys, bad history, and malformed tuples', () => {
+  const s = { title: 't', promises: [['p', 'r']], sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['S', 'S'], stuck: ['bad'], risk: ['bad'], quotes: ['bad'] }] }], aside: { S: 'duplicate' } }
+  const errs = strict(s, [F.S, { key: 'BAD1', title: 'b1', text: '', url: 'u', history: [] }, { key: 'BAD2', title: 'b2', text: '', url: 'u', history: [['2026-02-05', 'done'], ['2026-01-01', 'todo']] }, { key: 'BAD3', title: 'b3', text: '', url: 'u', history: [['not-a-date', 'todo']] }]).join('\n')
+  assert.ok(errs.includes('listed more than once in "makes"'))
+  assert.ok(errs.includes('already under a reason'))
+  assert.ok(errs.includes('BAD1: history needs at least one'))
+  assert.ok(errs.includes('BAD2: history is out of order'))
+  assert.ok(errs.includes('BAD3: invalid date'))
+  assert.ok(errs.includes('each "stuck" entry needs'))
+  assert.ok(errs.includes('each "risk" entry needs'))
+  assert.ok(errs.includes('each "quotes" entry needs'))
+})
+
+test('questions flags all-dropped makes and escapes regex characters in keys', () => {
+  const special = { key: 'A+B-1', title: 's', text: '', url: 'u', shipped: '2026-01-10', history: [['2026-01-01', 'done']] }
+  const other = { key: 'O-1', title: 'other', text: 'mentions A+B-1 here', url: 'u', history: [['2026-01-02', 'todo']] }
+  const s = { title: 't', promises: [['p1', 'r1'], ['p2', 'r2']], sentences: [{ text: 'a', because: [{ text: 'r1', counts: 'c', makes: ['A+B-1'] }] }, { text: 'b', because: [{ text: 'r2', counts: 'c', makes: ['X'] }] }], aside: { 'O-1': 'misc' } }
+  const q = questions(s, [special, other, F.X], '2026-02-01').join('\n')
+  assert.ok(q.includes('only points to dropped tickets'))
+})
+
+test('Jira: ADF tables, status badges, emoji and dates flatten cleanly for quotes', () => {
+  const adf = {
+    type: 'doc',
+    content: [
+      { type: 'table', content: [{ type: 'tableRow', content: [{ type: 'tableHeader', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Flow' }] }] }, { type: 'tableHeader', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'State' }] }] }] }, { type: 'tableRow', content: [{ type: 'tableCell', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Express' }] }] }, { type: 'tableCell', content: [{ type: 'paragraph', content: [{ type: 'status', attrs: { text: 'BLOCKED' } }, { type: 'text', text: ' ' }, { type: 'date', attrs: { timestamp: String(Date.UTC(2026, 1, 10)) } }] }] }] }] }
+    ]
+  }
+  const [t] = fromJira({ issues: [{ key: 'T-1', fields: { summary: 't', description: adf, status: { name: 'Open', statusCategory: { key: 'new' } }, created: '2026-01-01T00:00:00Z', updated: '2026-01-02T00:00:00Z' } }] }, 'https://example.invalid')
+  assert.ok(t.text.includes('Flow | State'))
+  assert.ok(t.text.includes('Express | BLOCKED 2026-02-10'))
+})
+
+test('brief computes deterministic bold markdown, attention fallback for breaks, and refresh diffs', () => {
+  const Bopen = { ...F.B, key: 'B1', title: 'Checkout returns 500 for everyone', text: 'fails every time', history: [['2026-01-22', 'todo']] }
+  const S2 = { ...F.S, key: 'S2', shipped: '2026-01-25', history: [['2026-01-12', 'todo'], ['2026-01-24', 'done']] }
+  const story1 = {
+    title: 't',
+    sentences: [
+      { text: 'Before it was slow.', scene: true },
+      { text: 'Users can pay fast.', because: [{ text: 'r1', counts: 'c', makes: ['S'] }] },
+      { text: 'Users get receipts.', because: [{ text: 'r2', counts: 'c', makes: ['S2'], missing: 'a ticket for PDF', gap: 'PDF receipts' }] }
+    ]
+  }
+  const story2 = {
+    title: 't',
+    sentences: [
+      { text: 'Before it was slow.', scene: true },
+      { text: 'Users can pay fast.', because: [{ text: 'r1', counts: 'c', makes: ['S'], breaks: ['B1'], quotes: [['B1', 'fails every time']] }] },
+      { text: 'Users get receipts.', because: [{ text: 'r2', counts: 'c', makes: ['S2'] }] }
+    ]
+  }
+  const b = brief(story2, [F.S, S2, Bopen], '2026-01-26', { story: story1, list: [F.S, S2], day: '2026-01-21' })
+  assert.equal(b.paragraph, '*Before it was slow.* Users can pay fast. **Users get receipts.**')
+  assert.deepEqual(b.attention.stopped, ['Checkout returns 500 for everyone'])
+  assert.deepEqual(b.changes.becameUsable, ['Users get receipts.'])
+  assert.equal(b.changes.lostUsable[0].text, 'Users can pay fast.')
+  assert.deepEqual(b.changes.clearedGaps, ['PDF receipts'])
+  const txt = formatBrief(b)
+  assert.ok(txt.startsWith('AI can make mistakes.'))
+  assert.ok(txt.includes('*As of 26 January 2026. Bold shows what’s available.*'))
+  assert.ok(txt.includes('New blocker — Checkout returns 500 for everyone.'))
+  assert.ok(txt.includes('Now available — Users get receipts.'))
+  assert.ok(txt.includes('No longer confirmed — Users can pay fast.'))
+  assert.ok(txt.includes('Now covered — PDF receipts.'))
+  assert.equal(txt.split('Checkout returns 500 for everyone').length, 2)
+})
+
+test('inspectTickets and questions surface unassigned, blocked, and post-ship updates cleanly', () => {
+  const list = [
+    { key: 'T-1', title: 'Shipped feature', text: 'works', url: 'https://ex/1', assigned: true, shipped: '2026-01-10', updated: '2026-01-12', history: [['2026-01-01', 'todo'], ['2026-01-05', 'done']] },
+    { key: 'T-2', title: 'Blocked bug', text: '```js\nconst x = 1\n```\nNeeds review.', status: 'Blocked', url: 'https://ex/2', assigned: false, history: [['2026-01-06', 'doing']] },
+    { key: 'T-3', title: 'Future ticket', text: 'later', status: 'Open', url: 'https://ex/3', assigned: false, history: [['2026-02-01', 'todo']] }
+  ]
+  const digest = inspectTickets(list, '2026-01-15')
+  assert.ok(digest.includes('Blocked open (1): T-2'))
+  assert.ok(digest.includes('Updated after closed/shipped date (1)'))
+  assert.ok(digest.includes('Unassigned open (1): T-2'))
+  assert.ok(!digest.includes('T-3'))
+  const s = { title: 't', promises: [['p', 'r', 'T-1']], sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['T-1'], trouble: ['T-2'] }] }] }
+  assert.ok(questions(s, list, '2026-01-15').join('\n').includes('Updated after its shipped date'))
+})
+
+test('hardening: prototype keys, malformed types, Jira/Linear edge cases, CSP, and brief diffs', async () => {
+  const badStory = { title: 't', status: 'done', promises: [['p', 'r']], design: 'oops', aside: 'oops', sentences: [{ text: 123, status: 'done', because: [{ text: 'r', counts: 'c', makes: ['S', 'toString'], groundwork: ['S'], breaks: ['B'], trouble: ['B'], stuck: [['S', '   ']], quotes: [['B', '']] }] }] }
+  const errs = strict(badStory, [F.S, F.B]).join('\n')
+  for (const x of ['"status" is not', '"design" must be an object', '"aside" must be an object', 'needs text and at least one reason', 'there is no ticket toString', 'cannot be in both "makes" and "groundwork"', 'cannot be in both "breaks" and "trouble"', 'say what is stuck', 'quote the part of B']) assert.ok(errs.includes(x), x)
+  assert.ok(strict({ title: 't', promises: [['p', 'r']], gone: [{ text: 123, until: 'bad-date', why: 'x' }], sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['S'] }] }] }, [F.S]).join('\n').includes('earlier wording needs text'))
+
+  // Jira: API error, Working as Intended + Won't Do, preserves doing date & reopened ticket ignores stale resolutiondate, bad ADF date safe
+  assert.throws(() => fromJira({ errorMessages: ['Unauthorized'] }, 'https://ex'), /API error/)
+  const [jt, jHist, jReopen] = fromJira({
+    issues: [
+      { key: 'J-1', fields: { summary: 'x', status: { name: 'Done', statusCategory: { key: 'done' } }, resolution: { name: 'Working as Intended' }, created: '2026-01-01T00:00:00Z', description: { type: 'doc', content: [{ type: 'date', attrs: { timestamp: true } }] } } },
+      { key: 'APP-5', fields: { summary: 'Flow', status: { name: 'Done', statusCategory: { key: 'done' } }, created: '2026-02-01T00:00:00Z', resolutiondate: '2026-02-12T00:00:00Z' }, changelog: { histories: [{ created: '2026-02-05T00:00:00Z', items: [{ field: 'status', toString: 'In Progress' }] }] } },
+      { key: 'APP-6', fields: { summary: 'Reopen', status: { name: 'In Progress', statusCategory: { key: 'indeterminate' } }, created: '2026-02-01T00:00:00Z', resolutiondate: '2026-02-05T00:00:00Z', updated: '2026-02-12T00:00:00Z' }, changelog: { histories: [{ created: '2026-02-05T00:00:00Z', items: [{ field: 'status', toString: 'Done' }] }, { created: '2026-02-10T00:00:00Z', items: [{ field: 'status', toString: 'Open' }] }] } }
+    ]
+  }, 'javascript:alert(1)')
+  assert.equal(jt.url, '')
+  assert.equal(jt.history.at(-1)[1], 'dropped')
+  assert.ok(!jt.text.includes('1970-01-01'))
+  assert.deepEqual(jHist.history, [['2026-02-01', 'todo'], ['2026-02-05', 'doing'], ['2026-02-12', 'done']])
+  assert.deepEqual(jReopen.history, [['2026-02-01', 'todo'], ['2026-02-05', 'done'], ['2026-02-10', 'todo'], ['2026-02-12', 'doing']])
+
+  const { fromLinear } = await import('../skills/so-far/scripts/linear.mjs')
+  const [l1, l2] = fromLinear([
+    { identifier: 'L-1', url: 'https://linear.app/1', title: 'Not in QA', state: { name: 'Not-in-QA', type: 'started' }, createdAt: '2026-01-01T0' },
+    { identifier: 'L-2', url: 'https://linear.app/2', title: 'Done then touched', state: { name: 'Done', type: 'completed' }, createdAt: '2026-01-01T0', completedAt: '2026-01-05T0', updatedAt: '2026-01-09T0' }
+  ])
+  assert.equal(l1.history.at(-1)[1], 'doing')
+  assert.equal(l2.updated, '2026-01-09')
+
+  // questions() matches GitHub #12 mentions; brief() handles removed tickets & broken key line; view emits CSP
+  const gh1 = { key: '#12', title: 'ship', text: '', url: 'https://ex/12', shipped: '2026-01-10', history: [['2026-01-01', 'done']] }
+  const gh2 = { key: '#13', title: 'bug', text: 'Followup to #12 breaks login', url: 'https://ex/13', history: [['2026-01-11', 'todo']] }
+  assert.ok(questions({ title: 't', promises: [['p', 'r']], sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['#12'] }] }], aside: { '#13': 'misc' } }, [gh1, gh2], '2026-01-15').join('\n').includes('#13 bug is open and mentions #12'))
+  const b = brief({ title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['S'], trouble: ['B'], risk: [['B', 'bad risk']], quotes: [['B', 'b']] }] }] }, [F.S, { ...F.B, history: [['2026-01-22', 'todo']] }], '2026-01-23', { story: { title: 't', sentences: [{ text: 'a', because: [{ text: 'r', counts: 'c', makes: ['REMOVED'] }] }] } })
+  assert.deepEqual(b.changes.newRisk, ['bad risk'])
+  assert.ok(formatBrief({ day: '', paragraph: 'Broken.', usable: 0, total: 1, sentences: [{ scene: false, level: 2, reasons: [{ word: 'broken' }] }], attention: { stopped: ['bug'], risk: [], gaps: [] } }).includes('*No features are available yet.*'))
+  const viewHtml = page({ title: 't', sentences: [], aside: {} }, [{ ...F.S, url: 'javascript:alert(1)' }], '2026-01-20')
+  assert.ok(viewHtml.includes('Content-Security-Policy') && !viewHtml.includes('javascript:alert(1)'))
+})
+
+test('a launch supplies missing dates but cannot override a feature release constraint', () => {
+  const level = (feature, release = ['R']) => progress({ makes: ['G'] }, { ...T, G: { ...T.G, ...feature } }, release, '2026-01-10').level
+  assert.equal(level({}), 4)
+  assert.equal(level({ unreleased: true }), 3)
+  assert.equal(level({ shipped: '2026-01-11' }), 3)
+  assert.equal(level({ shipped: '2026-01-09', unreleased: true }, []), 3)
+})
+
+test('Jira pending work stays plain even with a completed launch and an old version', () => {
+  const issue = (name, fixVersions) => fromJira({ issues: [{ key: 'A', fields: {
+    created: '2026-01-01', status: { name, statusCategory: { key: 'done' } }, fixVersions
+  } }] })[0]
+  for (const versions of [undefined, [{ released: true, releaseDate: '2026-01-04' }]]) {
+    const A = issue('Done - Pending Deploy', versions)
+    assert.ok(A.unreleased && !A.shipped)
+    assert.equal(progress({ makes: ['A'] }, { ...T, A }, ['R'], '2026-01-10').word, 'built')
+  }
+  assert.equal(issue('Done - Pending QA').history.at(-1)[1], 'review')
+})
+
+test('Jira preserves a same-day completion when the current status is open', () => {
+  const day = '2026-01-05'
+  const [ticket] = fromJira({ issues: [{ key: 'A-1', fields: {
+    created: '2026-01-01', updated: day, status: { name: 'Open', statusCategory: { key: 'new' } }
+  }, changelog: { histories: [{ created: day, items: [{ field: 'status', toString: 'Done' }] }] } }] })
+  assert.deepEqual(ticket.history.slice(-2), [[day, 'done'], [day, 'todo']])
+  assert.equal(reopened(ticket, day), true)
+})
+
+test('quiet briefs end with the date and distinguish built from released', () => {
+  const story = { sentences: [{ text: 'People can share a file.', because: [{ makes: ['R'] }] }] }
+  const b = brief(story, [T.R], '2026-01-10')
+  assert.equal(formatBrief(b), 'AI can make mistakes.\n\nPeople can share a file.\n\n*As of 10 January 2026. Some features are built. Release is unconfirmed.*')
+  const unchanged = brief(story, [T.R], b.day, { story, day: b.day })
+  assert.match(formatBrief(unchanged), /No change in availability, blockers, risks or gaps\.$/)
 })

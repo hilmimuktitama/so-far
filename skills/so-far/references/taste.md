@@ -153,7 +153,7 @@ sofar.on('day', e => { for (const s of e.sentences) if (!s.scene && !s.works) so
 sofar.on('open', e => e.el.querySelectorAll('.letter').forEach(l => { l.style.transition = 'rotate .6s'; l.style.rotate = '0deg' }))
 ```
 
-Seven examples are in `examples/tastes` of the repository. In `signs`, no state has a colour of its own: a black marker, a hand, a wavy line and a ghost say it all. In `loud`, what works is huge and the rest grows step by step, with CSS alone. In `kana`, what does not work yet is written in Japanese characters, and each letter turns over in 3D when it is touched. In `orbit`, each sentence is a planet: solid if it works, glass if it does not. In `islands`, made with a 3D library from the internet, each sentence is an island that grows with its progress, and the lights go on when it works. In `worlds`, the letters themselves become things, in any font: `balloons` that fill with progress and `city` blocks that light up. Its `letters.mjs` turns live text into 3D shapes while the real text stays clickable; copy it for looks of that kind.
+Ideas you can build range from subtle to fully interactive: a book or terminal typography look, symbol-only marks with no colour, CSS-only scale that grows step by step, 3D flipping characters on touch, planets in orbit, 3D islands, or 3D shapes built from live clickable text.
 
 Good to know:
 

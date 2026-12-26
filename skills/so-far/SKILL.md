@@ -1,6 +1,6 @@
 ---
 name: so-far
-description: Turns a project in Jira, Linear, Trello (via manual tickets.json) or any tracker into a short story, one paragraph long, whose sentences are bold only when people can use them today, with the reasons, gaps and known problems underneath. Use when someone wants to see a project as a story, asks what is really done, usable or missing in an epic or project, wants to replace a status update, or asks to refresh an earlier so-far story. Works for finished projects and work in progress.
+description: Turns a project from any tracker, board, roadmap or export (Jira, Linear, GitHub, GitLab, Notion, Asana, Trello, Shortcut, Azure DevOps, CSV/JSON, or custom) into a short story, one paragraph long, whose sentences are bold only when people can use them today, with the reasons, gaps and known problems underneath. Use when someone wants to see a project as a story, asks what is really done, usable or missing in an epic or project, wants to replace a status update, or asks to refresh an earlier so-far story. Works for finished projects and work in progress.
 ---
 
 # so-far
@@ -9,7 +9,7 @@ This is for a person with far too much to read. You read the hundred tickets so 
 
 You read the tracker, find what the project promised, and explain it in one short paragraph, the way a good colleague would. You also decide which tickets make each promise true. The scripts decide how true it is. You never write a status, a percentage or an opinion about how it is going.
 
-Needs Node 22 or newer. Nothing to install. In the commands, `SKILL` stands for the full path of the folder this file is in, starting from `/` or the drive. You run them from the project's folder, so a relative path does not work.
+Needs Node 20 or newer. Nothing to install. In the commands, `SKILL` stands for the full path of the folder this file is in, starting from `/` or the drive. You run them from the project's folder, so a relative path does not work.
 
 ## Rules
 
@@ -19,6 +19,7 @@ Needs Node 22 or newer. Nothing to install. In the commands, `SKILL` stands for 
 4. Never narrow a promise to make it bold.
 5. It reads as one connected explanation. Not a list of statements, and not literature.
 6. Keep all files on this machine. Ask before you publish, commit or send any of them.
+7. Use read access you already have first (a connected tracker integration, an already-logged-in read-only CLI, a public URL, or `auto` auth in the scripts). Only ask the person for an export or read-only token if nothing can reach the tracker. Never stall on a missing `design.md` or missing release date: build the story from what you can read and note what was missing at the end.
 
 ## Pick the job
 
@@ -43,11 +44,10 @@ Use the folder the person names. Otherwise make `so-far/<epic or project>/` in t
 
 ## Finish
 
-Your whole answer fits on one screen:
+For a new story, run `node SKILL/scripts/lens.mjs brief tickets.json story.json`. Start with its exact output, including the warning, emphasis and date. For refreshes, follow `references/refresh.md`.
 
-1. The paragraph as text, with the sentences that work today in bold.
-2. One or two lines on what needs their attention: what is stuck, what nobody is on, or a problem that took the bold away. If nothing does, say so.
-3. At most two questions, only where their answer would change the paragraph. Include anything important you could not read or check.
-4. Where to open `paragraph.html`.
+- Add one short note only for evidence the reader needs. Combine limits, for example “Based on tracker dates alone. I couldn’t check the design or try the feature.” Mention approximate history only if it affects the answer.
+- Ask one specific question only if it could change the story. Skip anything the brief already says.
+- End with a link labelled “Open the story” to `paragraph.html`. If links are unavailable, give its path.
 
-No ticket numbers, counts, tables, method or list of what you did. If they ask why, open the detail for that one sentence. They own the paragraph and can change any of it.
+Keep it to one screen. Leave out the process, counts, ticket numbers and extra headings. Details wait until asked.

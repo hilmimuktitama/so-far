@@ -4,28 +4,33 @@
 //   paragraph.mjs <tickets.json> <story.json> [out.html] [taste.json]
 import { realpathSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { stateOn, over, progress, sentence, closed, check, open } from './lens.mjs'
+import { stateOn, over, progress, sentence, closed, check, open, safeUrl, groupBy } from './lens.mjs'
 import { openTaste, plainTaste, tasteStyle, wildFiles } from './taste.mjs'
 import { AFTER, BEFORE, isWild, POLICY, seal } from './wild.mjs'
 
 export function data(S, L, today) {
-  const T = Object.fromEntries(L.map(t => [t.key, t])), shut = closed(S, T, today), P = (r, d) => progress(r, T, S.release ?? [], d)
-  const every = [...new Set(L.flatMap(t => [...t.history.map(h => h[0]), t.shipped]))].filter(d => d && d <= today).sort()
+  const T = Object.create(null); for (const t of L) if (t?.key) T[t.key] = t
+  const every = [...new Set(L.flatMap(t => [...t.history.map(h => h[0]), t.shipped]))].filter(d => d && (!today || d <= today)).sort()
+  const asOf = today || every.at(-1) || new Date().toLocaleDateString('sv')
+  const shut = closed(S, T, asOf), P = (r, d) => progress(r, T, S.release ?? [], d), uniq = l => [...new Set(l)]
   const since = (r, d) => { let at = null; for (const x of every) if (x <= d) { if (P(r, x).level < 4) at = null; else at ??= x } return at }
   // gap: the agent found that nobody is on it, or no ticket existed yet on that day.
   // tone: "stop" when something blocks it or breaks it, "care" when something could go wrong. Worked out here from open tickets, never stated by the agent.
-  const reason = (r, d) => { const { level, word, trouble, broken } = P(r, d), live = k => stateOn(T[k], d) && !over(T[k], d), named = l => (r.risk ?? []).filter(([k]) => l?.includes(k) && live(k)).map(([, name]) => name)
-    const stuck = (r.stuck ?? []).filter(([k]) => live(k)).map(([, name]) => name), broke = named(r.breaks), risk = named(r.trouble); return { level, word, stuck, broke, risk, tone: stuck.length || (r.breaks ?? []).some(live) ? 'stop' : risk.length ? 'care' : '', ...(level === 4 && { since: since(r, d) }),
+  const reason = (r, d) => { const { level, word, trouble, broken } = P(r, d), live = k => Object.hasOwn(T, k) && stateOn(T[k], d) && !over(T[k], d), riskMap = new Map(r.risk ?? [])
+    const stuck = uniq((r.stuck ?? []).filter(([k]) => live(k)).map(([, name]) => name)), broke = uniq((r.breaks ?? []).filter(live).map(k => riskMap.get(k) ?? (T[k].title || k))), risk = uniq((r.risk ?? []).filter(([k]) => r.trouble?.includes(k) && !r.breaks?.includes(k) && live(k)).map(([, name]) => name))
+    const named = new Set([...(r.breaks ?? []), ...(r.risk ?? []).map(([k]) => k)].filter(live))
+    const other = (r.trouble ?? []).filter(k => live(k) && !named.has(k)).length
+    return { level, word, stuck, broke, risk, other, tone: stuck.length || broke.length ? 'stop' : risk.length ? 'care' : '', ...(level === 4 && { since: since(r, d) }),
     gap: r.missing || word === 'no ticket yet' ? r.gap ?? r.text : null,
     known: !!(trouble || broken || (r.limit && level === 4)) } }
   const look = d => S.sentences.map(s => s.scene ? { scene: true } : { level: sentence(s, T, S.release ?? [], d), r: s.because.map(r => reason(r, d)) })
-  const days = [...new Set([every[0], ...every.filter((d, i) => i && JSON.stringify(look(d)) !== JSON.stringify(look(every[i - 1]))), shut, today])].filter(Boolean).sort()
-  const link = k => ({ k, t: T[k].title, u: T[k].url, history: T[k].history, shipped: T[k].shipped, unreleased: T[k].unreleased })
+  const days = [...new Set([every[0], ...every.filter((d, i) => i && JSON.stringify(look(d)) !== JSON.stringify(look(every[i - 1]))), shut, asOf])].filter(Boolean).sort()
+  const link = k => ({ k, t: T[k].title, u: safeUrl(T[k].url), history: T[k].history, shipped: T[k].shipped, unreleased: T[k].unreleased })
   // How much is finished underneath. Not part of what decides the days, or every closed ticket would become one.
   const count = d => S.sentences.map(s => (s.because ?? []).map(r => { const { done, of } = P(r, d); return { done, of } }))
   return { title: S.title, shut, frames: days.map(d => { const n = count(d); return { d, s: look(d).map((s, i) => s.scene ? s : { ...s, r: s.r.map((r, j) => ({ ...r, ...n[i][j] })) }) } }),
     s: S.sentences.map(s => ({ t: s.text, was: s.was ?? [], r: (s.because ?? []).map(r => ({ t: r.text, more: r.more, counts: r.counts, limit: r.limit, quotes: r.quotes ?? [], makes: (r.makes ?? []).map(link), ground: (r.groundwork ?? []).map(link), problems: [...r.breaks ?? [], ...r.trouble ?? []].map(link) })) })),
-    gone: S.gone ?? [], aside: Object.entries(Object.groupBy(Object.entries(S.aside ?? {}), ([, why]) => why)).map(([why, l]) => ({ why, l: l.map(([k]) => link(k)) })) }
+    gone: S.gone ?? [], aside: Object.entries(groupBy(Object.entries(S.aside ?? {}), ([, why]) => why)).map(([why, l]) => ({ why, l: l.map(([k]) => link(k)) })) }
 }
 
 const PAGE = () => {
@@ -39,7 +44,7 @@ const PAGE = () => {
   let busy = Promise.resolve(), seq = 0
   // Next to a wild taste the page is sealed, and the page around it opens the tickets and remembers the place.
   const sealed = window.name.startsWith('so-far') && parent !== window
-  if (sealed) addEventListener('click', v => { const a = v.target.closest?.('a[href]'); if (a && !/^(#|blob:|data:)/i.test(a.getAttribute('href'))) { v.preventDefault(); parent.postMessage({ link: a.getAttribute('href') }, '*') } })
+  if (sealed) addEventListener('click', v => { const a = v.target.closest?.('a[href]'); if (a && !/^(#|blob:)/i.test(a.getAttribute('href'))) { v.preventDefault(); parent.postMessage({ link: a.getAttribute('href') }, '*') } })
   const fade = (l, a, b, ms) => Promise.all(l.map(e => { const from = a ?? +getComputedStyle(e).opacity, to = b ?? +getComputedStyle(e).opacity; return e.animate([{ opacity: from }, { opacity: to }], { duration: still.matches ? 0 : ms, easing: 'ease', fill: 'both' }).finished.catch(() => {}) }))
   const follow = e => { const l = []; for (let x = e; x && x.id !== 'read'; x = x.parentElement) for (let n = x.nextElementSibling; n; n = n.nextElementSibling) l.push(n); return l }
   function change(e, mutate) {
@@ -86,34 +91,38 @@ const PAGE = () => {
     b.append(el('p', '', r.counts), el('p', '', [where, n.gap ? `Nobody is on ${n.gap}.` : '', r.limit ? `One limit: ${stop(r.limit)}` : ''].filter(Boolean).join(' ')))
     const why = (cls, label, l) => l.length && b.append(el('p', '', el('span', cls, label), ` ${l.join('; ')}.`))
     why('stop', 'Waiting on:', n.stuck); why('stop', 'What stops it:', n.broke); why('care', 'Could go wrong:', n.risk)
-    if (bad.length > n.broke.length + n.risk.length) b.children[1].append(bad.length === 1 ? ' It has one known problem.' : ` It has ${bad.length} known problems.`)
+    if (n.other > 0) { const had = n.broke.length + n.risk.length > 0; b.children[1].append(n.other === 1 ? (had ? ' It has one other known problem.' : ' It has one known problem.') : (had ? ` It has ${n.other} other known problems.` : ` It has ${n.other} known problems.`)) }
     if (work.length || bad.length) { const w = word('Where this comes from', () => tickets(w), 'work'); w.setAttribute('aria-expanded', false); b.append(w) }
     return b
   }
-  const link = x => { const a = el('a', '', x.t); a.href = x.u; a.target = '_blank'; a.rel = 'noreferrer'; return a }
+  const link = x => { if (!/^https?:\/\//i.test(x.u ?? '')) return el('span', '', x.t); const a = el('a', '', x.t); a.href = x.u; a.target = '_blank'; a.rel = 'noreferrer'; return a }
   // Layer 3: where it comes from. A handful at a time, open work first, the rest only if asked.
   function layer3() {
     const r = D.s[at.s].r[at.r], day = frame().d, words = { todo: 'not started', doing: 'under way', review: 'in review', done: 'finished', dropped: 'given up' }, order = ['doing', 'review', 'todo', 'done', 'dropped']
     const sort = l => l.filter(x => stateOn(x, day)).sort((a, b) => order.indexOf(stateOn(a, day)) - order.indexOf(stateOn(b, day))), items = l => l.map(x => el('li', '', link(x), el('small', '', ' ' + words[stateOn(x, day)])))
     const b = el('div', 'three'), few = (label, l) => { if (!l.length) return; const u = el('ul', '', ...items(l.slice(0, 4))); b.append(el('p', 'label', label), u)
-      const rest = l.slice(4); if (rest.length) { const w = word(`and ${rest.length} more`, () => change(w, () => { const m = el('ul', '', ...items(rest)); w.after(m); w.hidden = true; m.querySelector('a').focus({ preventScroll: true }); return m }), 'go'); b.append(w) } }
+      const rest = l.slice(4); if (rest.length) { const w = word(`and ${rest.length} more`, () => change(w, () => { const m = el('ul', '', ...items(rest)); w.setAttribute('aria-expanded', 'true'); w.after(m); w.hidden = true; const target = m.querySelector('a,span'); if (target) { if (target.tagName === 'SPAN' && !target.hasAttribute('tabindex')) target.tabIndex = -1; target.focus?.({ preventScroll: true }) } return m }), 'go'); w.setAttribute('aria-expanded', 'false'); b.append(w) } }
     few('Known problems', sort(r.problems).filter(x => !over(x, day))); few('What makes it true', sort(r.makes)); few('What prepared the way', sort(r.ground))
-    for (const [k, q] of r.quotes) { const x = [...r.makes, ...r.ground, ...r.problems].find(x => x.k === k); if (!x || stateOn(x, day)) { const p = el('p', 'aside', `“${q}” `); if (x) { const a = el('a', '', k); a.href = x.u; a.target = '_blank'; a.rel = 'noreferrer'; p.append(a) } else p.append(k); b.append(p) } } return b
+    for (const [k, q] of r.quotes) { const x = [...r.makes, ...r.ground, ...r.problems].find(x => x.k === k); if (!x || stateOn(x, day)) { const p = el('p', 'aside', `“${q}” `); if (x && /^https?:\/\//i.test(x.u ?? '')) { const a = el('a', '', k); a.href = x.u; a.target = '_blank'; a.rel = 'noreferrer'; p.append(a) } else p.append(k); b.append(p) } } return b
   }
   // What a wild taste hears: what was touched, and what opened under it.
   const heard = (depth, same, s, x, el, opened) => window.sofar?.tell(same ? 'close' : 'open', { depth, sentence: at.s < 0 ? s : at.s, works: x.level === 4, tone: x.tone, el, opened, about: window.sofar?.sentences[at.s < 0 ? s : at.s] })
   const shut = n => { if (n <= 1) { one?.remove(); one = null; phrases = [] } if (n <= 2) { two?.remove(); two = null } three?.remove(); three = null }
-  const sentence = (i, r = -1) => change(spans[i], () => { const same = at.s === i && r < 0; shut(1); at.s = same ? -1 : i; at.r = -1; at.w = false; if (!same) { toggleMore(false); one = layer1(); spans[i].after(one); if (r >= 0) { at.r = r; two = layer2(); phrases[r].after(two) } } mark(); heard(1, same, i, { level: frame().s[i].level, tone: worst(frame().s[i]) ?? '' }, spans[i], same ? null : one); announce(same ? 'Closed sentence details.' : r >= 0 ? `Opened sentence ${i + 1}, reason ${r + 1}.` : `Opened details for sentence ${i + 1}.`); return same ? null : one })
+  const sentence = (i, r = -1, focusReason = false) => change(spans[i], () => { const same = at.s === i && r < 0; shut(1); at.s = same ? -1 : i; at.r = -1; at.w = false; if (!same) { toggleMore(false); one = layer1(); spans[i].after(one); if (r >= 0) { at.r = r; two = layer2(); phrases[r].after(two); if (focusReason) phrases[r].focus({ preventScroll: true }) } } mark(); heard(1, same, i, { level: frame().s[i].level, tone: worst(frame().s[i]) ?? '' }, spans[i], same ? null : one); announce(same ? 'Closed sentence details.' : r >= 0 ? `Opened sentence ${i + 1}, reason ${r + 1}.` : `Opened details for sentence ${i + 1}.`); return same ? null : one })
   const reason = i => change(phrases[i], () => { const same = at.r === i; shut(2); at.r = same ? -1 : i; at.w = false; if (!same) { two = layer2(); phrases[i].after(two) } mark(); heard(2, same, at.s, frame().s[at.s].r[i], phrases[i], same ? null : two); announce(same ? 'Closed reason details.' : `Opened reason ${i + 1}.`); return same ? null : two })
   const tickets = w => change(w, () => { at.w = !at.w; w.setAttribute('aria-expanded', at.w); if (at.w) { three = layer3(); w.after(three) } else shut(3); heard(3, !at.w, at.s, frame().s[at.s].r[at.r], w, three); announce(at.w ? 'Showing tickets and quotes.' : 'Hid tickets and quotes.'); return three })
 
   // The keyboard walks the same path: up and down along a layer, right to go deeper, left to come back.
   addEventListener('keydown', async v => {
-    const e = document.activeElement, layer = e?.classList.contains('s') ? 1 : phrases.includes(e) ? 2 : e?.matches('.work,.go') ? 3 : 0, row = layer === 1 ? spans.filter(x => x.matches('.s')) : layer === 2 ? phrases : []
+    const e = document.activeElement, layer = e?.classList.contains('s') ? 1 : phrases.includes(e) ? 2 : e?.matches('.work,.go') || e?.closest?.('.three') ? 3 : 0, row = layer === 1 ? spans.filter(x => x.matches('.s')) : layer === 2 ? phrases : []
     if ((v.key === 'Enter' || v.key === ' ') && layer) { v.preventDefault(); e.click() }
     else if ((v.key === 'ArrowDown' || v.key === 'ArrowUp') && row.length) { v.preventDefault(); row[row.indexOf(e) + (v.key === 'ArrowDown' ? 1 : -1)]?.focus() }
     else if (v.key === 'ArrowRight' && layer) { v.preventDefault(); if (e.getAttribute('aria-expanded') !== 'true') { e.click(); await busy } else (layer === 1 ? phrases[0] : layer === 2 ? two?.querySelector('.work') : null)?.focus() }
-    else if ((v.key === 'ArrowLeft' && layer) || v.key === 'Escape') { if (at.s < 0) { if (moreOpen) { v.preventDefault(); toggleMore(false) } return } v.preventDefault(); const back = at.w ? two.querySelector('.work') : at.r >= 0 ? phrases[at.r] : spans[at.s]; back.focus({ preventScroll: true }); back.click() }
+    else if ((v.key === 'ArrowLeft' && layer) || v.key === 'Escape') {
+      if (v.key === 'Escape' && moreOpen && (at.s < 0 || e === $('more') || $('drawer').contains(e))) { v.preventDefault(); toggleMore(false); $('more').focus({ preventScroll: true }); return }
+      if (at.s < 0) return
+      v.preventDefault(); const back = at.w ? two.querySelector('.work') : at.r >= 0 ? phrases[at.r] : spans[at.s]; back.focus({ preventScroll: true }); back.click()
+    }
   })
 
   let openTab = null, moreOpen = false
@@ -135,17 +144,17 @@ const PAGE = () => {
   }
 
   function day() {
-    const f = frame(); $('asof').textContent = say(f.d); $('date').textContent = say(f.d); $('shut').textContent = f.d === D.shut ? ' The tracker says: done.' : ''
+    const f = frame(); $('asof').textContent = say(f.d); $('date').textContent = say(f.d); $('d').setAttribute('aria-valuetext', say(f.d)); $('shut').textContent = f.d === D.shut ? ' The tracker says: done.' : ''
     const real = f.s.map((s, i) => ({ ...s, i })).filter(s => !s.scene), on = real.filter(s => s.level === 4)
     // The key explains what is on the page now, and nothing else. A look of their own explains itself: a small sample, and what it means.
     const own = window.sofar?.looks ?? {}, seen = new Set(f.s.flatMap((s, i) => s.scene ? ['scene'] : states(s, worst(s), D.s[i].r))), all = on.length === real.length
     const show = k => { const l = own[k]; if (l.say !== undefined) return el('span', '', l.say); const e = el('span', 'sample ask', 'This'); e.dataset.is = k; if (k === 'works') e.classList.add('on'); if (k === 'stop' || k === 'care') e.classList.add(k); return el('span', '', e, ' ' + l.means) }
     const ours = { works: () => el('b', '', all ? 'All of this works today.' : 'Bold works today.'), 'not-yet': () => el('i', '', on.length ? 'Light does not yet.' : 'None of this works yet.'), stop: () => el('span', '', el('span', 'stop', 'Red'), ' is stopped.'), care: () => el('span', '', el('span', 'care', 'Amber'), ' has a risk.') }
-    $('key').replaceChildren(...['works', 'not-yet', 'stop', 'care', ...Object.keys(own).filter(k => !(k in ours))].filter(k => seen.has(k)).flatMap(k => [(own[k]?.own || own[k]?.say !== undefined ? show : ours[k])(k), ' ']))
+    $('key').replaceChildren(...['works', 'not-yet', 'stop', 'care', ...Object.keys(own).filter(k => !Object.hasOwn(ours, k))].filter(k => seen.has(k)).flatMap(k => [(own[k]?.own || own[k]?.say !== undefined ? show : ours[k])(k), ' ']))
     // Each thing that needs attention leads to its own place in the story.
     const line = (id, label, pick) => { const seen = new Set(), l = real.flatMap(s => s.r.flatMap((r, j) => pick(r).filter(x => !seen.has(x) && seen.add(x)).map(x => [x, s.i, j]))), box = $(id)
       if (!l.length) { box.replaceChildren(); return 0 }
-      const items = arr => arr.flatMap(([x, i, j], k) => [k ? '; ' : '', word(x, () => sentence(i, j), 'go')]), rest = l.slice(3)
+      const items = arr => arr.flatMap(([x, i, j], k) => [k ? '; ' : '', word(x, () => sentence(i, j, true), 'go')]), rest = l.slice(3)
       box.replaceChildren(el('span', 'tag ' + (id === 'stuck' ? 'stop' : id === 'risk' ? 'care' : ''), label), ' ', ...items(l.slice(0, 3)))
       if (rest.length) { const more = word(`and ${rest.length} more.`, () => { const extra = items(rest), first = extra.find(n => n instanceof HTMLElement); more.replaceWith(...extra, '.'); first?.focus({ preventScroll: true }); announce(`Showing ${rest.length} more ${label.replace(/:$/, '').toLowerCase()} items.`) }, 'go'); more.setAttribute('aria-expanded', 'false'); box.append('; ', more) }
       else box.append('.')
@@ -153,6 +162,7 @@ const PAGE = () => {
     const nCare = line('stuck', 'Stopped:', r => [...r.broke, ...r.stuck]) + line('risk', 'Could go wrong:', r => r.risk) + line('gaps', 'Nobody is on:', r => r.gap ? [r.gap] : [])
     const bc = $('b-care'); if (bc) { bc.hidden = !nCare; if (!nCare && openTab === 'care') panel(firstTab()) }
     $('more').hidden = !firstTab()
+    $('stops')?.querySelectorAll('button').forEach(b => { const active = b.dataset.i === String($('d').value); b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active)) })
     if (at.s >= 0) { const { s, r } = at; shut(1); at.w = false; one = layer1(); spans[s].after(one); if (r >= 0) { two = layer2(); phrases[r].after(two) } }
     mark(); window.sofar?.tell('day', { date: f.d, sentences: f.s.map((s, i) => {
       const me = { el: spans[i], text: stop(D.s[i].t), scene: !!s.scene, was: D.s[i].was }; if (s.scene) return { ...me, works: false, tone: '', reasons: [] }
@@ -160,9 +170,15 @@ const PAGE = () => {
       return { ...me, works: s.level === 4, tone: worst(s) ?? '', ...known(s), reasons: s.r.map((r, j) => { const w = D.s[i].r[j]; return { text: w.t, more: w.more, counts: w.counts, limit: w.limit, quotes: w.quotes, works: r.level === 4, tone: r.tone, ...known(r), since: r.since, gap: r.gap, stuck: r.stuck, breaks: r.broke, risks: r.risk, makes: tickets(w.makes), groundwork: tickets(w.ground), problems: tickets(w.problems) } }) }
     }) })
   }
-  const addTab = (id, label) => { const b = el('button', 'tab', label); b.id = 'b-' + id; b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.onclick = () => panel(id); $('bar').append(b); return b }
+  const addTab = (id, label) => { const b = el('button', 'tab', label); b.id = 'b-' + id; b.type = 'button'; b.setAttribute('aria-controls', 'p-' + id); b.setAttribute('aria-expanded', 'false'); b.onclick = () => panel(id); $('bar').append(b); return b }
   addTab('care', 'Needs attention')
-  if (D.frames.length >= 3) addTab('past', 'History')
+  if (D.frames.length >= 3) {
+    addTab('past', 'History')
+    const stops = $('stops'), marks = [], usableOf = f => f.s.filter(s => !s.scene && s.level === 4).length
+    D.frames.forEach((f, i) => { const u = usableOf(f), prev = i ? usableOf(D.frames[i - 1]) : -1; if (i === 0 || i === D.frames.length - 1 || f.d === D.shut || u !== prev) marks.push({ i, d: f.d, note: f.d === D.shut ? 'tracker closed' : i === D.frames.length - 1 ? 'latest' : '' }) })
+    const keep = marks.length <= 8 ? marks : [...new Map([marks[0], ...marks.filter(m => m.d === D.shut), ...marks.slice(-6)].map(m => [m.i, m])).values()].sort((a, b) => a.i - b.i)
+    if (stops && keep.length > 1) for (const m of keep) { const b = el('button', 'tab', say(m.d) + (m.note ? ` (${m.note})` : '')); b.type = 'button'; b.dataset.i = String(m.i); b.onclick = () => { $('d').value = m.i; day() }; stops.append(b) }
+  }
   const out = D.aside.reduce((n, a) => n + a.l.length, 0)
   if (out) { addTab('out', `Left out (${out})`); $('p-out').append(...D.aside.flatMap(a => [el('p', 'label', a.why), el('ul', '', ...a.l.map(x => el('li', '', link(x))))])) }
   if (D.gone.length) { addTab('gone', `Given up (${D.gone.length})`); $('p-gone').append(el('ul', '', ...D.gone.map(g => el('li', '', `${g.text} (until ${say(g.until)}): ${g.why}`)))) }
@@ -215,17 +231,19 @@ a{color:inherit;text-decoration:underline 1px color-mix(in srgb,currentColor 35%
 .tab:hover,.tab.active{opacity:1;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}.tab.active{font-weight:500}
 .tab[hidden]{display:none}
 #drawer p{margin:.35rem 0}#drawer p:empty{display:none}
+#stops{display:flex;flex-wrap:wrap;gap:.3rem .85rem;margin-top:.45rem}
 input{width:100%;margin-top:.4rem;accent-color:currentColor}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:30rem){.one,.two{padding-left:.9rem}}
 #back,#front{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#back{z-index:-1}#front{z-index:2}.word{display:inline-block;white-space:nowrap}.letter{display:inline-block;position:relative}
 .wild #note{visibility:hidden}.wild #read{position:relative;z-index:0}.wild body{overflow-x:clip}
 .wild #read::before{content:"";position:absolute;z-index:-1;inset:calc(clamp(3.5rem,18vh,10rem) - 3rem) max(-2rem,(100% - 100vw)/2) 1rem;border-radius:2rem;filter:blur(.6rem);background:color-mix(in srgb,var(--paper) var(--veil),transparent)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}`
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{background:#fff;color:#000}main{padding:1.5rem 0}#more,#bar,#p-care,#p-past,#p-out,#p-gone,#back,#front{display:none!important}#drawer{display:block!important;border:0;margin-top:.75rem;padding:0}#nav{margin:0}#meta-line{opacity:.75}#foot{opacity:1!important}}`
 
 const plain = (S, L, today, taste) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><meta name="viewport" content="width=device-width"><title>${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])}</title><style>@layer page{${tasteStyle(taste)}${STYLE}}</style></head><body>${BEFORE}<main id="read">
 <p id="note">AI can make mistakes.</p>
-<div id="p"></div><div id="foot"><div id="row"><p id="key"></p><button id="more" class="tab" type="button" aria-expanded="false">More</button></div><div id="drawer" hidden><div id="nav"><div id="bar"></div><span id="meta-line">${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])} · <span id="asof"></span></span></div><div id="p-care" hidden><p id="stuck"></p><p id="risk"></p><p id="gaps"></p></div><div id="p-past" hidden><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p></div><div id="p-out" hidden></div><div id="p-gone" hidden></div></div></div><div id="live" class="sr" aria-live="polite"></div></main><script>
+<div id="p"></div><div id="foot"><div id="row"><p id="key"></p><button id="more" class="tab" type="button" aria-controls="drawer" aria-expanded="false">More</button></div><div id="drawer" hidden><div id="nav"><div id="bar"></div><span id="meta-line">${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])} · <span id="asof"></span></span></div><div id="p-care" hidden><p id="stuck"></p><p id="risk"></p><p id="gaps"></p></div><div id="p-past" hidden><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p><div id="stops"></div></div><div id="p-out" hidden></div><div id="p-gone" hidden></div></div></div><div id="live" class="sr" aria-live="polite"></div></main><script>
 const D=${JSON.stringify(data(S, L, today)).replace(/</g, '\\u003c')},CALM=${taste.motion !== 'none'};
 ${stateOn}
 ${over}
@@ -234,7 +252,7 @@ ${over}
 export function page(S, L, today, taste = {}) {
   const own = wildFiles(taste), clear = plainTaste(taste), html = plain(S, L, today, clear); if (!isWild(own)) return html
   if (clear !== taste) own.style.unshift(tasteStyle(taste))
-  return seal(html, own, { title: S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c]), look: tasteStyle({ ...clear, fontFiles: [] }), links: [...new Set(L.map(t => t.url).filter(u => /^https?:/i.test(u)))] })
+  return seal(html, own, { title: S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c]), look: tasteStyle({ ...clear, fontFiles: [] }), links: [...new Set(L.map(t => safeUrl(t.url)).filter(Boolean))] })
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {

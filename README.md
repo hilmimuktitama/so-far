@@ -2,7 +2,7 @@
 
 **The whole project lives in one paragraph. Bold works today.**
 
-An AI reads the hundred tickets in Jira or Linear so you read one short story. Click any sentence only if you want to know why.
+An AI reads the hundred tickets in your tracker so you read one short story. Click any sentence only if you want to know why.
 
 > [!IMPORTANT]
 > **Context lens, not proof of completion.** `so-far` helps a person understand project context quickly. It is **not** a proof-of-completion check, release sign-off, or verification audit. AI can make mistakes when reading and mapping tickets, and every generated page says so at the top.
@@ -15,13 +15,13 @@ https://github.com/user-attachments/assets/ad90fead-26f3-4594-aacc-8e1d42d4c744
 
 ## Install & use
 
-Needs Node 22 or newer. Zero dependencies, local files only, and strictly read-only against your tracker.
+Needs Node 20 or newer. Zero dependencies, local files only, and strictly read-only against your tracker.
 
 ```sh
 npx skills add hilmimuktitama/so-far
 ```
 
-Then ask your AI (using whatever Jira or Linear read access it already has):
+Then ask your AI (using whatever read access or CSV/JSON export you have for your tracker — Jira, Linear, GitHub, GitLab, Notion, Asana, Trello, Shortcut, or anything else):
 
 - *"Show me `SHOP-1` as a so-far story."*
 - *"Refresh the so-far story for `SHOP-1`."*
@@ -109,9 +109,10 @@ node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples
 node skills/so-far/scripts/paragraph.mjs examples/finished/tickets.json examples/finished/story.json
 node skills/so-far/scripts/paragraph.mjs examples/in-progress/tickets.json examples/in-progress/story.json
 
-# Run tests and story checks
+# Run tests, story checks, and example + taste builds
 npm test
 npm run check:examples
+npm run verify
 ```
 
 ![Illustrative checkout example](docs/example-checkout.png)

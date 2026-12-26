@@ -41,8 +41,12 @@ The product is one skill, `skills/so-far/`. It must work alone when copied somew
 
 - `SKILL.md`: the rules, and which job to read about. Keep it short.
 - `references/`: `write.md`, `refresh.md`, `readers.md`, `taste.md` (the four jobs) and `format.md` (the files).
-- `scripts/lens.mjs`: Jira import, checks, progress and the full story page.
-- `scripts/linear.mjs`: Linear import. Read only.
+- `scripts/lens.mjs`: CLI, story checks, progress, one-screen brief/diff and the full story page.
+- `scripts/imports.mjs`: CSV, JSON and Jira export conversion, including custom field mappings.
+- `scripts/tickets.mjs`: shared status and date rules, ticket validation and writing `tickets.json`.
+- `scripts/jira.mjs`: optional read-only Jira Cloud/Server API import.
+- `scripts/linear.mjs`: optional Linear API import. Read only.
+- `scripts/github.mjs`: optional GitHub Issues API import. Read only.
 - `scripts/paragraph.mjs`: the whole project in one paragraph. Its stylesheet is the only one, apart from the frame in `wild.mjs`.
 - `scripts/taste.mjs`: reads and checks `taste.json`, and turns it into the variables that stylesheet uses.
 - `scripts/wild.mjs`: the sealed frame around a wild taste, and what its scripts can use.
@@ -55,7 +59,7 @@ Outside the skill:
 
 Name no AI product, model or tool inside the skill. Say what to do, not which tool to call.
 
-`stateOn`, `progress`, `sentence`, `moments`, `reopened` and `closed` are also copied into the page as text. They may use only each other and `LEVELS`.
+`stateOn`, `over`, `progress`, `sentence`, `moments`, `reopened` and `closed` are also copied into the page as text. They may use only each other and `LEVELS`.
 
 ## Working here
 

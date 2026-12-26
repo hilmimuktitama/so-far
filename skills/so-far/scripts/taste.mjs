@@ -14,7 +14,7 @@ export const DEFAULT = { mode: 'auto', font: 'system-ui', fontFiles: [], light: 
 const RANGE = { light: [200, 400], bold: [600, 900], size: [1.4, 2.4], line: [1.3, 2], width: [28, 50], tracking: [-.03, .06] }
 const CHOICE = { mode: ['auto', 'light', 'dark'], motion: ['calm', 'none'] }, FONT = { '.woff2': 'woff2', '.woff': 'woff', '.ttf': 'truetype', '.otf': 'opentype' }
 const GENERIC = ['system-ui', 'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'serif', 'sans-serif', 'monospace']
-const WILD = { style: ['.css'], script: ['.js', '.mjs'], files: null }, ROOT = Symbol('the folder of the scripts'), list = v => v == null ? [] : [v].flat()
+const WILD = { style: ['.css'], script: ['.js', '.mjs'], files: null }, ROOTS = Symbol('the owning folder of each taste file'), RESOLVED = Symbol('resolved taste file'), list = v => v == null ? [] : [v].flat()
 const TYPE = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4', '.mp4': 'video/mp4', '.webm': 'video/webm', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.hdr': 'image/vnd.radiance', '.glsl': 'text/plain', '.json': 'application/json', '.wasm': 'application/wasm', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' }
 // Every state the engine knows, and what the key says about it. A taste can give any of them any look.
 export const STATES = { works: 'works today.', 'not-yet': 'does not yet.', stop: 'is stopped.', care: 'has a risk.', gap: 'has a part nobody is on.', problem: 'has a known problem.', limit: 'has a limit.', 'not-started': 'has not been started.', groundwork: 'has only the groundwork.', 'being-built': 'is being built.', built: 'is built, but not out yet.', broken: 'was built, but a problem stops it.', dropped: 'was given up.', 'no-ticket-yet': 'has no ticket yet.', scene: 'sets the scene.' }
@@ -22,7 +22,7 @@ const LOOK = ['before', 'after', 'css', 'say'], full = l => typeof l === 'string
 const BROWSER = { paper: ['#ffffff', '#1e1e1e'], ink: ['#000000', '#ffffff'] }   // what null comes to, close enough to measure
 
 // ---- colour
-const HEX = /^#([\da-f]{3}|[\da-f]{6})$/i, isColour = v => [v].flat().every(x => HEX.test(x)) && [1, 2].includes([v].flat().length)
+const HEX = /^#([\da-f]{3}|[\da-f]{6})$/i, isColour = v => (typeof v === 'string' && HEX.test(v)) || (Array.isArray(v) && (v.length === 1 || v.length === 2) && v.every(x => typeof x === 'string' && HEX.test(x)))
 const rgb = h => (h.length === 4 ? [...h.slice(1)].map(c => c + c) : h.slice(1).match(/../g)).map(x => parseInt(x, 16))
 const lin = c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4, lum = c => { const [r, g, b] = c.map(lin); return .2126 * r + .7152 * g + .0722 * b }
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05) }
@@ -38,22 +38,22 @@ const isWild = t => wild(t) || !!Object.keys(t.looks ?? {}).length
 function look(own) {
   if (!own || typeof own !== 'object' || Array.isArray(own)) return { out: ['taste.json holds one object, such as { "font": "Georgia, serif" }.'], blur: [] }
   const out = [], blur = [], t = { ...DEFAULT, ...own }
-  for (const k of Object.keys(own)) if (!(k in DEFAULT)) out.push(`"${k}" is not a matter of taste here. You can choose: ${Object.keys(DEFAULT).join(', ')}.`)
+  for (const k of Object.keys(own)) if (!Object.hasOwn(DEFAULT, k)) out.push(`"${k}" is not a matter of taste here. You can choose: ${Object.keys(DEFAULT).join(', ')}.`)
   for (const [k, l] of Object.entries(CHOICE)) if (!l.includes(t[k])) out.push(`"${k}" is one of: ${l.join(', ')}.`)
   for (const [k, [a, b]] of Object.entries(RANGE)) if (typeof t[k] !== 'number' || !(t[k] >= a && t[k] <= b)) (Number.isFinite(t[k]) ? blur : out).push(`"${k}" is a number from ${a} to ${b}.${k === 'light' || k === 'bold' ? ' Closer together, people cannot tell what works from what does not.' : ''}`)
   if (typeof t.font !== 'string' || !names(t.font).length || !names(t.font).every(n => /^[\p{L}\p{N} _.-]+$/u.test(n))) out.push('"font" is one or more font names with commas between them.')
   if (!Array.isArray(t.fontFiles)) out.push('"fontFiles" is a list, such as [{ "file": "My.woff2", "weight": "200 900" }].')
   else if (t.fontFiles.length) {
-    const good = t.fontFiles.filter(f => { const ok = f && typeof f.file === 'string' && FONT[extname(f.file).toLowerCase()] && /^\d{3}( \d{3})?$/.test(f.weight ?? ''); if (!ok) out.push(`"fontFiles": each needs a "file" (${Object.keys(FONT).join(', ')}) and a "weight", such as "400" or "200 900".`); return ok })
+    const good = t.fontFiles.filter(f => { const ok = f && typeof f.file === 'string' && FONT[extname(f.file).toLowerCase()] && typeof f.weight === 'string' && /^\d{3}( \d{3})?$/.test(f.weight); if (!ok) out.push(`"fontFiles": each needs a "file" (${Object.keys(FONT).join(', ')}) and a "weight", such as "400" or "200 900".`); return ok })
     if (GENERIC.includes(names(String(t.font))[0])) out.push('"fontFiles" needs "font" to start with the name of that font.')
     if (good.length && !good.some(f => !f.italic && parseInt(f.weight) <= 400)) blur.push('"fontFiles" has no upright file of weight 400 or less, so a light sentence would look bold.')
   }
-  for (const [k, only] of Object.entries(WILD)) for (const f of list(t[k])) if (!f?.file && (typeof f !== 'string' || !f || (only && !only.includes(extname(f).toLowerCase())))) out.push(only ? `"${k}" names files that end in ${only.join(', ')}.` : `"${k}" names files or folders.`)
+  for (const [k, only] of Object.entries(WILD)) for (const f of list(t[k])) if (!f?.[RESOLVED] && (typeof f !== 'string' || !f || (only && !only.includes(extname(f).toLowerCase())))) out.push(only ? `"${k}" names files that end in ${only.join(', ')}.` : `"${k}" names files or folders.`)
   if (t.imports !== null && (typeof t.imports !== 'object' || Array.isArray(t.imports) || !Object.values(t.imports).every(v => typeof v === 'string' && v))) out.push('"imports" says where a name in a script leads, such as { "three": "lib/three.module.js" }.')
-  if (typeof t.network !== 'boolean' && !(Array.isArray(t.network) && t.network.every(x => /^(https?|wss?):\/\/[\w.*:-]+$/.test(x)))) out.push('"network" is true, or a list of places such as ["https://cdn.jsdelivr.net"].')
+  if (typeof t.network !== 'boolean' && !(Array.isArray(t.network) && t.network.every(x => typeof x === 'string' && /^(https?|wss?):\/\/[\w.*:-]+$/.test(x)))) out.push('"network" is true, or a list of places such as ["https://cdn.jsdelivr.net"].')
   if (t.looks !== null && (typeof t.looks !== 'object' || Array.isArray(t.looks))) out.push('"looks" gives a state a look, such as { "stop": "✋" }.')
   else for (const [k, l] of Object.entries(t.looks ?? {})) {
-    if (!(k in STATES)) out.push(`"looks": there is no state "${k}". There is: ${Object.keys(STATES).join(', ')}.`)
+    if (!Object.hasOwn(STATES, k)) out.push(`"looks": there is no state "${k}". There is: ${Object.keys(STATES).join(', ')}.`)
     if (typeof l !== 'string' && !(l && typeof l === 'object' && Object.keys(l).length && Object.entries(l).every(([n, v]) => LOOK.includes(n) && typeof v === 'string'))) out.push(`"looks", "${k}": write a sign, such as "✋", or any of ${LOOK.join(', ')} as text.`)
   }
   const wrong = ['paper', 'ink', 'stop', 'care'].filter(k => !(t[k] === null && k in BROWSER) && !isColour(t[k]))
@@ -100,38 +100,73 @@ export function tasteStyle(own = {}) {
 
 // The person's own files, as they go into the page. They work as in an ordinary folder: styles and scripts can point at what lies next to them.
 const pack = (type, x) => `data:${type};base64,${Buffer.from(x).toString('base64')}`, typeOf = f => TYPE[extname(f).toLowerCase()] ?? 'application/octet-stream', data = f => pack(typeOf(f), readFileSync(f))
-const embed = (css, dir, root = dir) => css.replace(/(@import\s+)?(?:url\(\s*(["']?)(?!data:|#|https?:|\/\/)([^"')]+)\2\s*\)|(?<=@import\s+)(["'])(?!data:|https?:|\/\/)([^"']+)\4)/gi, (_, at = '', q, f, q2, g) => { const x = inside(dir, (f ?? g).trim(), root); return `${at}url("${extname(x).toLowerCase() === '.css' ? pack('text/css', embed(readFileSync(x, 'utf8'), dirname(x), root)) : data(x)}")` })
+const embed = (css, dir, root = dir, seen = new Set()) => css.replace(/(@import\s+)?(?:url\(\s*(["']?)(?!data:|#|https?:|\/\/)([^"')]+)\2\s*\)|(?<=@import\s+)(["'])(?!data:|https?:|\/\/)([^"']+)\4)/gi, (_, at = '', q, f, q2, g) => {
+  const clean = (f ?? g).trim().replace(/[?#].*$/, ''), x = inside(dir, clean, root)
+  if (extname(x).toLowerCase() === '.css') {
+    if (seen.has(x)) throw new Error(`${clean} imports itself in a loop.`)
+    const nextSeen = new Set(seen); nextSeen.add(x)
+    return `${at}url("${pack('text/css', embed(readFileSync(x, 'utf8'), dirname(x), root, nextSeen))}")`
+  }
+  return `${at}url("${data(x)}")`
+})
+// Comment/string-aware JS import specifier rewriter so URLs, comments, and template text are never misread.
+const IMPORT_RE = /((?<!\\)\/\/[^\n]*|\/\*[\s\S]*?\*\/|`(?:\\[\s\S]|[^`\\])*`)|((?<!\.)\b(?:from|import)\s*(?:\(\s*)?)(['"])([^'"\n]+)\3|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")/g
+function rewriteImports(code, resolveSpec) {
+  return code.replace(IMPORT_RE, (m, skip, head, q, spec, str) => {
+    if (skip || str) return m
+    const rep = resolveSpec(spec)
+    return rep == null ? m : head + q + rep.replace(/\\/g, '\\\\').replaceAll(q, '\\' + q) + q
+  })
+}
 // Scripts can import each other, and libraries. Everything found is packed into the page under a name of its own.
-const IMPORT = /(\bfrom\s*|\bimport\s*\(?\s*)(["'])([^"'\n]+)\2/g, isModule = f => { if (extname(f).toLowerCase() === '.mjs') return true; try { new Script(readFileSync(f, 'utf8')) } catch (e) { return /import|export|await/.test(e.message) } return false }
+const isModule = f => { if (extname(f).toLowerCase() === '.mjs') return true; try { new Script(readFileSync(f, 'utf8')) } catch (e) { return /import|export|await/.test(e.message) } return false }
 function scripts(t) {
   const names = new Map(), map = {}, own = t.imports ?? {}, web = /^(https?:)?\/\//, prefix = Object.keys(own).filter(k => k.endsWith('/')).sort((a, b) => b.length - a.length)
-  const find = (x, from) => { if (/^\.\.?\//.test(x)) return resolve(dirname(from), x); const p = own[x] ? x : prefix.find(k => x.startsWith(k)); return p && !web.test(own[p]) ? join(own[p], x.slice(p.length)) : null }
-  const visit = (f, root) => {
-    if (names.has(f)) return names.get(f); const name = `so-far/${names.size}/${basename(f)}`; names.set(f, name)
-    map[name] = typeOf(f) !== 'text/javascript' ? data(f) : pack('text/javascript', readFileSync(f, 'utf8').replace(IMPORT, (all, head, q, x) => { const g = find(x, f); return g && existsSync(g) && statSync(g).isFile() ? head + q + visit(inside(root, g), root) + q : all })); return name
+  const find = (x, from, root) => {
+    if (/^\.\.?\//.test(x)) return [resolve(dirname(from), x), root]
+    const p = Object.hasOwn(own, x) ? x : prefix.find(k => x.startsWith(k))
+    if (!p || web.test(own[p])) return [null, root]
+    const target = join(own[p], x.slice(p.length)), bound = p.endsWith('/') ? own[p] : (t[ROOTS]?.get(own[p]) ?? root)
+    return [target, bound]
   }
-  const all = list(t.script).map(f => { const name = visit(f, t[ROOT] ?? dirname(f)); return isModule(f) ? { module: name } : { src: map[name] } })
+  const visit = (f, root) => {
+    if (names.has(f)) return names.get(f); const name = `so-far/${names.size}/${encodeURIComponent(basename(f)).replace(/'/g, '%27')}`; names.set(f, name)
+    map[name] = typeOf(f) !== 'text/javascript' ? data(f) : pack('text/javascript', rewriteImports(readFileSync(f, 'utf8'), x => { const [g, r] = find(x, f, root); return g && existsSync(g) && statSync(g).isFile() ? visit(inside(r, g), r) : null })); return name
+  }
+  const all = list(t.script).map(f => { const name = visit(f, t[ROOTS]?.get(f) ?? dirname(f)); return isModule(f) ? { module: name } : { src: map[name] } })
   return { script: all, imports: { ...Object.fromEntries(Object.entries(own).filter(([, v]) => web.test(v))), ...map } }
 }
 export function wildFiles(t = {}) {
-  return { style: [looksStyle(t.looks), ...list(t.style).map(f => embed(readFileSync(f, 'utf8'), dirname(f), t[ROOT]))].filter(Boolean), ...scripts(t), network: t.network ?? false, looks: Object.fromEntries(Object.entries(t.looks ?? {}).map(([k, l]) => { const { css, ...x } = full(l); return [k, { ...x, own: !!(css || x.before || x.after), means: STATES[k] }] })), files: Object.fromEntries(list(t.files).map(f => [f.name, data(f.file)])) }
+  return { style: [looksStyle(t.looks), ...list(t.style).map(f => embed(readFileSync(f, 'utf8'), dirname(f), t[ROOTS]?.get(f) ?? dirname(f)))].filter(Boolean), ...scripts(t), network: t.network ?? false, looks: Object.fromEntries(Object.entries(t.looks ?? {}).map(([k, l]) => { const { css, ...x } = full(l); return [k, { ...x, own: !!(css || x.before || x.after), means: STATES[k] }] })), files: Object.fromEntries(list(t.files).map(f => [f.name, data(f.file)])) }
 }
 // A look of their own replaces ours: no bold where they say what works, no red where they say what is stopped. Several looks on one sentence add up.
 function looksStyle(looks) {
   const all = Object.entries(looks ?? {}).map(([k, l]) => [k, full(l)]).filter(([, l]) => l.css || l.before || l.after); if (!all.length) return ''
-  const text = x => `"${x.replace(/[\\"<\n]/g, c => `\\${c.charCodeAt(0).toString(16)} `)}"`, at = k => `[data-is~="${k}"]`, plain = { works: `.ask.on{font-weight:var(--light)}`, stop: ':root{--stop:currentColor}', care: ':root{--care:currentColor}' }
+  const text = x => `"${x.replace(/[\\"<\n\r\f]/g, c => `\\${c.charCodeAt(0).toString(16)} `)}"`, at = k => `[data-is~="${k}"]`, plain = { works: `.ask.on{font-weight:var(--light)}`, stop: ':root{--stop:currentColor}', care: ':root{--care:currentColor}' }
   const sides = ['before', 'after'].filter(p => all.some(([, l]) => l[p]))
   return [...all.map(([k]) => plain[k]), ...all.flatMap(([k, l]) => [`${at(k)}{${sides.map(p => l[p] ? `--${p}-${k}:${text(l[p])};` : '').join('')}${l.css ?? ''}}`]), ...sides.map(p => `[data-is]::${p}{content:${all.filter(([, l]) => l[p]).map(([k]) => `var(--${p}-${k},"")`).join(' ')}}`)].filter(Boolean).join('\n')
 }
 // A taste can come from someone else. It may only take files from its own folder, so that nothing private ends up in a page.
-function inside(dir, f, root = dir) {
+function inside(dir, f, root = dir, allowDir = false) {
   const at = resolve(dir, f); if (!existsSync(at)) throw new Error(`there is no file ${at}.`)
-  if (!realpathSync(at).startsWith(realpathSync(root) + sep)) throw new Error(`${f} is outside the folder of the taste. Copy it there.`)
-  if (basename(at).startsWith('.')) throw new Error(`${f} is a hidden file. Rename it if it belongs in the page.`)
+  const realRoot = realpathSync(root), realAt = realpathSync(at)
+  if (!realAt.startsWith(realRoot + sep)) throw new Error(`${f} is outside the folder of the taste. Copy it there.`)
+  const rel = relative(realRoot, realAt), rawRel = relative(resolve(root), at)
+  if (rel.split(sep).some(seg => seg.startsWith('.')) || rawRel.split(sep).some(seg => seg.startsWith('.'))) throw new Error(`${f} is a hidden file. Rename it if it belongs in the page.`)
+  const st = statSync(realAt)
+  if (!st.isFile() && !(allowDir && st.isDirectory())) throw new Error(`${f} is not a regular file.`)
   return at
 }
 // A file, or everything in a folder, under the name a script would use for it.
-const within = (root, f) => { const at = inside(root, f), name = x => relative(root, x).split(sep).join('/'); return statSync(at).isDirectory() ? readdirSync(at).filter(x => !x.startsWith('.')).flatMap(x => within(root, join(at, x))) : [{ name: name(at), file: at }] }
+const within = (root, f, seen = new Set()) => {
+  const at = inside(root, f, root, true), real = realpathSync(at), name = x => relative(root, x).split(sep).join('/')
+  if (statSync(at).isDirectory()) {
+    if (seen.has(real)) return []
+    const nextSeen = new Set(seen); nextSeen.add(real)
+    return readdirSync(at).filter(x => !x.startsWith('.')).flatMap(x => within(root, join(at, x), nextSeen))
+  }
+  return [{ [RESOLVED]: true, name: name(at), file: at }]
+}
 
 // Reads the tastes that apply, the widest first. Throws one readable message if they do not hold together.
 export function openTaste(storyFile, chosen, house = HOUSE) {
@@ -140,15 +175,16 @@ export function openTaste(storyFile, chosen, house = HOUSE) {
     let own; try { own = JSON.parse(readFileSync(f, 'utf8')) } catch (e) { throw new Error(`${f}: ${e.code === 'ENOENT' ? 'there is no such file.' : `this is not valid JSON. ${e.message}`}`) }
     // Font files belong to the font they came with.
     const next = { ...t, ...(own?.font && !own.fontFiles && { fontFiles: [] }), ...own }, bad = checkTaste(own && typeof own === 'object' && !Array.isArray(own) ? next : own)
-    const find = x => { try { return inside(dirname(f), x) } catch (e) { bad.push(e.message); return x } }
+    const find = (x, allowDir = false) => { try { return inside(dirname(f), x, dirname(f), allowDir) } catch (e) { bad.push(e.message); return x } }
     if (!bad.length) {
+      const roots = new Map(t[ROOTS]), dir = dirname(resolve(f))
       if (own.fontFiles) next.fontFiles = own.fontFiles.map(x => ({ ...x, file: find(x.file) }))
-      for (const k of Object.keys(WILD)) if (own[k]) next[k] = k === 'files' ? list(own[k]).flatMap(x => { try { return within(dirname(f), x) } catch (e) { bad.push(e.message); return [] } }) : list(own[k]).map(find)
-      if (own.imports) next.imports = Object.fromEntries(Object.entries(own.imports).map(([k, v]) => [k, /^(https?:)?\/\//.test(v) ? v : find(v)]))
-      if (own.script || own.style) next[ROOT] = dirname(resolve(f))
+      for (const k of Object.keys(WILD)) if (own[k]) { next[k] = k === 'files' ? list(own[k]).flatMap(x => { try { return within(dirname(f), x) } catch (e) { bad.push(e.message); return [] } }) : list(own[k]).map(x => { const resolved = find(x); roots.set(resolved, dir); return resolved }) }
+      if (own.imports) next.imports = { ...(t.imports ?? {}), ...Object.fromEntries(Object.entries(own.imports).map(([k, v]) => { if (/^(https?:)?\/\//.test(v)) return [k, v]; const resolved = find(v, k.endsWith('/')); roots.set(resolved, dir); return [k, resolved] })) }
+      if (roots.size) next[ROOTS] = roots
       if (!bad.length && own.fontFiles) for (const x of next.fontFiles) if (!['wOF2', 'wOFF', 'OTTO', 'true', '\0\x01\0\0'].includes(readFileSync(x.file).subarray(0, 4).toString('latin1'))) bad.push(`${x.file} is not a font.`)
       if (own.looks) next.looks = Object.fromEntries(Object.entries(own.looks).map(([k, l]) => { try { return [k, l.css ? { ...l, css: embed(l.css, dirname(f)) } : l] } catch (e) { bad.push(e.message); return [k, l] } }))
-      if (!bad.length && (own.style || own.script)) try { wildFiles({ style: next.style, script: next.script, imports: next.imports, [ROOT]: next[ROOT] }) } catch (e) { bad.push(e.message) }
+      if (!bad.length && (own.style || own.script || (own.imports && next.script))) try { wildFiles({ style: next.style, script: next.script, imports: next.imports, [ROOTS]: next[ROOTS] }) } catch (e) { bad.push(e.message) }
     }
     if (bad.length) throw new Error(bad.map(x => `${f}: ${x}`).join('\n'))
     t = next

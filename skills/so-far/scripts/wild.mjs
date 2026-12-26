@@ -1,15 +1,15 @@
 // A wild taste may change everything on the page, the text too. Nothing inside is locked.
 // Two things make that safe, and both are outside its reach: the page runs in a sealed frame, and one button brings the plain page back.
 // A plain page never needs the network. A wild one gets everything a page can do, and the network if the taste says so.
-export const POLICY = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; frame-src 'none'; form-action 'none'"
-export const policy = network => { const net = network === true ? ' *' : [network || []].flat().map(x => ' ' + x).join(''), own = `data: blob:${net}`; return `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' ${own}; style-src 'unsafe-inline' ${own}; ${['img', 'media', 'font', 'connect', 'worker', 'frame'].map(k => `${k}-src ${own}`).join('; ')}; form-action ${net || "'none'"}` }
+export const POLICY = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; frame-src 'none'; form-action 'none'"
+export const policy = network => { const net = network === true ? ' *' : [network || []].flat().map(x => ' ' + x).join(''), own = `data: blob:${net}`; return `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' ${own}; style-src 'unsafe-inline' ${own}; ${['img', 'media', 'font', 'connect', 'worker', 'frame'].map(k => `${k}-src ${own}`).join('; ')}; base-uri 'none'; form-action ${net || "'none'"}` }
 // Only what would let a taste reach the notice and the button is missing here. A browser refuses a camera, a microphone and the place of the reader in a sealed frame.
 const SANDBOX = 'allow-scripts allow-pointer-lock allow-modals allow-downloads allow-forms allow-orientation-lock allow-presentation', ALLOW = 'accelerometer autoplay bluetooth clipboard-read clipboard-write encrypted-media fullscreen gamepad gyroscope hid local-fonts magnetometer midi picture-in-picture screen-wake-lock serial usb web-share xr-spatial-tracking'.split(' ').map(x => x + ' *').join('; ')
 export const BEFORE = '<!--before-->', AFTER = '<!--after-->', SAVED = '/*saved*/null'   // where a wild taste goes into the plain page
 
 // Runs in the page before the story is written. Gives the person's scripts everything they need: window.sofar.
 const BOOT = ({ files, looks, network }, saved) => {
-  const hear = {}, sounds = new Set(), last = {}; let point = null
+  const hear = Object.create(null), sounds = new Set(), last = {}; let point = null
   document.documentElement.classList.add('wild')
   const canvas = name => { const c = document.createElement('canvas'); c.id = name; c.setAttribute('aria-hidden', 'true'); document.body.append(c)
     // A page can run before it has a size, so the canvas is watched, not the window.
@@ -17,7 +17,8 @@ const BOOT = ({ files, looks, network }, saved) => {
   // Without the network, the policy does not cover calls between browsers. This closes the plain way, not every way: see "Someone else's taste" in taste.md.
   if (!network) for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection']) delete window[k]
   // The person's files lie inside the page. Code that asks for them by name, as in an ordinary folder, finds them.
-  const base = new URL('.', document.baseURI).href, url = x => { const s = String(x), name = (s.startsWith(base) ? decodeURI(s.slice(base.length)) : s).replace(/^\.\//, '').replace(/[?#].*$/, ''), end = s.slice(s.lastIndexOf('/') + 1); return Object.hasOwn(files, name) ? files[name] : s.startsWith('data:') && end.includes('.') ? files[Object.keys(files).find(k => k === end || k.endsWith('/' + end))] ?? s : s }
+  const base = new URL('.', document.baseURI).href, unpct = s => { try { return decodeURI(s) } catch { return s } }
+  const url = x => { const s = String(x), name = (s.startsWith(base) ? unpct(s.slice(base.length)) : s).replace(/^\.\//, '').replace(/[?#].*$/, ''), end = s.slice(s.lastIndexOf('/') + 1); return Object.hasOwn(files, name) ? files[name] : s.startsWith('data:') && end.includes('.') ? files[Object.keys(files).find(k => k === end || k.endsWith('/' + end))] ?? s : s }
   const get = window.fetch, ask = XMLHttpRequest.prototype.open
   window.fetch = (x, o) => { if (!(x instanceof Request)) return get(url(x), o); const u = url(x.url); return get(u === x.url ? x : u, u === x.url ? o : { signal: x.signal, ...o }) }
   XMLHttpRequest.prototype.open = function (how, x, ...more) { return ask.call(this, how, url(x), ...more) }
@@ -58,18 +59,25 @@ const BOOT = ({ files, looks, network }, saved) => {
 const SHELL = () => {
   const button = document.querySelector('button'); let frame, on
   const saved = (k = 'so-far-effects') => { try { return localStorage.getItem(k) } catch { return null } }, KEEP = 'so-far-taste:' + location.pathname
+  const safeSaved = () => { const raw = saved(KEEP); if (!raw) return 'null'; try { return (JSON.stringify(JSON.parse(raw)) ?? 'null').replace(/</g, '\\u003c') } catch { return 'null' } }
+  const splice = () => {
+    const p = PLAIN.indexOf(MARKS[2]), b = PLAIN.indexOf(MARKS[0]), a = PLAIN.lastIndexOf(MARKS[1])
+    if (p < 0 || b < 0 || a < 0 || !(p < b && b < a)) return PLAIN
+    return PLAIN.slice(0, p) + WILD[2] + PLAIN.slice(p + MARKS[2].length, b) + putSaved(WILD[0]) + PLAIN.slice(b + MARKS[0].length, a) + WILD[1] + PLAIN.slice(a + MARKS[1].length)
+  }
+  const putSaved = s => { const at = s.lastIndexOf(MARKS[3]); return at < 0 ? s : s.slice(0, at) + safeSaved() + s.slice(at + MARKS[3].length) }
   const show = wild => {
     on = wild; button.textContent = on ? 'Effects off' : 'Effects on'; frame?.remove(); frame = document.createElement('iframe'); frame.title = document.title
     frame.setAttribute('sandbox', MAY[0]); frame.allow = MAY[1]; frame.name = 'so-far' + location.hash
-    frame.srcdoc = on ? PLAIN.replace(MARKS[2], () => WILD[2]).replace(MARKS[0], () => WILD[0].replace(MARKS[3], () => (saved(KEEP) ?? 'null').replace(/</g, '\\u003c'))).replace(MARKS[1], () => WILD[1]) : PLAIN; document.body.prepend(frame)
+    frame.srcdoc = on ? splice() : PLAIN; document.body.prepend(frame)
   }
   button.onclick = () => { show(!on); try { localStorage.setItem('so-far-effects', on ? 'on' : 'off') } catch {} }
   // The page inside can ask for three things: to remember the place, to keep a value for the next visit, and to open a ticket this story really has. With the whole network, any page.
   addEventListener('message', ({ source, data }) => {
-    if (source !== frame.contentWindow || !data) return
-    if (/^#[\d.]*$/.test(data.place)) try { history.replaceState(null, '', data.place) } catch {}
+    if (source !== frame?.contentWindow || !data || typeof data !== 'object') return
+    if (typeof data.place === 'string' && /^#[\d.]*$/.test(data.place)) try { history.replaceState(null, '', data.place) } catch {}
     if ('save' in data) try { localStorage.setItem(KEEP, JSON.stringify(data.save) ?? 'null') } catch {}
-    if ((LINKS.includes(data.link) || (MAY[2] && /^https?:/i.test(data.link))) && navigator.userActivation?.isActive !== false) open(data.link, '_blank', 'noopener,noreferrer')
+    if (typeof data.link === 'string' && (LINKS.includes(data.link) || (MAY[2] && /^https?:\/\//i.test(data.link))) && navigator.userActivation?.isActive !== false) open(data.link, '_blank', 'noopener,noreferrer')
   })
   show(saved() ? saved() === 'on' : !matchMedia('(prefers-reduced-motion: reduce)').matches)
 }
