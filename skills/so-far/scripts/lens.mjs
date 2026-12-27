@@ -248,9 +248,14 @@ export function brief(story, list, day, before) {
   const prevByText = new Map(prev.sentences.filter(s => !s.scene).map(s => [s.text, s]))
   const prevByOld = new Map()
   for (const s of story.sentences) for (const w of s.was ?? []) if (prevByText.has(stop(w.text))) prevByOld.set(stop(s.text), prevByText.get(stop(w.text)))
-  const becameUsable = [], lostUsable = []
+  const becameUsable = [], lostUsable = [], newlyAvailableParts = []
+  const previousReasons = new Map(prev.sentences.flatMap(s => s.reasons.map(r => [r.text, r.level])))
   for (const s of now.sentences) {
     if (s.scene) continue
+    // A release can leave a combined promise plain. Compare the reasons independently.
+    if (s.level < 4) for (const r of s.reasons) {
+      if (r.level === 4 && previousReasons.get(r.text) !== 4) newlyAvailableParts.push(stop(r.text))
+    }
     const old = prevByText.get(s.text) ?? prevByOld.get(s.text)
     if (!old) { if (s.level === 4) becameUsable.push(s.text); continue }
     if (old.level < 4 && s.level === 4) becameUsable.push(s.text)
@@ -266,6 +271,7 @@ export function brief(story, list, day, before) {
       from: prev.day,
       to: now.day,
       becameUsable,
+      newlyAvailableParts: uniq(newlyAvailableParts),
       lostUsable,
       newStopped: diff(now.attention.stopped, prev.attention.stopped),
       clearedStopped: diff(prev.attention.stopped, now.attention.stopped),
@@ -280,7 +286,9 @@ export function brief(story, list, day, before) {
 export function formatBrief(b) {
   const sayDay = d => isValidIsoDay(d) ? new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : String(d ?? '')
   const built = b.sentences?.some(s => !s.scene && s.level === 3)
-  const keyLine = b.usable && b.usable === b.total ? 'All features are available.'
+  const partial = (b.sentences ?? []).filter(s => s.level < 4).flatMap(s => (s.reasons ?? []).filter(r => r.level === 4))
+  const keyLine = partial.length ? 'Some parts are available. The full promise is still open.'
+    : b.usable && b.usable === b.total ? 'All features are available.'
     : b.usable ? 'Bold shows what’s available.'
     : built ? 'Some features are built. Release is unconfirmed.'
     : 'No features are available yet.'
@@ -300,10 +308,12 @@ export function formatBrief(b) {
   attention('Blocker', stopped, b.changes?.newStopped)
   attention('Risk', risk, b.changes?.newRisk)
   attention('Missing work', gaps, b.changes?.newGaps)
+  if (!b.changes) note('Available now', [...new Set(partial.map(r => r.text))])
   if (b.changes) {
     const c = b.changes
     lines.push('')
     for (const s of c.becameUsable) lines.push(`Now available — ${s}`)
+    note('Now available', c.newlyAvailableParts ?? [])
     for (const { text, why } of c.lostUsable) {
       const reasons = why.filter(x => !stopped.includes(x))
       lines.push(`No longer confirmed — ${text}${reasons.length ? ` (${reasons.join('; ')})` : ''}`)
@@ -403,7 +413,7 @@ ${reopened}
 (${PAGE})()</script></body></html>`
 }
 
-function main([cmd, a, b, c, d, ...more]) {
+async function main([cmd, a, b, c, d, ...more]) {
   const read = f => {
     let raw; try { raw = readFileSync(f, 'utf8') } catch (e) { throw new Error(`${f}: ${e.code === 'ENOENT' ? 'there is no such file.' : e.message}`) }
     try { return JSON.parse(raw) } catch (e) { throw new Error(`${f}: this is not valid JSON. ${e.message}`) }
@@ -435,17 +445,36 @@ function main([cmd, a, b, c, d, ...more]) {
     return writeTickets(fromJira({ issues }, a))
   }
   if (cmd === 'design' && a) { const md = toDesign(readText(a)); writeFileSync('design.md', md); return console.log(`design.md has ${headingsOf(md).length} headings.`) }
+  const finish = cmd === 'finish'
+  if (finish) {
+    if ((a && a !== 'refresh') || b) throw new Error('Use finish or finish refresh in the story folder.')
+    c = a === 'refresh' ? 'story-before.json' : undefined
+    d = c && 'tickets-before.json'
+    a = 'tickets.json'
+    b = 'story.json'
+    cmd = 'brief'
+  }
   if (cmd === 'check' || cmd === 'view' || cmd === 'brief') {
     if (!a || !b) { console.error(`lens.mjs ${cmd} <tickets.json> <story.json>`); process.exitCode = 1; return }
     const { list: t, story: s, day, headings } = open(a, b), bad = check(s, t, (cmd === 'check' || cmd === 'brief') && c ? read(c) : undefined, headings); if (bad.length) { console.error(bad.join('\n')); process.exitCode = 1; return }
     if (cmd === 'check') { const q = questions(s, t, day, headings); return console.log('Fine.' + (q.length ? '\n\nLook again. These are questions, not errors. Change the story only where the answer says so.\n' + q.map((x, i) => `${i + 1}. ${x}`).join('\n') : '')) }
     if (cmd === 'brief') {
-      let before; if (c) { const bt = d ? read(d) : null; if (!bt) console.error('Note: tickets-before.json was not passed; comparing earlier story against current tickets.json.'); before = { story: read(c), ...(bt && { list: bt.tickets ?? bt, day: bt.collected ?? day }) } }
-      return console.log(formatBrief(brief(s, t, day, before)))
+      let before
+      if (c) {
+        const bt = d ? read(d) : null
+        if (!bt) console.error('Note: tickets-before.json was not passed; comparing earlier story against current tickets.json.')
+        before = { story: read(c), ...(bt && { list: bt.tickets ?? bt, day: bt.collected ?? day }) }
+      }
+      const reply = formatBrief(brief(s, t, day, before))
+      if (finish) {
+        const { writePage } = await import('./paragraph.mjs')
+        writePage(s, t, day, b, 'paragraph.html')
+      }
+      return console.log(reply)
     }
     writeFileSync(c ?? 'story.html', page(s, t, day)); return console.log(c ?? 'story.html')
   }
-  console.error('lens.mjs from-csv <export.csv> [map.json]       writes tickets.json from any CSV\nlens.mjs from-json <export.json> [map.json]     writes tickets.json from any JSON\nlens.mjs from-jira <site> <search.json>...      writes tickets.json\nlens.mjs check-tickets <tickets.json>           checks tickets.json\nlens.mjs inspect <tickets.json>                 prints a compact digest of tickets.json\nlens.mjs design <page.html|page.json>           writes design.md\nlens.mjs check <tickets.json> <story.json> [story-before.json]\nlens.mjs brief <tickets.json> <story.json> [story-before.json] [tickets-before.json]\nlens.mjs view <tickets.json> <story.json> [out.html]')
+  console.error('lens.mjs finish [refresh]   builds paragraph.html and prints the brief in the story folder\nlens.mjs from-csv <export.csv> [map.json]       writes tickets.json from any CSV\nlens.mjs from-json <export.json> [map.json]     writes tickets.json from any JSON\nlens.mjs from-jira <site> <search.json>...      writes tickets.json\nlens.mjs check-tickets <tickets.json>           checks tickets.json\nlens.mjs inspect <tickets.json>                 prints a compact digest of tickets.json\nlens.mjs design <page.html|page.json>           writes design.md\nlens.mjs check <tickets.json> <story.json> [story-before.json]\nlens.mjs brief <tickets.json> <story.json> [story-before.json] [tickets-before.json]\nlens.mjs view <tickets.json> <story.json> [out.html]')
   process.exitCode = 1
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) { try { main(process.argv.slice(2)) } catch (e) { console.error(e.message); process.exitCode = 1 } }
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) { main(process.argv.slice(2)).catch(e => { console.error(e.message); process.exitCode = 1 }) }

@@ -260,7 +260,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
   if (!b) { console.error('paragraph.mjs <tickets.json> <story.json> [out.html] [taste.json]'); process.exit(1) }
   const { list: L, story: S, day, headings } = open(a, b), bad = check(S, L, undefined, headings)
   if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
-  let taste; try { taste = openTaste(b, chosen) } catch (e) { console.error(e.message); process.exit(1) }
-  writeFileSync(out, page(S, L, day, taste)); console.log(out)
+  try { writePage(S, L, day, b, out, chosen); console.log(out) } catch (e) { console.error(e.message); process.exit(1) }
+}
+
+export function writePage(S, L, day, storyFile, out, chosen) {
+  const taste = openTaste(storyFile, chosen)
+  writeFileSync(out, page(S, L, day, taste))
   if (taste.network) console.error(`This page can use the internet${Array.isArray(taste.network) ? `: ${taste.network.join(', ')}` : ''}, because its taste says so.`)
 }

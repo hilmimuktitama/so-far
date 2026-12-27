@@ -20,12 +20,13 @@ Needs Node 20 or newer. Nothing to install. In the commands, `SKILL` stands for 
 5. It reads as one connected explanation. Not a list of statements, and not literature.
 6. Keep all files on this machine. Ask before you publish, commit or send any of them.
 7. Use read access you already have first (a connected tracker integration, an already-logged-in read-only CLI, a public URL, or `auto` auth in the scripts). Only ask the person for an export or read-only token if nothing can reach the tracker. Never stall on a missing `design.md` or missing release date: build the story from what you can read and note what was missing at the end.
+8. Never supply missing ticket IDs yourself, even for an exact title match. If a stable ID field is absent or blank, stop, keep the previous files untouched and ask for an export with IDs.
 
 ## Pick the job
 
 | The person wants | Read |
 |---|---|
-| A story for a project that has none | `references/write.md` |
+| Check a project or export with no existing story, even one ticket | `references/write.md` |
 | An existing story brought up to date | `references/refresh.md` |
 | To know if the paragraph can be understood | `references/readers.md` |
 | The page in their own fonts, colours or style | `references/taste.md` |
@@ -44,7 +45,7 @@ Use the folder the person names. Otherwise make `so-far/<epic or project>/` in t
 
 ## Finish
 
-For a new story, run `node SKILL/scripts/lens.mjs brief tickets.json story.json`. Start with its exact output, including the warning, emphasis and date. For refreshes, follow `references/refresh.md`.
+A project check needs a story and a working page. Ticket validation alone is incomplete. After writing and checking `story.json`, run `node SKILL/scripts/lens.mjs finish` in the project folder. It writes `paragraph.html` before printing the brief. Start with its exact output, including the warning, emphasis and date. For refreshes, follow `references/refresh.md`.
 
 - Add one short note only for evidence the reader needs. Combine limits, for example “Based on tracker dates alone. I couldn’t check the design or try the feature.” Mention approximate history only if it affects the answer.
 - Ask one specific question only if it could change the story. Skip anything the brief already says.

@@ -31,8 +31,7 @@
 
    ```sh
    node SKILL/scripts/lens.mjs check tickets.json story.json
-   node SKILL/scripts/paragraph.mjs tickets.json story.json
-   node SKILL/scripts/lens.mjs brief tickets.json story.json
+   node SKILL/scripts/lens.mjs finish
    ```
 
    Only if the person wants every reason and ticket on one page: `node SKILL/scripts/lens.mjs view tickets.json story.json [out.html]` (writes `story.html` by default).

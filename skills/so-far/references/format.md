@@ -43,6 +43,8 @@ node SKILL/scripts/lens.mjs from-csv export.csv [map.json]
 node SKILL/scripts/lens.mjs from-json export.json [map.json]
 ```
 
+These commands write `tickets.json` directly in the current directory. Never redirect their output into it. Map only real stable IDs to `key`. Stop if they are missing.
+
 Both commands auto-detect common field names (`key`/`id`/`iid`/`number`, `title`/`summary`/`name`, `description`/`body`/`notes`/`task_content`, `status`/`state`/`column`/`list`, `assignee`/`owner`, `created`/`updated`/`closed`/`shipped`, Trello `lists`/`cards`, GraphQL `nodes`/`edges`, etc.) and common status words. Map every status to one of the five states (`todo`, `doing`, `review`, `done`, `dropped`) and preserve history and release facts where the tracker has them. Pass an optional `map.json` when a tracker uses custom column names or custom workflow stages:
 
 ```json
@@ -80,6 +82,8 @@ You can also pass a JQL query instead of an epic key, or convert saved Jira sear
 
 ```sh
 node SKILL/scripts/lens.mjs from-jira https://your-site.atlassian.net search1.json search2.json
+# Without a site URL, use a dash to omit links
+node SKILL/scripts/lens.mjs from-jira - search1.json
 ```
 
 #### Linear

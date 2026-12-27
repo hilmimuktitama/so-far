@@ -286,3 +286,41 @@ test('a stale close before the latest transition falls back to updated, then col
   assert.deepEqual(end('2026-01-20'), ['2026-01-20', 'done'])
   assert.deepEqual(end('2026-01-08'), ['2026-02-01', 'done'])
 })
+
+test('blank refresh IDs cannot be replaced with titles, including exact matches', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'sofar-refresh-'))
+  t.after(() => rmSync(cwd, { recursive: true }))
+  const previous = '{"tickets":[{"key":"A","title":"Same title"}]}'
+  writeFileSync(join(cwd, 'tickets.json'), previous)
+  writeFileSync(join(cwd, 'refresh.csv'), 'ID,Title,Status\n ,Same title,Done')
+  writeFileSync(join(cwd, 'map.json'), '{"fields":{"key":"Title"}}')
+  for (const extra of [[], ['map.json']]) {
+    const result = spawnSync(process.execPath, [lensCli, 'from-csv', 'refresh.csv', ...extra], { cwd, encoding: 'utf8' })
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /stop.*IDs/i)
+    assert.equal(readFileSync(join(cwd, 'tickets.json'), 'utf8'), previous)
+  }
+  assert.equal(fromRecords([{id: {name:'Same title'}}])[0].key, '')
+})
+
+test('finish only prints a brief once it has built the checked page', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'sofar-finish-'))
+  t.after(() => rmSync(cwd, { recursive: true }))
+  const run = (...args) => spawnSync(process.execPath, [lensCli, 'finish', ...args], { cwd, encoding: 'utf8' })
+  for (const f of ['tickets.json', 'story.json']) writeFileSync(join(cwd, f), readFileSync(join(root, 'examples/checkout', f)))
+  const page = join(cwd, 'paragraph.html')
+  const first = run()
+  assert.equal(first.status, 0, first.stderr)
+  assert.match(first.stdout, /^AI can make mistakes/)
+  const saved = readFileSync(page, 'utf8')
+  assert.match(saved, /AI can make mistakes/)
+  const missing = run('refresh')
+  assert.equal(missing.status, 1)
+  assert.equal(missing.stdout, '')
+  assert.equal(readFileSync(page, 'utf8'), saved)
+  for (const name of ['story','tickets']) writeFileSync(join(cwd, name+'-before.json'), readFileSync(join(cwd, name+'.json')))
+  assert.match(run('refresh').stdout, /No change/)
+  writeFileSync(join(cwd, 'story.json'), '{}')
+  assert.equal(run().status, 1)
+  assert.equal(readFileSync(page, 'utf8'), saved)
+})

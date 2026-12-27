@@ -332,3 +332,22 @@ test('quiet briefs end with the date and distinguish built from released', () =>
   const unchanged = brief(story, [T.R], b.day, { story, day: b.day })
   assert.match(formatBrief(unchanged), /No change in availability, blockers, risks or gaps\.$/)
 })
+
+test('refresh names a newly usable part without promoting the whole promise', () => {
+  const story = { sentences: [{ text: 'People can email and correct receipts.', because: [
+    { text: 'people can email receipts', makes: ['G'] },
+    { text: 'people can correct receipts', makes: ['R'] }
+  ] }] }
+  const day = '2026-01-12', list = [{ ...T.G, shipped: day }, T.R]
+  const before = { story, list: [T.G, T.R], day }
+  const b = brief(story, list, day, before)
+  assert.equal(b.usable, 0)
+  assert.deepEqual(b.changes.becameUsable, [])
+  assert.match(formatBrief(b), /Now available — people can email receipts\./)
+  assert.doesNotMatch(formatBrief(b), /No change|No features|\*\*People/)
+  assert.match(formatBrief(brief(story, list, day)), /Available now — people can email receipts/)
+  assert.match(formatBrief(brief(story, list, day, {story, list, day})), /No change/)
+  const all = brief(story, [list[0], {...T.R, shipped: day}], day, before)
+  assert.deepEqual(all.changes.newlyAvailableParts, [])
+  assert.equal(all.usable, 1)
+})

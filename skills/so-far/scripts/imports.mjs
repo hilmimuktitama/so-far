@@ -184,11 +184,15 @@ export function fromRecords(input, map = {}, meta = null) {
   if (Array.isArray(input?.lists)) for (const l of input.lists) if (l?.id != null) listsById[l.id] = l.name
   const raw = unwrapRecords(input) ?? (input && typeof input === 'object' && Object.keys(input).length ? [input] : [])
   const fields = cfg.fields && typeof cfg.fields === 'object' ? cfg.fields : {}, words = cfg.states ?? cfg.words ?? {}, today = isValidIsoDay(cfg.collected) ? cfg.collected : new Date().toLocaleDateString('sv')
+  if (typeof fields.key === 'string' && (fields.key === fields.title || ['title', 'summary', 'name', 'subject', 'taskname'].includes(normKey(fields.key.split('.').at(-1))))) {
+    throw new Error('A title is not a stable ticket ID. Stop and request an export with IDs.')
+  }
   const unknownFields = Object.keys(fields).filter(k => !MAP_FIELD_KEYS.has(k))
   const unknownStatuses = new Set()
   const out = raw.filter(r => r && typeof r === 'object' && Object.keys(r).length > 0 && !r.pull_request).map(r => {
     const pick = fieldReader(r, fields)
-    const key = unwrap(pick('key', ['key', 'issue_key', 'ticket_id', 'identifier', 'iid', 'number', 'idShort', 'code', 'gid', 'id'])).trim()
+    const id = pick('key', ['key', 'issue_key', 'ticket_id', 'identifier', 'iid', 'number', 'idShort', 'code', 'gid', 'id'])
+    const key = String(id && typeof id === 'object' ? id.key ?? id.id ?? '' : id ?? '').trim()
     const title = toPlain(pick('title', ['title', 'summary', 'name', 'task_name', 'subject', 'task']) ?? '').trim()
     const desc = toPlain(pick('text', ['text', 'description', 'body', 'notes', 'content', 'desc', 'task_content']) ?? '')
     const rawComments = pick('comments', ['comments', 'comment'])

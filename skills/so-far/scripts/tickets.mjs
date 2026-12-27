@@ -73,7 +73,7 @@ export function checkTickets(list) {
   for (const [i, t] of list.entries()) {
     if (!t || typeof t !== 'object') { errors.push(`Ticket #${i + 1}: must be an object.`); continue }
     const label = t.key || `Ticket #${i + 1}`
-    if (!t.key || typeof t.key !== 'string') errors.push(`${label}: missing "key".`)
+    if (typeof t.key !== 'string' || !t.key.trim()) errors.push(`${label}: missing "key". Map an existing stable ID field or stop and request IDs. Never infer IDs from titles, row order or earlier tickets.`)
     else if (seen.has(t.key)) errors.push(`${t.key}: duplicate ticket key.`)
     else seen.add(t.key)
     if (!t.title || typeof t.title !== 'string') errors.push(`${label}: missing "title".`)
