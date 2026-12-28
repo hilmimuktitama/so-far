@@ -35,6 +35,17 @@ export {
 } from './tickets.mjs'
 export { escRe, groupBy } from './util.mjs'
 
+const HELP = `lens.mjs finish [refresh]   builds paragraph.html and prints the brief in the story folder
+lens.mjs from-csv <export.csv> [map.json]       writes tickets.json from any CSV
+lens.mjs from-json <export.json> [map.json]     writes tickets.json from any JSON
+lens.mjs from-jira <site> <search.json>...      writes tickets.json
+lens.mjs check-tickets <tickets.json>           checks tickets.json
+lens.mjs inspect <tickets.json>                 prints a compact digest of tickets.json
+lens.mjs design <page.html|page.json>           writes design.md
+lens.mjs check <tickets.json> <story.json> [story-before.json]
+lens.mjs brief <tickets.json> <story.json> [story-before.json] [tickets-before.json]
+lens.mjs view <tickets.json> <story.json> [out.html]`
+
 async function main([cmd, a, b, c, d, ...more]) {
   const read = f => {
     let raw
@@ -153,9 +164,7 @@ async function main([cmd, a, b, c, d, ...more]) {
     writeFileSync(c ?? 'story.html', page(s, t, day))
     return console.log(c ?? 'story.html')
   }
-  console.error(
-    'lens.mjs finish [refresh]   builds paragraph.html and prints the brief in the story folder\nlens.mjs from-csv <export.csv> [map.json]       writes tickets.json from any CSV\nlens.mjs from-json <export.json> [map.json]     writes tickets.json from any JSON\nlens.mjs from-jira <site> <search.json>...      writes tickets.json\nlens.mjs check-tickets <tickets.json>           checks tickets.json\nlens.mjs inspect <tickets.json>                 prints a compact digest of tickets.json\nlens.mjs design <page.html|page.json>           writes design.md\nlens.mjs check <tickets.json> <story.json> [story-before.json]\nlens.mjs brief <tickets.json> <story.json> [story-before.json] [tickets-before.json]\nlens.mjs view <tickets.json> <story.json> [out.html]'
-  )
+  console.error(HELP)
   process.exitCode = 1
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {

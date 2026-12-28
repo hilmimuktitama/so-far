@@ -320,6 +320,17 @@ export function questions(story, list, day, headings = []) {
         out.push(
           `${name(k)} takes the bold from "${r.text}". Does it fail for everyone who tries, every time? If it only fails sometimes, or for some, it works with a risk: move ${k} to "trouble" and name it in "risk".`
         )
+  const survivable = reasons.flatMap(r =>
+    progress(r, T, story.release ?? [], day).level < 4
+      ? []
+      : (r.trouble ?? [])
+          .filter(k => Object.hasOwn(T, k) && !over(T[k], day))
+          .map(k => `${name(k)} (under "${r.text}")`)
+  )
+  if (survivable.length)
+    out.push(
+      `Open, and judged not to stop something bold. Does one of these stop everyone who tries? Then move it to "breaks".\n    ${some(survivable)}`
+    )
   const postClose = list.filter(t => {
     if (stateOn(t, day) !== 'done') return false
     const ref = (t.shipped && t.shipped <= day ? t.shipped : null) ?? lastDayOn(t, day)

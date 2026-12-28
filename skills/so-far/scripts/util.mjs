@@ -7,4 +7,5 @@ export const groupBy = (items, keyFn) => {
   }
   return out
 }
+export const escHtml = s => String(s ?? '').replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])
 export const escRe = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

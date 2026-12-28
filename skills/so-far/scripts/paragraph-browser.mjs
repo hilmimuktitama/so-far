@@ -421,16 +421,17 @@ export const PAGE = () => {
     }
   })
 
+  const TABS = ['care', 'calls', 'past', 'out', 'gone']
   let openTab = null,
     moreOpen = false
   const firstTab = () =>
-    ['care', 'past', 'out', 'gone'].find(k => {
+    TABS.find(k => {
       const b = $('b-' + k)
       return b && !b.hidden
     }) ?? null
   const panel = id => {
     openTab = id
-    for (const k of ['care', 'past', 'out', 'gone']) {
+    for (const k of TABS) {
       const p = $('p-' + k),
         b = $('b-' + k)
       if (p) p.hidden = openTab !== k
@@ -446,6 +447,55 @@ export const PAGE = () => {
     $('more').setAttribute('aria-expanded', moreOpen)
     $('more').classList.toggle('active', moreOpen)
     if (moreOpen && (!openTab || $('b-' + openTab)?.hidden)) panel(firstTab())
+  }
+
+  const showTab = (id, wanted) => {
+    const b = $('b-' + id)
+    b.hidden = !wanted
+    if (!wanted && openTab === id) panel(firstTab())
+  }
+
+  // The bold rests on these. Code cannot tell whether an open problem stops a promise, so the agent decided,
+  // and the reader can disagree. Under a reason that works, every open problem is one the agent called survivable.
+  function calls(real) {
+    const day = frame().d,
+      l = real.flatMap(s =>
+        s.r.flatMap((r, j) =>
+          r.level < 4
+            ? []
+            : D.s[s.i].r[j].problems.filter(x => stateOn(x, day) && !over(x, day)).map(x => ({ x, i: s.i, j }))
+        )
+      ),
+      item = ({ x, i, j }) => {
+        const why = word(D.s[i].r[j].t, () => sentence(i, j, true).then(() => reach(phrases[j])), 'go')
+        return el('li', '', link(x), el('small', '', ' under “', why, '”'))
+      },
+      first = el('ul', '', ...l.slice(0, 5).map(item)),
+      rest = l.slice(5)
+    $('b-calls').textContent = `Judgement calls (${l.length})`
+    $('p-calls').replaceChildren(
+      el(
+        'p',
+        '',
+        'An AI judged that these open problems do not stop what is bold. If you disagree with one, that part does not work yet.'
+      ),
+      first
+    )
+    if (rest.length) {
+      const more = word(
+        `and ${rest.length} more`,
+        () => {
+          const added = rest.map(item)
+          first.append(...added)
+          more.remove()
+          added[0].querySelector('a,.go')?.focus({ preventScroll: true })
+          announce(`Showing ${rest.length} more judgement calls.`)
+        },
+        'go'
+      )
+      $('p-calls').append(more)
+    }
+    return l.length
   }
 
   function day() {
@@ -527,11 +577,8 @@ export const PAGE = () => {
       line('stuck', 'Stopped:', r => [...r.broke, ...r.stuck]) +
       line('risk', 'Could go wrong:', r => r.risk) +
       line('gaps', 'Nobody is on:', r => (r.gap ? [r.gap] : []))
-    const bc = $('b-care')
-    if (bc) {
-      bc.hidden = !nCare
-      if (!nCare && openTab === 'care') panel(firstTab())
-    }
+    showTab('care', nCare)
+    showTab('calls', calls(real))
     $('more').hidden = !firstTab()
     $('stops')
       ?.querySelectorAll('button')
@@ -602,6 +649,7 @@ export const PAGE = () => {
     return b
   }
   addTab('care', 'Needs attention')
+  addTab('calls', 'Judgement calls')
   if (D.frames.length >= 3) {
     addTab('past', 'History')
     const stops = $('stops'),
@@ -689,7 +737,20 @@ export const PAGE = () => {
         if (weigh('--bold') < weigh('--light') * 1.06)
           document.documentElement.style.setProperty('--font', 'system-ui,sans-serif')
       })
-  const [, s, r] = (sealed ? window.name.slice(6) : location.hash).match(/^#(\d+)(?:\.(\d+))?$/) ?? []
+  const hash = sealed ? window.name.slice(6) : location.hash
+  // A link can also lead to a day, such as #2026-03-15. It opens the history there.
+  if (/^#\d{4}-\d\d-\d\d$/.test(hash)) {
+    $('d').value = Math.max(
+      0,
+      D.frames.findLastIndex(f => f.d <= hash.slice(1))
+    )
+    day()
+    if ($('b-past')) {
+      toggleMore(true)
+      panel('past')
+    }
+  }
+  const [, s, r] = hash.match(/^#(\d+)(?:\.(\d+))?$/) ?? []
   if (D.s[s - 1]?.r.length)
     sentence(s - 1, D.s[s - 1].r[r - 1] ? r - 1 : -1).then(() => reach(phrases[r - 1] ?? spans[s - 1]))
 }

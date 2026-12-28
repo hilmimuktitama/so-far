@@ -9,22 +9,57 @@ import { PAGE } from './paragraph-browser.mjs'
 import { data } from './paragraph-data.mjs'
 import { STYLE } from './paragraph-style.mjs'
 import { openTaste, plainTaste, tasteStyle, wildFiles } from './taste.mjs'
+import { escHtml } from './util.mjs'
 import { AFTER, BEFORE, isWild, POLICY, seal } from './wild.mjs'
 
 export { data } from './paragraph-data.mjs'
 
-const plain = (
-  S,
-  L,
-  today,
-  taste
-) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><meta name="viewport" content="width=device-width"><title>${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])}</title><style>@layer page{${tasteStyle(taste)}${STYLE}}</style></head><body>${BEFORE}<main id="read">
+// The empty page. paragraph-browser.mjs fills it in from D.
+const HTML = title => `<main id="read">
 <p id="note">AI can make mistakes.</p>
-<div id="p"></div><div id="foot"><div id="row"><p id="key"></p><button id="more" class="tab" type="button" aria-controls="drawer" aria-expanded="false">More</button></div><div id="drawer" hidden><div id="nav"><div id="bar"></div><span id="meta-line">${S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])} · <span id="asof"></span></span></div><div id="p-care" hidden><p id="stuck"></p><p id="risk"></p><p id="gaps"></p></div><div id="p-past" hidden><p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p><div id="stops"></div></div><div id="p-out" hidden></div><div id="p-gone" hidden></div></div></div><div id="live" class="sr" aria-live="polite"></div></main><script>
-const D=${JSON.stringify(data(S, L, today)).replace(/</g, '\\u003c')},CALM=${taste.motion !== 'none'};
+<div id="p"></div>
+<div id="foot">
+  <div id="row">
+    <p id="key"></p>
+    <button id="more" class="tab" type="button" aria-controls="drawer" aria-expanded="false">More</button>
+  </div>
+  <div id="drawer" hidden>
+    <div id="nav">
+      <div id="bar"></div>
+      <span id="meta-line">${title} · <span id="asof"></span></span>
+    </div>
+    <div id="p-care" hidden><p id="stuck"></p><p id="risk"></p><p id="gaps"></p></div>
+    <div id="p-calls" hidden></div>
+    <div id="p-past" hidden>
+      <p><label><b id="date"></b>.<span id="shut"></span><input id="d" type="range" min="0"></label></p>
+      <div id="stops"></div>
+    </div>
+    <div id="p-out" hidden></div>
+    <div id="p-gone" hidden></div>
+  </div>
+</div>
+<div id="live" class="sr" aria-live="polite"></div>
+</main>`
+
+const plain = (S, L, today, taste) => {
+  const title = escHtml(S.title),
+    json = JSON.stringify(data(S, L, today)).replace(/</g, '\\u003c')
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${POLICY}">
+<meta name="viewport" content="width=device-width">
+<title>${title}</title>
+<style>@layer page{${tasteStyle(taste)}${STYLE}}</style>
+</head>
+<body>${BEFORE}${HTML(title)}<script>
+const D=${json},CALM=${taste.motion !== 'none'};
 ${stateOn}
 ${over}
 (${PAGE})()</script>${AFTER}</body></html>`
+}
+
 // A plain page is one document. A wild one is the same document in a sealed frame, with the plain page one touch away.
 export function page(S, L, today, taste = {}) {
   const own = wildFiles(taste),
@@ -33,7 +68,7 @@ export function page(S, L, today, taste = {}) {
   if (!isWild(own)) return html
   if (clear !== taste) own.style.unshift(tasteStyle(taste))
   return seal(html, own, {
-    title: S.title.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c]),
+    title: escHtml(S.title),
     look: tasteStyle({ ...clear, fontFiles: [] }),
     links: [...new Set(L.map(t => safeUrl(t.url)).filter(Boolean))]
   })

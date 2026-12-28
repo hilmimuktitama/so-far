@@ -62,4 +62,12 @@ if (gl) {
     requestAnimationFrame(draw)
   }
   document.fonts.ready.then(() => requestAnimationFrame(draw))
-} else document.documentElement.classList.add('flat')
+} else {
+  // No 3D here. The key must not speak of what nobody can see.
+  document.documentElement.classList.add('flat')
+  sofar.looks.works.say = 'Bold works today.'
+  sofar.looks['not-yet'].say = 'Light does not yet.'
+  let day
+  sofar.on('day', e => (day = e.date))
+  sofar.show(day)
+}

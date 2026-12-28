@@ -1,7 +1,7 @@
 // The full story on one page, with every reason and ticket. The short one is paragraph.mjs.
 import { safeUrl } from './tickets.mjs'
 import { closed, LEVELS, moments, over, progress, reopened, sentence, stateOn } from './progress.mjs'
-import { groupBy } from './util.mjs'
+import { escHtml as esc, groupBy } from './util.mjs'
 
 // Runs in the browser. The functions it needs are copied into the page beside it.
 const PAGE = () => {
@@ -208,30 +208,54 @@ const PAGE = () => {
   $('day').oninput = draw
   draw()
 }
+const POLICY =
+  "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-src 'none'; form-action 'none'"
+const STYLE = `
+:root { color-scheme: light dark }
+body { font-family: system-ui, sans-serif; line-height: 1.5; max-width: 46em; margin: 2rem auto; padding: 0 1.25rem }
+.note { margin: 0 0 1rem; font-size: .8rem; opacity: .7 }
+#day { width: 100%; accent-color: currentColor }
+summary { list-style: none; cursor: pointer; text-decoration: underline 1px color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: .22em }
+summary::-webkit-details-marker { display: none }
+@media print { #day { display: none } }
+`
+
 export function page(story, tickets, asOf) {
   const byKey = new Map(tickets.map(t => [t.key, t]))
   const slim = tickets.map(({ key, url, title, history, shipped, unreleased, left }) => ({
-      key,
-      url: safeUrl(url),
-      title,
-      history,
-      shipped,
-      unreleased,
-      left
-    })),
-    esc = s => String(s ?? '').replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' })[c])
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-src 'none'; form-action 'none'"><meta name="viewport" content="width=device-width"><title>${esc(story.title)}</title><style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;line-height:1.5;max-width:46em;margin:2rem auto;padding:0 1.25rem}#day{width:100%;accent-color:currentColor}summary{list-style:none;cursor:pointer;text-decoration:underline 1px color-mix(in srgb,currentColor 30%,transparent);text-underline-offset:.22em}summary::-webkit-details-marker{display:none}@media print{#day{display:none}}</style></head><body><p style="margin:0 0 1rem;font-size:.8rem;opacity:.7">AI can make mistakes.</p>
-<h1>${esc(story.title)}</h1><p id="sum"></p><div id="story"></div>
-<p><label>As of <b id="date"></b><br><input id="day" type="range" min="0"></label></p><h2>How it came true</h2><ul id="how"></ul><h2>Moved in the 7 days before</h2><ul id="moved"></ul>
-${story.gone?.length ? `<h2>Promises given up</h2><ul>${story.gone.map(g => `<li>${esc(g.text)} (until ${esc(g.until)}): ${esc(g.why)}</li>`).join('')}</ul>` : ''}<h2>Not in the story</h2>${Object.entries(
-    groupBy(Object.entries(story.aside ?? {}), ([, w]) => w)
+    key,
+    url: safeUrl(url),
+    title,
+    history,
+    shipped,
+    unreleased,
+    left
+  }))
+  const list = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`
+  const gone = (story.gone ?? []).map(g => `${esc(g.text)} (until ${esc(g.until)}): ${esc(g.why)}`)
+  const aside = Object.entries(groupBy(Object.entries(story.aside ?? {}), ([, why]) => why)).map(
+    ([why, l]) =>
+      `<details><summary>${esc(why)} (${l.length})</summary>${list(l.map(([k]) => esc(byKey.get(k)?.title ?? k)))}</details>`
   )
-    .map(
-      ([w, l]) =>
-        `<details><summary>${esc(w)} (${l.length})</summary><ul>${l.map(([k]) => `<li>${esc(byKey.get(k)?.title ?? k)}</li>`).join('')}</ul></details>`
-    )
-    .join('')}
-<script>const DATA=${JSON.stringify({ story, tickets: slim, asOf }).replace(/</g, '\\u003c')},LEVELS=${JSON.stringify(LEVELS)};
+  const json = JSON.stringify({ story, tickets: slim, asOf }).replace(/</g, '\\u003c')
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${POLICY}">
+<meta name="viewport" content="width=device-width">
+<title>${esc(story.title)}</title>
+<style>${STYLE}</style>
+</head>
+<body>
+<p class="note">AI can make mistakes.</p>
+<h1>${esc(story.title)}</h1><p id="sum"></p><div id="story"></div>
+<p><label>As of <b id="date"></b><br><input id="day" type="range" min="0"></label></p>
+<h2>How it came true</h2><ul id="how"></ul>
+<h2>Moved in the 7 days before</h2><ul id="moved"></ul>
+${gone.length ? `<h2>Promises given up</h2>${list(gone)}` : ''}
+<h2>Not in the story</h2>${aside.join('')}
+<script>const DATA=${json},LEVELS=${JSON.stringify(LEVELS)};
 ${stateOn}
 ${progress}
 ${over}

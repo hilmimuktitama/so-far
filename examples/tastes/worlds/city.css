@@ -8,7 +8,8 @@
 #p > .s:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: .3em }
 .one { font-size: 1.15rem; line-height: 1.6; background: #141b44ee; padding: 1.1rem 1.3rem; border-radius: 1.4rem; margin: .6rem 0; box-shadow: 0 12px 40px #00000088 }
 
-/* Without 3D the text is simply shown. */
-.flat #p > .s, .flat #p > .s * { color: #ffd98a }
+/* Without 3D the text is simply shown. What works must still look different from what does not. */
+.flat #p > .s, .flat #p > .s * { color: #a9b8ec; font-weight: 300 }
+.flat #p > .s[data-level='4'], .flat #p > .s[data-level='4'] * { color: #ffd98a; font-weight: 800 }
 #foot { width: fit-content; max-width: 34rem; margin-top: 2.4rem; padding: .9rem 1.2rem; border-radius: 1.2rem; background: #141b44e6; opacity: 1 }
 #foot, #key, #key *, #more { color: #dfe5ff; opacity: 1 }
