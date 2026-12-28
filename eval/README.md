@@ -62,3 +62,23 @@ node eval/score.mjs results <updates> <packets>     # after each reader wrote an
 ```
 
 The writers and readers were fresh sessions of one model. Each plain or rules session wrote the six updates of its round, and each so-far session wrote three. The exact prompts are in [`prompts.md`](prompts.md).
+
+# The second run
+
+## Plan
+
+so-far changed after the first run, so the first six projects cannot test the change: they shaped it. This plan was committed before any update was written.
+
+**What changed.** A sentence that does not hold yet now says so in words, instead of only being light.
+
+**Projects.** Three new invented ones in [`projects-2.mjs`](projects-2.mjs), with 30 promises, 15 usable and 15 not. Two have 22 tickets. One has 99 tickets and 16 promises, to see whether size makes a plain summary miss things. The answers were written first.
+
+**Two ways.** Plain and so-far, with the same prompts as before. *Rules* is left out, because it did as well as plain. The plain prompt may now use 200 words instead of 100, so that sixteen promises fit. so-far keeps its own limits.
+
+**Two rounds each**, by fresh sessions: 12 updates. **Eight readers**, so two for each update: 120 answers for each way.
+
+**Measures**, as before: false yes, correct answers, words. Each is given for each project too, because the large one is the new question.
+
+**What would count.** If so-far has fewer correct answers than plain again, or more false yes, the change did not work. A gap of one or two answers says nothing.
+
+**Same limits.** One side wrote the projects, the answers and the skill. AI readers are not people. One model writes and reads.
