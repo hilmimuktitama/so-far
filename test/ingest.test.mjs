@@ -10,7 +10,8 @@ const root = join(import.meta.dirname, '..')
 const lensCli = join(root, 'skills/so-far/scripts/lens.mjs')
 
 test('parseCsv handles BOM, quoted commas, newlines, and escaped quotes', () => {
-  const csv = '\uFEFFKey,Title,Status,Description,Created,Updated,Shipped,Assignee\r\n' +
+  const csv =
+    '\uFEFFKey,Title,Status,Description,Created,Updated,Shipped,Assignee\r\n' +
     'N-1,"Save cards, fast",Done,"Line one\n""Quoted"" line",2026-01-01,2026-01-10,2026-01-15,Alice\r\n' +
     'N-2,Split refunds,Backlog,Not started yet,2026-01-02,2026-01-02,,Unassigned\r\n'
   const rows = parseCsv(csv)
@@ -22,7 +23,10 @@ test('parseCsv handles BOM, quoted commas, newlines, and escaped quotes', () => 
   assert.equal(tickets[0].url, 'https://notion.example/N-1')
   assert.equal(tickets[0].assigned, true)
   assert.equal(tickets[0].shipped, '2026-01-15')
-  assert.deepEqual(tickets[0].history, [['2026-01-01', 'todo'], ['2026-01-10', 'done']])
+  assert.deepEqual(tickets[0].history, [
+    ['2026-01-01', 'todo'],
+    ['2026-01-10', 'done']
+  ])
   assert.equal(tickets[1].assigned, false)
   assert.deepEqual(tickets[1].history, [['2026-01-02', 'todo']])
 })
@@ -30,20 +34,56 @@ test('parseCsv handles BOM, quoted commas, newlines, and escaped quotes', () => 
 test('fromRecords handles GitLab JSON, Trello boards, and custom mapped trackers', () => {
   // GitLab-style JSON
   const gitlab = fromRecords([
-    { iid: 42, web_url: 'https://gitlab.example/p/-/issues/42', title: 'Add receipts', description: 'PDF link', state: 'closed', assignees: [{ name: 'Bob' }], labels: ['billing'], created_at: '2026-01-01T10:00:00Z', updated_at: '2026-01-09T00:00:00Z', closed_at: '2026-01-08T00:00:00Z', milestone: { title: 'v2', state: 'open' } }
+    {
+      iid: 42,
+      web_url: 'https://gitlab.example/p/-/issues/42',
+      title: 'Add receipts',
+      description: 'PDF link',
+      state: 'closed',
+      assignees: [{ name: 'Bob' }],
+      labels: ['billing'],
+      created_at: '2026-01-01T10:00:00Z',
+      updated_at: '2026-01-09T00:00:00Z',
+      closed_at: '2026-01-08T00:00:00Z',
+      milestone: { title: 'v2', state: 'open' }
+    }
   ])
   assert.equal(gitlab[0].key, '42')
   assert.equal(gitlab[0].url, 'https://gitlab.example/p/-/issues/42')
   assert.equal(gitlab[0].assigned, true)
   assert.equal(gitlab[0].unreleased, true)
-  assert.deepEqual(gitlab[0].history, [['2026-01-01', 'todo'], ['2026-01-08', 'done']])
+  assert.deepEqual(gitlab[0].history, [
+    ['2026-01-01', 'todo'],
+    ['2026-01-08', 'done']
+  ])
 
   // Trello board JSON (lists + cards)
   const trello = fromRecords({
-    lists: [{ id: 'L1', name: 'In Progress' }, { id: 'L2', name: 'Ready for QA' }],
+    lists: [
+      { id: 'L1', name: 'In Progress' },
+      { id: 'L2', name: 'Ready for QA' }
+    ],
     cards: [
-      { idShort: 7, shortUrl: 'https://trello.com/c/abc', name: 'Express wallet', desc: 'Guest flow', idList: 'L1', dateLastActivity: '2026-01-05T00:00:00Z', idMembers: ['m1'], labels: [{ name: 'checkout' }] },
-      { idShort: 8, shortUrl: 'https://trello.com/c/def', name: 'Verify refunds', desc: '', idList: 'L2', dateLastActivity: '2026-01-06T00:00:00Z', idMembers: [], labels: [] }
+      {
+        idShort: 7,
+        shortUrl: 'https://trello.com/c/abc',
+        name: 'Express wallet',
+        desc: 'Guest flow',
+        idList: 'L1',
+        dateLastActivity: '2026-01-05T00:00:00Z',
+        idMembers: ['m1'],
+        labels: [{ name: 'checkout' }]
+      },
+      {
+        idShort: 8,
+        shortUrl: 'https://trello.com/c/def',
+        name: 'Verify refunds',
+        desc: '',
+        idList: 'L2',
+        dateLastActivity: '2026-01-06T00:00:00Z',
+        idMembers: [],
+        labels: []
+      }
     ]
   })
   assert.equal(trello[0].key, '7')
@@ -54,8 +94,27 @@ test('fromRecords handles GitLab JSON, Trello boards, and custom mapped trackers
 
   // Custom nested tracker with map.json
   const custom = fromRecords(
-    { records: [{ code: 'C-9', subject: 'Custom item', workflow: { stage: 'Cut from scope' }, meta: { owner: 'Sam', opened: 1767225600 } }] },
-    { fields: { key: 'code', title: 'subject', status: 'workflow.stage', assigned: 'meta.owner', created: 'meta.opened' }, states: { 'Cut from scope': 'dropped' }, urlPrefix: 'https://custom.example/' }
+    {
+      records: [
+        {
+          code: 'C-9',
+          subject: 'Custom item',
+          workflow: { stage: 'Cut from scope' },
+          meta: { owner: 'Sam', opened: 1767225600 }
+        }
+      ]
+    },
+    {
+      fields: {
+        key: 'code',
+        title: 'subject',
+        status: 'workflow.stage',
+        assigned: 'meta.owner',
+        created: 'meta.opened'
+      },
+      states: { 'Cut from scope': 'dropped' },
+      urlPrefix: 'https://custom.example/'
+    }
   )
   assert.equal(custom[0].key, 'C-9')
   assert.equal(custom[0].history[0][0], '2026-01-01')
@@ -112,16 +171,41 @@ test('parseCsv and fromRecords handle semicolon CSV, Trello archived, GitLab lab
   // Trello archived card on non-done list becomes dropped; orphan closed card becomes done
   const trello = fromRecords({
     lists: [{ id: 'l1', name: 'To Do' }],
-    cards: [{ idShort: 1, name: 'Archived', idList: 'l1', closed: true }, { idShort: 2, name: 'Orphan', closed: true }]
+    cards: [
+      { idShort: 1, name: 'Archived', idList: 'l1', closed: true },
+      { idShort: 2, name: 'Orphan', closed: true }
+    ]
   })
   assert.equal(trello[0].history.at(-1)[1], 'dropped')
   assert.equal(trello[1].history.at(-1)[1], 'done')
 
   // GitLab active milestone, duplicate label, and workflow label
   const gl = fromRecords([
-    { iid: 1, title: 'A', state: 'closed', labels: ['duplicate'], created_at: '2026-01-01T00:00:00Z', closed_at: '2026-01-02T00:00:00Z' },
-    { iid: 2, title: 'B', state: 'closed', labels: [], milestone: { state: 'active' }, created_at: '2026-01-01T00:00:00Z', closed_at: '2026-01-02T00:00:00Z' },
-    { iid: 3, title: 'C', state: 'opened', labels: ['workflow::in review'], created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-02T00:00:00Z' }
+    {
+      iid: 1,
+      title: 'A',
+      state: 'closed',
+      labels: ['duplicate'],
+      created_at: '2026-01-01T00:00:00Z',
+      closed_at: '2026-01-02T00:00:00Z'
+    },
+    {
+      iid: 2,
+      title: 'B',
+      state: 'closed',
+      labels: [],
+      milestone: { state: 'active' },
+      created_at: '2026-01-01T00:00:00Z',
+      closed_at: '2026-01-02T00:00:00Z'
+    },
+    {
+      iid: 3,
+      title: 'C',
+      state: 'opened',
+      labels: ['workflow::in review'],
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-02T00:00:00Z'
+    }
   ])
   assert.equal(gl[0].history.at(-1)[1], 'dropped')
   assert.equal(gl[1].unreleased, true)
@@ -129,8 +213,17 @@ test('parseCsv and fromRecords handle semicolon CSV, Trello archived, GitLab lab
 
   // Azure DevOps { value: [...] } with literal dots in field names + empty assignee object
   const ado = fromRecords(
-    { value: [{ id: 9, fields: { 'System.Title': 'ADO work', 'System.State': 'Active', 'System.AssignedTo': {} } }, {}] },
-    { fields: { key: 'id', title: 'fields.System.Title', status: 'fields.System.State', assigned: 'fields.System.AssignedTo' } }
+    {
+      value: [{ id: 9, fields: { 'System.Title': 'ADO work', 'System.State': 'Active', 'System.AssignedTo': {} } }, {}]
+    },
+    {
+      fields: {
+        key: 'id',
+        title: 'fields.System.Title',
+        status: 'fields.System.State',
+        assigned: 'fields.System.AssignedTo'
+      }
+    }
   )
   assert.equal(ado.length, 1)
   assert.equal(ado[0].title, 'ADO work')
@@ -145,14 +238,20 @@ test('checkTickets validates tickets.json and CLI from-csv / from-json / check-t
   t.after(() => rmSync(dir, { recursive: true }))
 
   const csvPath = join(dir, 'board.csv')
-  writeFileSync(csvPath, 'ID,Name,Stage,Created,Updated,Notes\nT-1,Pay with card,Done,2026-01-01,2026-01-10,Works end to end\nT-2,Refunds,MysteryStage,2026-01-03,2026-01-09,\n')
+  writeFileSync(
+    csvPath,
+    'ID,Name,Stage,Created,Updated,Notes\nT-1,Pay with card,Done,2026-01-01,2026-01-10,Works end to end\nT-2,Refunds,MysteryStage,2026-01-03,2026-01-09,\n'
+  )
   const fromCsvOut = execFileSync(process.execPath, [lensCli, 'from-csv', csvPath], { cwd: dir, encoding: 'utf8' })
   assert.ok(fromCsvOut.includes('2 tickets -> tickets.json.'))
   assert.ok(fromCsvOut.includes('unrecognized statuses mapped to "todo": "MysteryStage"'))
   assert.ok(fromCsvOut.includes('No ticket has a "shipped" date'))
 
   const ticketsPath = join(dir, 'tickets.json')
-  const checkOut = execFileSync(process.execPath, [lensCli, 'check-tickets', ticketsPath], { cwd: dir, encoding: 'utf8' })
+  const checkOut = execFileSync(process.execPath, [lensCli, 'check-tickets', ticketsPath], {
+    cwd: dir,
+    encoding: 'utf8'
+  })
   assert.ok(checkOut.includes('2 tickets. Fine.'))
 
   const saved = JSON.parse(readFileSync(ticketsPath, 'utf8'))
@@ -160,7 +259,13 @@ test('checkTickets validates tickets.json and CLI from-csv / from-json / check-t
 
   // Invalid tickets.json fails check-tickets with clear errors (including impossible calendar date)
   const badPath = join(dir, 'bad.json')
-  writeFileSync(badPath, JSON.stringify([{ key: 'X-1', title: 'a', history: [['2026-02-31', 'todo']] }, { key: 'X-1', title: '', history: [] }]))
+  writeFileSync(
+    badPath,
+    JSON.stringify([
+      { key: 'X-1', title: 'a', history: [['2026-02-31', 'todo']] },
+      { key: 'X-1', title: '', history: [] }
+    ])
+  )
   const badRes = spawnSync(process.execPath, [lensCli, 'check-tickets', badPath], { encoding: 'utf8' })
   assert.equal(badRes.status, 1)
   assert.ok(badRes.stderr.includes('invalid date "2026-02-31"'))
@@ -168,14 +273,25 @@ test('checkTickets validates tickets.json and CLI from-csv / from-json / check-t
   assert.ok(badRes.stderr.includes('missing "title"'))
   assert.ok(badRes.stderr.includes('history needs at least one'))
 
-  const { errors } = checkTickets([{ key: 'OK-1', title: 'ok', text: 'desc', history: [['2026-01-01', 'done']], shipped: 'bad-date' }])
+  const { errors } = checkTickets([
+    { key: 'OK-1', title: 'ok', text: 'desc', history: [['2026-01-01', 'done']], shipped: 'bad-date' }
+  ])
   assert.ok(errors.some(e => e.includes('invalid shipped date')))
-  const { notes } = checkTickets([{ key: 'W-1', title: 'wai', text: 'desc', labels: ['Working as Intended'], history: [['2026-01-01', 'done']] }])
+  const { notes } = checkTickets([
+    { key: 'W-1', title: 'wai', text: 'desc', labels: ['Working as Intended'], history: [['2026-01-01', 'done']] }
+  ])
   assert.ok(notes.some(n => n.includes('non-fix label')))
 })
 
 test('tracker ingestion edge cases: TZ-safe dates, API errors, GraphQL, ClickUp/ADO, scoped labels, empty checkTickets', () => {
-  const tokyoDay = execFileSync(process.execPath, ['-e', `import { normalizeDay } from ${JSON.stringify('file://' + lensCli)}; console.log(normalizeDay('14-Feb-2026'))`], { env: { ...process.env, TZ: 'Asia/Tokyo' }, encoding: 'utf8' }).trim()
+  const tokyoDay = execFileSync(
+    process.execPath,
+    [
+      '-e',
+      `import { normalizeDay } from ${JSON.stringify('file://' + lensCli)}; console.log(normalizeDay('14-Feb-2026'))`
+    ],
+    { env: { ...process.env, TZ: 'Asia/Tokyo' }, encoding: 'utf8' }
+  ).trim()
   assert.equal(tokyoDay, '2026-02-14')
   assert.equal(normalizeDay('29 February 2026'), null)
   assert.equal(normalizeDay('14.02.2026'), '2026-02-14')
@@ -193,17 +309,66 @@ test('tracker ingestion edge cases: TZ-safe dates, API errors, GraphQL, ClickUp/
   assert.throws(() => fromRecords({ error: 'unauthorized', items: [] }), /API error/)
   assert.throws(() => fromRecords({ message: 'Not Found' }), /API error/)
 
-  const gql = fromRecords({ data: { issues: { nodes: [{ id: 'G-1', title: 'GraphQL item', state: 'Done', createdAt: '2026-01-01T00:00:00Z', closedAt: '2026-01-05T00:00:00Z' }] } } })
+  const gql = fromRecords({
+    data: {
+      issues: {
+        nodes: [
+          {
+            id: 'G-1',
+            title: 'GraphQL item',
+            state: 'Done',
+            createdAt: '2026-01-01T00:00:00Z',
+            closedAt: '2026-01-05T00:00:00Z'
+          }
+        ]
+      }
+    }
+  })
   assert.equal(gql[0].key, 'G-1')
   assert.equal(gql[0].history.at(-1)[1], 'done')
 
   const meta = {}
-  const items = fromRecords([
-    { id: { key: 'CU-1' }, task_name: 'Deploy API', task_content: 'Body', Comments: 'Verified', status: { status: 'in progress' }, date_created: '2026-01-01', parent_id: 'EPIC-1', assignee: 'N/A' },
-    { key: 'L-1', title: 'Scoped dup', status: 'Closed', labels: ['status:duplicate'], created: '2026-01-01', closed: '2026-01-02' },
-    { key: 'L-2', title: 'Completed with soft stale', status: 'Closed', state_reason: 'completed', labels: ['stale'], created: '2026-01-01', closed: '2026-01-02' },
-    { key: 'L-3', title: 'Furthest workflow label', status: 'Open', labels: ['in-progress', 'in-review'], created: '2026-01-01', updated: '2026-01-03' }
-  ], { fields: { bogusField: 'x' } }, meta)
+  const items = fromRecords(
+    [
+      {
+        id: { key: 'CU-1' },
+        task_name: 'Deploy API',
+        task_content: 'Body',
+        Comments: 'Verified',
+        status: { status: 'in progress' },
+        date_created: '2026-01-01',
+        parent_id: 'EPIC-1',
+        assignee: 'N/A'
+      },
+      {
+        key: 'L-1',
+        title: 'Scoped dup',
+        status: 'Closed',
+        labels: ['status:duplicate'],
+        created: '2026-01-01',
+        closed: '2026-01-02'
+      },
+      {
+        key: 'L-2',
+        title: 'Completed with soft stale',
+        status: 'Closed',
+        state_reason: 'completed',
+        labels: ['stale'],
+        created: '2026-01-01',
+        closed: '2026-01-02'
+      },
+      {
+        key: 'L-3',
+        title: 'Furthest workflow label',
+        status: 'Open',
+        labels: ['in-progress', 'in-review'],
+        created: '2026-01-01',
+        updated: '2026-01-03'
+      }
+    ],
+    { fields: { bogusField: 'x' } },
+    meta
+  )
   assert.deepEqual(meta.unknownFields, ['bogusField'])
   assert.equal(items[0].key, 'CU-1')
   assert.equal(items[0].history[0][1], 'doing')
@@ -212,7 +377,27 @@ test('tracker ingestion edge cases: TZ-safe dates, API errors, GraphQL, ClickUp/
   assert.equal(items[1].history.at(-1)[1], 'dropped')
   assert.equal(items[2].history.at(-1)[1], 'done')
   assert.equal(items[3].history.at(-1)[1], 'review')
-  assert.equal(fromRecords({ value: [{ id: 10, fields: { 'System.Title': 'ADO', 'System.State': 'Active', 'System.AssignedTo': { displayName: 'Alice' } } }] }, { fields: { key: 'id', title: 'fields.System.Title', status: 'fields.System.State', assigned: 'fields.System.AssignedTo.displayName' } })[0].assigned, true)
+  assert.equal(
+    fromRecords(
+      {
+        value: [
+          {
+            id: 10,
+            fields: { 'System.Title': 'ADO', 'System.State': 'Active', 'System.AssignedTo': { displayName: 'Alice' } }
+          }
+        ]
+      },
+      {
+        fields: {
+          key: 'id',
+          title: 'fields.System.Title',
+          status: 'fields.System.State',
+          assigned: 'fields.System.AssignedTo.displayName'
+        }
+      }
+    )[0].assigned,
+    true
+  )
   assert.ok(checkTickets([]).notes.some(n => n.includes('0 tickets')))
 })
 
@@ -223,7 +408,10 @@ test('boolean closure fields, Asana identity and pending releases survive import
     assert.deepEqual(fromRecords(rows).map(last), ['todo', 'done'])
   }
   assert.equal(last(fromRecords([{ is_closed: true }], { fields: { closed: 'is_closed' } })[0]), 'done')
-  const [task, pending] = fromRecords([{ gid: '12001', completed: true }, { status: 'Done - Pending Deploy', release_date: '2026-01-01' }])
+  const [task, pending] = fromRecords([
+    { gid: '12001', completed: true },
+    { status: 'Done - Pending Deploy', release_date: '2026-01-01' }
+  ])
   assert.deepEqual([task.key, last(task)], ['12001', 'done'])
   assert.ok(pending.unreleased && !pending.shipped)
   assert.equal(normalizeState('Closed - not fixed'), 'dropped')
@@ -233,11 +421,14 @@ test('boolean closure fields, Asana identity and pending releases survive import
 test('current status supersedes stale history without erasing previous days', async () => {
   const { fromLinear } = await import('../skills/so-far/scripts/linear.mjs')
   const { fromGitHub } = await import('../skills/so-far/scripts/github.mjs')
-  const history = [['2026-01-15', 'done']], updated = '2026-02-01'
+  const history = [['2026-01-15', 'done']],
+    updated = '2026-02-01'
   const [open, unchanged] = fromRecords([{ status: 'Reopened', history, updated }, { history }])
   assert.deepEqual(open.history, [...history, [updated, 'todo']])
   assert.deepEqual(unchanged.history, history)
-  const [linear] = fromLinear([{ createdAt: '2026-01-01', completedAt: '2026-01-15', updatedAt: updated, state: { type: 'started' } }])
+  const [linear] = fromLinear([
+    { createdAt: '2026-01-01', completedAt: '2026-01-15', updatedAt: updated, state: { type: 'started' } }
+  ])
   assert.deepEqual(linear.history.at(-1), [updated, 'doing'])
   for (const ticket of [open, linear, ...fromGitHub([{ title: 'No number' }])]) {
     assert.ok(checkTickets([ticket]).errors.some(e => e.includes('missing "key"')))
@@ -248,14 +439,23 @@ test('single wrapped tasks and spreadsheet closure flags preserve tracker facts'
   const [task] = fromRecords({ data: { gid: '12004', name: 'Save', completed: true } })
   assert.deepEqual([task.key, task.history.at(-1)[1]], ['12004', 'done'])
   const rows = parseCsv('id,closed,closed_at\n1,yes,\n2,1,\n3,no,2026-01-01\n4,0,2026-01-01')
-  assert.deepEqual(fromRecords(rows).map(t => t.history.at(-1)[1]), ['done', 'done', 'todo', 'todo'])
+  assert.deepEqual(
+    fromRecords(rows).map(t => t.history.at(-1)[1]),
+    ['done', 'done', 'todo', 'todo']
+  )
 })
 
 test('shared ticket dates ignore old closure and release facts on reopened work', async () => {
   const { ticketDates, uniqueIssues } = await import('../skills/so-far/scripts/tickets.mjs')
-  const closed = '2026-01-10', updated = '2026-02-01'
+  const closed = '2026-01-10',
+    updated = '2026-02-01'
   const dates = ticketDates([[closed, 'done']], 'doing', { closed, updated, shipped: closed })
-  assert.deepEqual(dates, { history: [[closed, 'done'], [updated, 'doing']] })
+  assert.deepEqual(dates, {
+    history: [
+      [closed, 'done'],
+      [updated, 'doing']
+    ]
+  })
   const rows = [{ key: 'A' }, {}, { key: ' A ', title: 'New' }, {}, { key: 'idx:1' }]
   assert.deepEqual(uniqueIssues(rows, 'key'), [rows[2], rows[1], rows[3], rows[4]])
 })
@@ -295,19 +495,23 @@ test('blank refresh IDs cannot be replaced with titles, including exact matches'
   writeFileSync(join(cwd, 'refresh.csv'), 'ID,Title,Status\n ,Same title,Done')
   writeFileSync(join(cwd, 'map.json'), '{"fields":{"key":"Title"}}')
   for (const extra of [[], ['map.json']]) {
-    const result = spawnSync(process.execPath, [lensCli, 'from-csv', 'refresh.csv', ...extra], { cwd, encoding: 'utf8' })
+    const result = spawnSync(process.execPath, [lensCli, 'from-csv', 'refresh.csv', ...extra], {
+      cwd,
+      encoding: 'utf8'
+    })
     assert.equal(result.status, 1)
     assert.match(result.stderr, /stop.*IDs/i)
     assert.equal(readFileSync(join(cwd, 'tickets.json'), 'utf8'), previous)
   }
-  assert.equal(fromRecords([{id: {name:'Same title'}}])[0].key, '')
+  assert.equal(fromRecords([{ id: { name: 'Same title' } }])[0].key, '')
 })
 
 test('finish only prints a brief once it has built the checked page', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'sofar-finish-'))
   t.after(() => rmSync(cwd, { recursive: true }))
   const run = (...args) => spawnSync(process.execPath, [lensCli, 'finish', ...args], { cwd, encoding: 'utf8' })
-  for (const f of ['tickets.json', 'story.json']) writeFileSync(join(cwd, f), readFileSync(join(root, 'examples/checkout', f)))
+  for (const f of ['tickets.json', 'story.json'])
+    writeFileSync(join(cwd, f), readFileSync(join(root, 'examples/checkout', f)))
   const page = join(cwd, 'paragraph.html')
   const first = run()
   assert.equal(first.status, 0, first.stderr)
@@ -318,7 +522,8 @@ test('finish only prints a brief once it has built the checked page', t => {
   assert.equal(missing.status, 1)
   assert.equal(missing.stdout, '')
   assert.equal(readFileSync(page, 'utf8'), saved)
-  for (const name of ['story','tickets']) writeFileSync(join(cwd, name+'-before.json'), readFileSync(join(cwd, name+'.json')))
+  for (const name of ['story', 'tickets'])
+    writeFileSync(join(cwd, name + '-before.json'), readFileSync(join(cwd, name + '.json')))
   assert.match(run('refresh').stdout, /No change/)
   writeFileSync(join(cwd, 'story.json'), '{}')
   assert.equal(run().status, 1)
