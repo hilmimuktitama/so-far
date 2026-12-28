@@ -155,3 +155,29 @@ test('Markdown in an update does not get in the way, and cannot break out of the
   for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => new Script(m[1]))
   assert.match(formatAudit(a), /The tickets support the one claim\./)
 })
+
+test('a release is remembered after it broke, a month is enough, and what cannot be used is counted too', () => {
+  const list = [ticket('A', '2026-01-10'), ticket('B', null, { text: 'nobody can pay.' })],
+    c = { makes: ['A'], breaks: ['B'], quotes: [['B', 'nobody can pay.']] }
+  assert.equal(one('It came out in January', { says: 'released', on: '2026-01', ...c }, list).is, 'holds')
+  assert.equal(one('It came out in February', { says: 'released', on: '2026-02', ...c }, list).is, 'wrong')
+  assert.equal(one('It came out', { says: 'released', makes: ['B'] }, list).is, 'wrong')
+  const a = audit(
+    {
+      claims: [
+        { quote: 'One is not open', says: 'count', counts: 'not usable', number: 1, of: ['a', 'b'] },
+        { quote: 'pay', says: 'usable', text: 'a', makes: ['A'] },
+        { quote: 'soon', says: 'detail', text: 'Refunds', against: [['B', 'nobody can pay.']] }
+      ],
+      silent: [{ text: 'b', makes: ['B'] }]
+    },
+    list,
+    'One is not open. People pay, soon.',
+    '2026-02-01'
+  )
+  assert.deepEqual(
+    a.claims.map(c => c.is),
+    ['holds', 'holds', 'wrong']
+  )
+  assert.match(formatAudit(a), /“soon” \(Refunds\)\. A ticket says: “nobody can pay”\.\n/)
+})

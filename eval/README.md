@@ -2,7 +2,7 @@
 
 **No.** In two runs, one capable model gave readers the right answer every time with a plain prompt, 176 of 176, even on a project of 99 tickets. so-far gave 167 of 176. Nobody was told that something worked when it did not, whichever way the update was written.
 
-So the case for so-far is not a more accurate update. It is what stays after reading one: a sentence that opens down to its tickets and quotes, any earlier day, and the AI's judgement calls laid out for a reader to overrule. This comparison did not measure any of that.
+So the case for so-far is not a more accurate update. It is what stays after reading one: a sentence that opens down to its tickets and quotes, any earlier day, and the AI's judgement calls laid out for a reader to overrule. This comparison did not measure any of that. In a [third run](#the-third-run-can-it-check-an-update), so-far checked updates by others, and found all 32 planted mistakes. So did a plain prompt.
 
 The plan below was committed before any update was written. The results are added after it, whatever they say.
 
@@ -137,3 +137,24 @@ Each update is checked once in each way, by fresh sessions that do three updates
 **What would count.** The plain way is strong, so finding as many mistakes is not a win for so-far. Fewer found, or more false alarms, is a loss.
 
 **Limits.** The same projects were used in the second run, and so-far learned from that run to ask about tickets with words such as "trial" or "switched off". One side planted the mistakes and wrote the skill.
+
+## Results, 28 December 2026
+
+| | Mistakes found | False alarms |
+|---|---|---|
+| Plain | 32 of 32 | 0 |
+| so-far | 32 of 32 | 0 |
+
+Every answer is in [`results-mistakes.csv`](results-mistakes.csv), and what each session wrote is in [`checks/`](checks).
+
+**A tie, so by the plan this is not a win.** A capable model asked in one line to check an update also finds everything, at this size. So-far's check is as good, and leaves more behind: every claim stands marked in the text of the update, with its tickets, quotes and judgement calls one touch away, and code compares the days, states and counts. We have not tested whether that helps a person.
+
+**Not tested here:** updates that were right when they were written and are out of date now. so-far says which ones those are, because it works out both days. The unit tests cover it, and this run did not.
+
+## What it found in so-far
+
+Changed after the run. The saved checks give the same score with the changes.
+
+1. Short words made no sense alone in the reply. It now says what they are about.
+2. A month without a day, a release that broke later, and "four are not available" could not be expressed. They can now.
+3. The digest of a large export did not show release dates that are still to come. It does now.

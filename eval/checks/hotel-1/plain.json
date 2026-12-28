@@ -1,0 +1,6 @@
+[
+ {"words": "one in ten orders has printed twice", "why": "HT-21: it happened 3 times in 4,000 orders, when the guest lost the signal while sending."},
+ {"words": "A fix went out on 20 December", "why": "HT-22 (check-in error since the 8 December update) is still In progress, last updated 9 December, with no release date. No fix is recorded."},
+ {"words": "the first floor already has new locks", "why": "HT-9 (Replace the door locks) is To do and says no lock has been replaced so far."},
+ {"words": "pay with them", "why": "HT-15 covers only collecting points; its comment says paying with points is a separate piece of work, and no ticket in the tracker shows it built."}
+]

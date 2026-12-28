@@ -1,0 +1,6 @@
+[
+ {"words": "the confirmation can take a day", "why": "SC-20: the confirmation to the parent can take an hour."},
+ {"words": "since 8 November", "why": "SC-10 and SC-22: the fix was released, and messages have been on again for everyone, since 8 December."},
+ {"words": "On 18 December the bank signed it", "why": "SC-9 (Contract with the bank) is still In progress; on 18 December the bank asked for one more document."},
+ {"words": "work on the upload page has not started", "why": "SC-16 is In progress; its comment says the design is agreed and the page itself is started."}
+]

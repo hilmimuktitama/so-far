@@ -1,0 +1,65 @@
+way,update,kind,words,found,why
+so-far,hotel-1,planted,one in ten orders has printed twice,true,"wrong: A ticket says: “Happened 3 times in 4,000 orders”."
+so-far,hotel-1,planted,A fix went out on 20 December,true,wrong: It is being worked on.
+so-far,hotel-1,planted,and the first floor already has new locks,true,wrong: A ticket says: “No lock has been replaced so far”.
+so-far,hotel-1,planted,Guests can collect points and pay with them,true,none: No ticket shows this.
+so-far,school-1,planted,since 8 November,true,wrong: People have had this since 8 December 2026.
+so-far,school-1,planted,the bank signed it,true,wrong: A ticket says: “18 December: the bank asked for one more document”.
+so-far,school-1,planted,work on the upload page has not started,true,wrong: It is being worked on.
+so-far,school-1,planted,the confirmation can take a day,true,wrong: A ticket says: “The confirmation to the parent can take an hour”.
+so-far,city-1,planted,in one sum or in instalments,true,none: No ticket shows this.
+so-far,city-1,planted,"reaches the tax, waste and parking offices",true,"wrong: A ticket says: “The new address goes to tax and to waste. Parking, dogs, sports and library do not take it yet”."
+so-far,city-1,planted,some renewals have taken the money,true,wrong: A ticket says: “Since 14 December every renewal takes the money and leaves the permit expired”.
+so-far,city-1,planted,the fix goes out on 2 January 2027,true,"wrong: It was built, but a problem stops it: every renewal takes the money and leaves the permit expired. The fix is planned for 12 January 2027."
+so-far,city-1,planted,National ID sign-in came out on 17 December,true,"wrong: It is built, and planned for 20 January 2027."
+so-far,city-1,planted,Chat with a clerk is open to residents as a trial until March,true,"wrong: It is built, but not out yet."
+so-far,city-1,planted,Birth certificate downloads are planned for the spring,true,wrong: It was given up.
+so-far,city-1,planted,nine work in full today,true,"wrong: By the tickets, 8 of these 16 can be used today."
+so-far,hotel-2,planted,They can order food to the room until 10 in the evening,true,none: No ticket says this.
+so-far,hotel-2,planted,is now broken for some guests,true,"wrong: A ticket says: “the check-in form answers ""try again later"" to every guest”."
+so-far,hotel-2,planted,A supplier offer is expected in January,true,wrong: A ticket says: “Supplier offer expected in February”.
+so-far,hotel-2,planted,came out on 15 December,true,"wrong: It is built, and planned for 11 January 2027."
+so-far,school-2,planted,before 10 in the morning,true,wrong: A ticket says: “A parent reports a sick child before 9 in the morning”.
+so-far,school-2,planted,the school can get it an hour late,true,wrong: A ticket says: “The report reaches the school at once. The confirmation to the parent can take an hour”.
+so-far,school-2,planted,"Lunch payment is out for all parents, now that the bank has signed a contract",true,"wrong: It is built, but not out yet."
+so-far,school-2,planted,Children can hand in homework: the file storage and the upload page are ready,true,wrong: It is being worked on.
+so-far,city-2,planted,"The fix went out on 22 December, and renewals work again",true,"wrong: It is built, and planned for 12 January 2027."
+so-far,city-2,planted,and each shows when the repair is done,true,"wrong: It was built, but a problem stops it: every report stays at ""received"" without data from the road team."
+so-far,city-2,planted,Dog registration has not been started,true,"wrong: It is built, but not out yet."
+so-far,city-2,planted,use most of the site in Spanish,true,"wrong: A ticket says: “Every page, form and message in Spanish”."
+so-far,city-2,planted,because few people asked for them,true,wrong: A ticket says: “The law asks for paper with a stamp”.
+so-far,city-2,planted,National ID sign-in waits for the state to approve it,true,none: No ticket says this.
+so-far,city-2,planted,"Property tax can be paid in two instalments, but not every month",true,wrong: A ticket says: “One payment for the whole year. Several payments are not part of this”.
+so-far,city-2,planted,Residents can pay a parking fine or part of one,true,none: No ticket says this.
+plain,hotel-1,planted,one in ten orders has printed twice,true,"HT-21: it happened 3 times in 4,000 orders, when the guest lost the signal while sending."
+plain,hotel-1,planted,A fix went out on 20 December,true,"HT-22 (check-in error since the 8 December update) is still In progress, last updated 9 December, with no release date. No fix is recorded."
+plain,hotel-1,planted,and the first floor already has new locks,true,HT-9 (Replace the door locks) is To do and says no lock has been replaced so far.
+plain,hotel-1,planted,Guests can collect points and pay with them,true,"HT-15 covers only collecting points; its comment says paying with points is a separate piece of work, and no ticket in the tracker shows it built."
+plain,school-1,planted,since 8 November,true,"SC-10 and SC-22: the fix was released, and messages have been on again for everyone, since 8 December."
+plain,school-1,planted,the bank signed it,true,SC-9 (Contract with the bank) is still In progress; on 18 December the bank asked for one more document.
+plain,school-1,planted,work on the upload page has not started,true,SC-16 is In progress; its comment says the design is agreed and the page itself is started.
+plain,school-1,planted,the confirmation can take a day,true,SC-20: the confirmation to the parent can take an hour.
+plain,city-1,planted,in one sum or in instalments,true,CT-28: one payment for the whole year; several payments are not part of it. No ticket covers instalments.
+plain,city-1,planted,"reaches the tax, waste and parking offices",true,"CT-39: the new address goes only to tax and waste; parking does not take it yet. CT-86, which would send it to parking, is To do."
+plain,city-1,planted,some renewals have taken the money,true,CT-98: since 14 December every renewal takes the money and leaves the permit expired.
+plain,city-1,planted,the fix goes out on 2 January 2027,true,CT-98: the fix goes out on 12 January 2027.
+plain,city-1,planted,National ID sign-in came out on 17 December,true,CT-46: all tests passed on 17 December; the release date is 20 January 2027.
+plain,city-1,planted,Chat with a clerk is open to residents as a trial until March,true,CT-58: only city staff can see the chat window until the trial ends in March.
+plain,city-1,planted,Birth certificate downloads are planned for the spring,true,CT-49 was Dropped on 25 November because the law asks for paper with a stamp.
+plain,city-1,planted,nine work in full today,true,"The tracker supports eight: parking fines, potholes, bulky waste, bin day reminders, building map, refunds, Spanish and sports halls. The update itself names only these eight."
+plain,hotel-2,planted,They can order food to the room until 10 in the evening,true,No ordering hours appear anywhere in the tracker or the design; HT-10 and HT-11 only say guests see the menu and order.
+plain,hotel-2,planted,is now broken for some guests,true,"HT-22 says the check-in form answers ""try again later"" to every guest, and the desk checks everyone in by hand."
+plain,hotel-2,planted,A supplier offer is expected in January,true,The comment on HT-9 says the supplier offer is expected in February.
+plain,hotel-2,planted,came out on 15 December,true,"HT-14 was only closed on 15 December 2026; its release date is 11 January 2027, so guests do not have it yet."
+plain,school-2,planted,before 10 in the morning,true,SC-6 says a parent reports a sick child before 9 in the morning.
+plain,school-2,planted,the school can get it an hour late,true,SC-20 says the report reaches the school at once; it is the confirmation to the parent that can take an hour.
+plain,school-2,planted,"Lunch payment is out for all parents, now that the bank has signed a contract",true,SC-8 is merged but switched off and has no release date; it is switched on only once the bank has signed the contract.
+plain,school-2,planted,Children can hand in homework: the file storage and the upload page are ready,true,"SC-16, the page where a child uploads homework, is still In progress and has no release date, so children cannot hand in homework yet."
+plain,city-2,planted,"The fix went out on 22 December, and renewals work again",true,CT-98 says the fix was only merged on 22 December; it goes out on 12 January 2027.
+plain,city-2,planted,and each shows when the repair is done,true,"CT-17 says every report stays at ""received"" until the road team sends its data, and nobody has started on that (CT-18)."
+plain,city-2,planted,Dog registration has not been started,true,"CT-25, the dog registration form, is done and merged but switched off, because the vet office has to agree first."
+plain,city-2,planted,use most of the site in Spanish,true,"CT-43 says every page, form and message is in Spanish, out since 3 November, so it is the whole site."
+plain,city-2,planted,because few people asked for them,true,CT-49 says it was stopped because the law asks for paper with a stamp.
+plain,city-2,planted,National ID sign-in waits for the state to approve it,true,"The tracker mentions no state approval. CT-46 is done, all tests passed on 17 December, and it is due out on 20 January 2027."
+plain,city-2,planted,"Property tax can be paid in two instalments, but not every month",true,CT-28 allows only one payment of the full amount for the whole year; several payments are not part of it.
+plain,city-2,planted,Residents can pay a parking fine or part of one,true,CT-7 only says a resident pays the fine; nothing in the tracker or the design mentions paying part of a fine.

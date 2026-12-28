@@ -1,0 +1,39 @@
+{
+  "written": "2026-12-28",
+  "claims": [
+    { "quote": "four of those seven work", "says": "count", "number": 4, "of": ["See the child's grades", "Report a sick child on the site", "Pay for school lunch on the site", "Write to a teacher and read the answer", "Sign a school trip form on the site", "Add the school calendar to a phone", "Hand in homework on the site"] },
+    { "quote": "Parents can see their children's grades", "says": "usable", "text": "See the child's grades", "makes": ["SC-3", "SC-5"], "trouble": ["SC-17"] },
+    { "quote": "They can report an absence", "says": "usable", "text": "Report a sick child on the site", "makes": ["SC-6"], "trouble": ["SC-20"] },
+    { "quote": "before 10 in the morning", "says": "detail", "text": "The latest time to report an absence", "against": [["SC-6", "A parent reports a sick child before 9 in the morning"]] },
+    { "quote": "the school can get it an hour late", "says": "detail", "text": "When the school gets the report", "against": [["SC-20", "The report reaches the school at once. The confirmation to the parent can take an hour"]] },
+    { "quote": "They can add the school calendar to their phone", "says": "usable", "text": "Add the school calendar to a phone", "makes": ["SC-13"] },
+    { "quote": "They can also write to a teacher and read the answer", "says": "usable", "text": "Write to a teacher and read the answer", "makes": ["SC-10"], "breaks": ["SC-22"], "quotes": [["SC-22", "Message goes to the wrong teacher"]] },
+    { "quote": "Messages were switched off in October because some reached the wrong teacher", "says": "detail", "text": "Why messages were switched off", "quotes": [["SC-10", "Switched off on 12 October because messages reached the wrong teacher"]] },
+    { "quote": "that is fixed", "says": "built", "text": "The fix for messages to the wrong teacher", "makes": ["SC-22"] },
+    { "quote": "they have been back since 8 December", "says": "usable", "on": "2026-12-08", "text": "Write to a teacher and read the answer", "makes": ["SC-10"], "breaks": ["SC-22"], "quotes": [["SC-22", "Message goes to the wrong teacher"], ["SC-10", "on again for everyone since 8 December"]] },
+    { "quote": "Lunch payment is out for all parents", "says": "usable", "text": "Pay for school lunch on the site", "makes": ["SC-8"], "groundwork": ["SC-9"], "quotes": [["SC-8", "Merged and switched off. We switch it on when the bank has signed the contract."]] },
+    { "quote": "now that the bank has signed a contract", "says": "built", "text": "The contract with the bank", "makes": ["SC-9"] },
+    { "quote": "On 18 December the bank asked for one more document", "says": "detail", "text": "What the bank still wants", "quotes": [["SC-9", "18 December: the bank asked for one more document."]] },
+    { "quote": "Children can hand in homework", "says": "usable", "text": "Hand in homework on the site", "makes": ["SC-16"], "groundwork": ["SC-15"], "quotes": [["SC-16", "The page itself is started."]] },
+    { "quote": "the file storage", "says": "built", "text": "Storage for homework files", "makes": ["SC-15"] },
+    { "quote": "the upload page are ready", "says": "built", "text": "The page where a child uploads homework", "makes": ["SC-16"], "quotes": [["SC-16", "The page itself is started."]] },
+    { "quote": "Signing trip forms on the site will not happen", "says": "not usable", "text": "Sign a school trip form on the site", "makes": ["SC-11"] },
+    { "quote": "The city requires a signature on paper", "says": "detail", "text": "Why trip forms are not signed on the site", "quotes": [["SC-11", "The city wants a signature on paper."]] },
+    { "quote": "this was dropped", "says": "dropped", "text": "Sign a school trip form on the site", "makes": ["SC-11"] }
+  ],
+  "design": {
+    "Parents' site": "not: document title",
+    "Grades": "See the child's grades",
+    "Absence": "Report a sick child on the site",
+    "Lunch": "Pay for school lunch on the site",
+    "Messages": "Write to a teacher and read the answer",
+    "Trips": "Sign a school trip form on the site",
+    "Calendar": "Add the school calendar to a phone",
+    "Homework": "Hand in homework on the site"
+  },
+  "aside": {
+    "The parents' site is meant to replace the school's paper letters, many of which never arrive.": "the purpose of the project",
+    "It promises that parents can see grades, report a sick child, pay for school lunch, write to teachers, sign school trip forms and add the school calendar to their phone, and that children can hand in homework.": "a list of what was promised",
+    "As of 28 December 2026": "the day of the update"
+  }
+}

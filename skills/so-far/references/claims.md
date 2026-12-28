@@ -46,11 +46,14 @@ Someone has an update, written by a person or an AI, and wants to know if the tr
 |---|---|---|
 | `usable` | People can do it today | `on` if it names the day it came out |
 | `not usable` | People cannot do it yet, or not now | |
+| `released` | It came out, whatever happened to it afterwards | `on` if it names the day |
 | `built`, `started`, `not started`, `dropped` | The work is finished, under way, not begun, given up | |
 | `planned` | It comes out on a day | `on`, that day. For a fix, put its ticket in `breaks` |
-| `count` | A number of things can be used | `number`, and `of`: the `text` of everything counted, from `claims` and `silent` |
+| `count` | A number of things can be used, or cannot | `number`, `counts`: `usable` or `not usable`, and `of`: the `text` of everything counted, from `claims` and `silent` |
 | `detail` | Anything else a ticket could show: a cause, a number, a limit, who does what | `quotes` if a ticket says the same, `against` if a ticket says something else, neither if no ticket says it |
 
-Compare a `detail` word by word: names, numbers, dates and "every" or "some". Quote the ticket on the exact point. Everything else is worked out by code, so use `detail` only when no other word fits.
+Compare a `detail` word by word: names, numbers, dates and "every" or "some". Quote the ticket on the exact point. Everything else is worked out by code, so use `detail` only when no other word fits. Give a `detail` a `text` too when it is the only claim about a promise: the reply shows it beside short words.
+
+`on` is a day, or only the month when the update says no more: `2026-11`. A plan with no month at all is a `detail`.
 
 When a feature is mentioned twice, such as "it promises refunds" and "refunds are out", put the first in `aside` and the second in `claims`.

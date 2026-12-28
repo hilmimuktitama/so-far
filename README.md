@@ -65,6 +65,12 @@ The AI writes the sentences, decides which tickets carry each promise, and judge
 
 **Words change too, not only their weight.** Until a promise holds, its sentence says so: "Guests cannot check out with an express wallet yet." The first comparison with a plain AI summary showed why. All three of so-far's misses came from sentences written as if they were already true, with only the weight to say otherwise.
 
+## Check an update you already have
+
+Paste a status update or an AI summary, and ask: **"Is this update right? Use so-far to check it against this epic."** You get the same text back, with each claim marked: it matches the tickets, it does not, it was right when it was written, or no ticket is behind it. Touch one to see the tickets and quotes. It also lists what the project promised and the update leaves out. [Try it on an invented shop](https://hilmimuktitama.github.io/demos/so-far/update.html).
+
+The AI finds the claims and the tickets. It cannot write that a claim is right: code compares days, states and counts with the rules above. Only for other details, such as a cause or a limit, does the AI judge if a quote says the same, and the page says so.
+
 ## What is tested, and what is not
 
 | | |
@@ -72,6 +78,7 @@ The AI writes the sentences, decides which tickets carry each promise, and judge
 | The rules and the checker | Automated tests on Node 20, 22 and 24 |
 | Does the AI finish the job? | In [240 runs](https://hilmimuktitama.github.io/work/so-far/#one-prompt-benchmark) on invented projects, no bold sentence rested on a ticket without a release |
 | Is it better than asking an AI for a plain summary? | [No](eval/README.md), if you only want one accurate update. In two runs a plain prompt got 176 of 176 answers right, and so-far 167. so-far adds the tickets behind each sentence, the history and the judgement calls |
+| Does it find mistakes in someone else's update? | [Yes](eval/README.md#the-third-run-can-it-check-an-update), all 32 that we planted in six updates, with no false alarm. A plain prompt found them too, without showing its work in the text |
 | Weaker models, several hundred tickets, updates over weeks | Not tested against a plain summary |
 | Do people understand it in a minute? | Not tested with people |
 

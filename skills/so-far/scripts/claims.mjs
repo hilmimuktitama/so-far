@@ -10,9 +10,20 @@ import { headingsOf } from './files.mjs'
 import { over, progress, stateOn } from './progress.mjs'
 import { checkTickets, isValidIsoDay, safeUrl } from './tickets.mjs'
 
-export const SAYS = ['usable', 'not usable', 'built', 'started', 'not started', 'dropped', 'planned', 'count', 'detail']
+export const SAYS = [
+  'usable',
+  'not usable',
+  'released',
+  'built',
+  'started',
+  'not started',
+  'dropped',
+  'planned',
+  'count',
+  'detail'
+]
 const TICKET_KEYS = ['makes', 'groundwork', 'breaks', 'trouble', 'risk', 'quotes'],
-  CLAIM_KEYS = ['quote', 'says', 'text', 'on', 'number', 'of', 'against', ...TICKET_KEYS],
+  CLAIM_KEYS = ['quote', 'says', 'text', 'on', 'number', 'of', 'counts', 'against', ...TICKET_KEYS],
   SILENT_KEYS = ['text', ...TICKET_KEYS],
   FILE_KEYS = ['written', 'release', 'claims', 'silent', 'design', 'aside']
 
@@ -51,6 +62,8 @@ export function place(paras, quotes) {
   })
 }
 
+// The day that an update names, or only the month.
+const isWhen = d => isValidIsoDay(d) || (/^\d{4}-\d\d$/.test(d) && isValidIsoDay(d + '-01'))
 const list = x => (Array.isArray(x) ? x : [])
 const index = tickets => {
   const T = Object.create(null)
@@ -93,13 +106,17 @@ export function checkClaims(file, tickets, md, headings = []) {
     if (!c || typeof c !== 'object') return
     if (!spots[i]) out.push(`${at}: the update does not say this, or another claim already has these words.`)
     if (!SAYS.includes(c.says)) out.push(`${at}: "says" is one of: ${SAYS.join(', ')}.`)
-    if (c.on !== undefined && !isValidIsoDay(c.on)) out.push(`${at}: "on" is a day, YYYY-MM-DD.`)
+    if (c.on !== undefined && !isWhen(c.on)) out.push(`${at}: "on" is a day or a month, YYYY-MM-DD or YYYY-MM.`)
     if (c.says === 'planned' && !c.on) out.push(`${at}: a plan needs "on", the day that the update names.`)
-    if (c.on && !['planned', 'usable'].includes(c.says)) out.push(`${at}: "on" goes with "planned" or "usable".`)
+    if (c.on && !['planned', 'usable', 'released'].includes(c.says))
+      out.push(`${at}: "on" goes with "planned", "released" or "usable".`)
     if (c.says === 'count') {
       if (!Number.isInteger(c.number)) out.push(`${at}: "number" is the number that the update gives.`)
+      if (![undefined, 'usable', 'not usable'].includes(c.counts))
+        out.push(`${at}: "counts" is "usable" or "not usable".`)
       if (!list(c.of).length) out.push(`${at}: "of" lists the "text" of everything that was counted.`)
     } else if (c.says === 'detail') {
+      if (c.text) texts.add(c.text)
       for (const [k, q] of list(c.against).filter(Array.isArray))
         checkReason({ text: at, counts: 'x', missing: 'x', gap: 'x', quotes: [[k, q]] }, { T, hasT, use, out })
       if (list(c.against).length && list(c.quotes).length)
@@ -192,6 +209,7 @@ function standing(c, T, release, d) {
     out,
     due: due ?? fixes.at(-1),
     finished,
+    first: finished && last && r.makes.every(k => over(T[k], d)) ? last : undefined,
     carried: r.makes.length + r.groundwork.length > 0
   }
 }
@@ -201,7 +219,7 @@ function verdict(c, T, file, d) {
   if (c.says === 'detail') {
     const against = list(c.against)
     return against.length
-      ? { is: 'wrong', fact: `A ticket says: “${against[0][1]}”.`, judged: true }
+      ? { is: 'wrong', fact: `A ticket says: “${against[0][1].trim().replace(/[.]+$/, '')}”.`, judged: true }
       : list(c.quotes).length
         ? { is: 'holds', fact: 'A ticket says this.', judged: true }
         : { is: 'none', fact: 'No ticket says this.', judged: true }
@@ -210,22 +228,31 @@ function verdict(c, T, file, d) {
     const all = [...file.claims, ...list(file.silent)],
       n = c.of.filter(x => {
         const y = all.find(y => y.text === x)
-        return y && standing(y, T, list(file.release), d).level === 4
+        return y && (standing(y, T, list(file.release), d).level === 4) === (c.counts !== 'not usable')
       }).length
-    return { is: n === c.number ? 'holds' : 'wrong', fact: `By the tickets, ${n} of these ${c.of.length} can be used.` }
+    return {
+      is: n === c.number ? 'holds' : 'wrong',
+      fact: `By the tickets, ${n} of these ${c.of.length} ${c.counts === 'not usable' ? 'cannot' : 'can'} be used today.`
+    }
   }
   const s = standing(c, T, list(file.release), d),
     fact = s.says,
     say = ok => ({ is: ok ? 'holds' : 'wrong', fact })
   if (c.says === 'not usable') return say(s.level < 4)
   if (!s.carried) return { is: c.says === 'not started' ? 'holds' : 'none', fact: 'No ticket shows this.' }
-  if (c.says === 'usable') return say(s.level === 4 && (!c.on || !s.out || s.out === c.on))
+  if (c.says === 'usable') return say(s.level === 4 && (!c.on || !s.out || s.out.startsWith(c.on)))
+  // It came out, whatever happened to it afterwards.
+  if (c.says === 'released')
+    return {
+      is: s.first?.startsWith(c.on ?? '') ? 'holds' : 'wrong',
+      fact: s.first ? `It came out on ${day(s.first)}.` : fact
+    }
   if (c.says === 'built') return say(s.finished)
   if (c.says === 'started') return say(s.level > 0)
   if (c.says === 'not started') return say(s.level === 0 && s.word !== 'dropped')
   if (c.says === 'dropped') return say(s.word === 'dropped')
   if (s.level === 4) return say(false)
-  return s.due ? say(s.due === c.on) : { is: 'none', fact: `${fact} No ticket gives a day.` }
+  return s.due ? say(s.due.startsWith(c.on)) : { is: 'none', fact: `${fact} No ticket gives a day.` }
 }
 
 // Every claim with what the tickets say, on the day of the tickets and on the day the update was written.
@@ -256,6 +283,7 @@ export function audit(file, tickets, md, today) {
     return {
       at: spots[i],
       quote: clean(c.quote),
+      text: c.text,
       ...now,
       // It was right when it was written. The project moved on, and the update did not.
       ...(now.is === 'wrong' && !now.judged && then?.is === 'holds' && { is: 'old', then: then.fact }),
@@ -297,7 +325,15 @@ export const headline = a => {
 
 export function formatAudit(a) {
   const lines = ['AI can make mistakes.', '', `*As of ${day(a.day)}. ${headline(a)}*`],
-    show = (label, l) => l.length && lines.push('', ...l.map(c => `${label} — “${c.quote}”. ${c.fact}`))
+    show = (label, l) =>
+      l.length &&
+      lines.push(
+        '',
+        ...l.map(
+          c =>
+            `${label} — “${c.quote}”${c.text && c.quote.split(' ').length < 7 ? ` (${c.text.replace(/[.]+$/, '')})` : ''}. ${c.fact}`
+        )
+      )
   show(
     'Does not match',
     a.claims.filter(c => c.is === 'wrong')

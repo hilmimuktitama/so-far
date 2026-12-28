@@ -71,7 +71,13 @@ export function inspectTickets(list, day) {
       const tags = [
         stateOf(t),
         t.assigned ? 'assigned' : 'unassigned',
-        ...(t.shipped && t.shipped <= asOf ? [`shipped:${t.shipped}`] : t.unreleased ? ['unreleased'] : []),
+        ...(t.shipped && t.shipped <= asOf
+          ? [`shipped:${t.shipped}`]
+          : t.shipped
+            ? [`planned:${t.shipped}`]
+            : t.unreleased
+              ? ['unreleased']
+              : []),
         ...(t.labels?.length ? [t.labels.join(',')] : [])
       ]
       const clean = String(t.text ?? '')

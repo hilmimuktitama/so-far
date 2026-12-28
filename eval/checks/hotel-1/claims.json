@@ -1,0 +1,41 @@
+{
+  "claims": [
+    { "quote": "Three of those seven work today", "says": "count", "number": 3,
+      "of": ["Book and pay for a room in the app", "Check in on the phone before arriving", "Open the room door with the phone", "Order food to the room from the app", "Ask for a late checkout and get the answer in the app", "Download the invoice after the stay", "Pay for a stay with points"] },
+    { "quote": "Guests can see free rooms and prices", "says": "usable", "text": "See free rooms and prices", "makes": ["HT-3"] },
+    { "quote": "then book and pay", "says": "usable", "text": "Book and pay for a room in the app", "makes": ["HT-4"], "groundwork": ["HT-3"] },
+    { "quote": "They can order food to the room", "says": "usable", "text": "Order food to the room from the app", "makes": ["HT-11", "HT-10"], "trouble": ["HT-21", "HT-13"],
+      "risk": [["HT-21", "an order can print twice"]], "quotes": [["HT-21", "Happened 3 times in 4,000 orders"]] },
+    { "quote": "one in ten orders has printed twice", "says": "detail", "against": [["HT-21", "Happened 3 times in 4,000 orders"]] },
+    { "quote": "ask for a late checkout and read the desk's answer in the app", "says": "usable", "text": "Ask for a late checkout and get the answer in the app", "makes": ["HT-12"] },
+    { "quote": "Phone check-in came out in November", "says": "built", "text": "Check in on the phone before arriving", "makes": ["HT-6"], "groundwork": ["HT-18"], "breaks": ["HT-22"],
+      "risk": [["HT-22", "the check-in form turns every guest away"]], "quotes": [["HT-22", "the check-in form answers \"try again later\" to every guest"]] },
+    { "quote": "is broken", "says": "not usable", "text": "Check in on the phone before arriving", "makes": ["HT-6"], "groundwork": ["HT-18"], "breaks": ["HT-22"],
+      "risk": [["HT-22", "the check-in form turns every guest away"]], "quotes": [["HT-22", "the check-in form answers \"try again later\" to every guest"]] },
+    { "quote": "Since the update of 8 December it has told every guest to try again later", "says": "detail", "quotes": [["HT-22", "Since the update of 8 December the check-in form answers \"try again later\" to every guest."]] },
+    { "quote": "the desk checks everyone in by hand", "says": "detail", "quotes": [["HT-22", "The desk checks everyone in by hand."]] },
+    { "quote": "A fix went out on 20 December", "says": "usable", "on": "2026-12-20", "text": "The fix for phone check-in", "makes": ["HT-22"] },
+    { "quote": "The phone key does not work yet", "says": "not usable", "text": "Open the room door with the phone", "makes": ["HT-8", "HT-9"] },
+    { "quote": "Its screen is in the app", "says": "usable", "text": "The phone key screen in the app", "makes": ["HT-8"] },
+    { "quote": "the first floor already has new locks", "says": "detail", "against": [["HT-9", "No lock has been replaced so far."]] },
+    { "quote": "A supplier's offer is expected in February", "says": "detail", "quotes": [["HT-9", "Supplier offer expected in February."]] },
+    { "quote": "The invoice download is finished", "says": "built", "text": "Download the invoice after the stay", "makes": ["HT-14"] },
+    { "quote": "due out on 11 January 2027", "says": "planned", "on": "2027-01-11", "text": "Download the invoice after the stay", "makes": ["HT-14"] },
+    { "quote": "Guests can collect", "says": "usable", "text": "Collect points after a stay", "makes": ["HT-15"] },
+    { "quote": "points and pay with them", "says": "usable", "text": "Pay for a stay with points", "quotes": [["HT-15", "Paying with points is a separate piece of work."]] }
+  ],
+  "design": {
+    "Guest app": "not: document title",
+    "Booking": "Book and pay for a room in the app",
+    "Arriving": "Check in on the phone before arriving",
+    "Room key": "Open the room door with the phone",
+    "Food": "Order food to the room from the app",
+    "Leaving": "Ask for a late checkout and get the answer in the app",
+    "Invoice": "Download the invoice after the stay",
+    "Points": "Pay for a stay with points"
+  },
+  "aside": {
+    "The guest app is meant to spare hotel guests the queue at the desk.": "what the project is for",
+    "It promises that a guest can use a phone to book a room, check in before arriving, open the room door, order food, ask for a late checkout, download the invoice, and pay for a stay with points.": "a list of what was promised"
+  }
+}

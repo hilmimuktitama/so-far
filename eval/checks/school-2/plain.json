@@ -1,0 +1,8 @@
+[
+ {"words": "before 10 in the morning", "why": "SC-6 says a parent reports a sick child before 9 in the morning."},
+ {"words": "the school can get it an hour late", "why": "SC-20 says the report reaches the school at once; it is the confirmation to the parent that can take an hour."},
+ {"words": "Lunch payment is out for all parents", "why": "SC-8 is merged but switched off and has no release date; it is switched on only once the bank has signed the contract."},
+ {"words": "the bank has signed a contract", "why": "SC-9, the contract with the bank, is still In progress; on 18 December the bank asked for one more document."},
+ {"words": "Children can hand in homework", "why": "SC-16, the page where a child uploads homework, is still In progress and has no release date, so children cannot hand in homework yet."},
+ {"words": "the upload page are ready", "why": "Only the file storage (SC-15) is done. SC-16 says the upload page is only started."}
+]

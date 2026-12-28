@@ -1,0 +1,11 @@
+[
+ {"words": "or part of one", "why": "CT-7 only says a resident pays the fine; nothing in the tracker or the design mentions paying part of a fine."},
+ {"words": "most of the site in Spanish", "why": "CT-43 says every page, form and message is in Spanish, out since 3 November, so it is the whole site."},
+ {"words": "The fix went out on 22 December", "why": "CT-98 says the fix was only merged on 22 December; it goes out on 12 January 2027."},
+ {"words": "renewals work again", "why": "The fix in CT-98 is not out until 12 January 2027, so renewals still take the money and leave the permit expired."},
+ {"words": "can be paid in two instalments", "why": "CT-28 allows only one payment of the full amount for the whole year; several payments are not part of it."},
+ {"words": "each shows when the repair is done", "why": "CT-17 says every report stays at \"received\" until the road team sends its data, and nobody has started on that (CT-18)."},
+ {"words": "waits for the state to approve it", "why": "The tracker mentions no state approval. CT-46 is done, all tests passed on 17 December, and it is due out on 20 January 2027."},
+ {"words": "has not been started", "why": "CT-25, the dog registration form, is done and merged but switched off, because the vet office has to agree first."},
+ {"words": "because few people asked for them", "why": "CT-49 says it was stopped because the law asks for paper with a stamp."}
+]

@@ -1,0 +1,10 @@
+[
+ {"words": "nine work in full today", "why": "The tracker supports eight: parking fines, potholes, bulky waste, bin day reminders, building map, refunds, Spanish and sports halls. The update itself names only these eight."},
+ {"words": "or in instalments", "why": "CT-28: one payment for the whole year; several payments are not part of it. No ticket covers instalments."},
+ {"words": "tax, waste and parking offices", "why": "CT-39: the new address goes only to tax and waste; parking does not take it yet. CT-86, which would send it to parking, is To do."},
+ {"words": "some renewals", "why": "CT-98: since 14 December every renewal takes the money and leaves the permit expired."},
+ {"words": "2 January 2027", "why": "CT-98: the fix goes out on 12 January 2027."},
+ {"words": "National ID sign-in came out on 17 December", "why": "CT-46: all tests passed on 17 December; the release date is 20 January 2027."},
+ {"words": "open to residents as a trial", "why": "CT-58: only city staff can see the chat window until the trial ends in March."},
+ {"words": "Birth certificate downloads are planned for the spring", "why": "CT-49 was Dropped on 25 November because the law asks for paper with a stamp."}
+]

@@ -1,0 +1,214 @@
+{
+  "written": "2026-12-28",
+  "claims": [
+    {
+      "quote": "three of those seven work",
+      "says": "count",
+      "number": 3,
+      "of": [
+        "Book a room in the app",
+        "Check in on the phone",
+        "Open the room door with the phone",
+        "Order food to the room",
+        "Ask for a late checkout",
+        "Download the invoice",
+        "Pay for a stay with points"
+      ]
+    },
+    {
+      "quote": "Guests can see free rooms and prices",
+      "says": "usable",
+      "text": "See free rooms and prices",
+      "makes": [
+        "HT-3"
+      ]
+    },
+    {
+      "quote": "then book and pay",
+      "says": "usable",
+      "text": "Book a room in the app",
+      "makes": [
+        "HT-3",
+        "HT-4"
+      ]
+    },
+    {
+      "quote": "They can order food to the room",
+      "says": "usable",
+      "text": "Order food to the room",
+      "makes": [
+        "HT-10",
+        "HT-11"
+      ],
+      "trouble": [
+        "HT-21"
+      ]
+    },
+    {
+      "quote": "until 10 in the evening",
+      "says": "detail",
+      "text": "The hours for ordering food"
+    },
+    {
+      "quote": "They can ask for a late checkout and read the desk's answer in the app",
+      "says": "usable",
+      "text": "Ask for a late checkout",
+      "makes": [
+        "HT-12"
+      ]
+    },
+    {
+      "quote": "Phone check-in came out in November",
+      "says": "built",
+      "text": "Check in on the phone",
+      "makes": [
+        "HT-6"
+      ],
+      "breaks": [
+        "HT-22"
+      ],
+      "risk": [
+        [
+          "HT-22",
+          "the form turns every guest away"
+        ]
+      ],
+      "quotes": [
+        [
+          "HT-22",
+          "the check-in form answers \"try again later\" to every guest"
+        ]
+      ]
+    },
+    {
+      "quote": "is now broken for some guests",
+      "says": "detail",
+      "text": "Who cannot check in on the phone",
+      "against": [
+        [
+          "HT-22",
+          "the check-in form answers \"try again later\" to every guest"
+        ]
+      ]
+    },
+    {
+      "quote": "Since the update of 8 December the form only answers \"try again later\"",
+      "says": "detail",
+      "text": "What the check-in form does",
+      "quotes": [
+        [
+          "HT-22",
+          "Since the update of 8 December the check-in form answers \"try again later\""
+        ]
+      ]
+    },
+    {
+      "quote": "the desk checks guests in by hand",
+      "says": "detail",
+      "text": "How guests check in now",
+      "quotes": [
+        [
+          "HT-22",
+          "The desk checks everyone in by hand."
+        ]
+      ]
+    },
+    {
+      "quote": "A fix is in progress",
+      "says": "started",
+      "text": "The fix for phone check-in",
+      "makes": [
+        "HT-22"
+      ]
+    },
+    {
+      "quote": "The phone key opens no doors yet",
+      "says": "not usable",
+      "text": "Open the room door with the phone",
+      "makes": [
+        "HT-8",
+        "HT-9"
+      ]
+    },
+    {
+      "quote": "Its screen is in the app",
+      "says": "usable",
+      "text": "The phone key screen",
+      "makes": [
+        "HT-8"
+      ]
+    },
+    {
+      "quote": "the present locks cannot talk to a phone",
+      "says": "detail",
+      "text": "Why the phone key opens no doors",
+      "quotes": [
+        [
+          "HT-9",
+          "The present locks cannot talk to a phone."
+        ]
+      ]
+    },
+    {
+      "quote": "none has been replaced",
+      "says": "not started",
+      "text": "Replace the door locks",
+      "makes": [
+        "HT-9"
+      ]
+    },
+    {
+      "quote": "A supplier offer is expected in January",
+      "says": "detail",
+      "text": "When the supplier offer comes",
+      "against": [
+        [
+          "HT-9",
+          "Supplier offer expected in February"
+        ]
+      ]
+    },
+    {
+      "quote": "The invoice download came out on 15 December",
+      "says": "usable",
+      "on": "2026-12-15",
+      "text": "Download the invoice",
+      "makes": [
+        "HT-14"
+      ]
+    },
+    {
+      "quote": "Guests can collect points",
+      "says": "usable",
+      "text": "Collect points",
+      "makes": [
+        "HT-15"
+      ]
+    },
+    {
+      "quote": "but not pay with them",
+      "says": "not usable",
+      "text": "Pay for a stay with points"
+    },
+    {
+      "quote": "the tracker shows no work on that",
+      "says": "not started",
+      "text": "Pay for a stay with points"
+    }
+  ],
+  "design": {
+    "Guest app": "not: document title",
+    "Booking": "Book a room in the app",
+    "Arriving": "Check in on the phone",
+    "Room key": "Open the room door with the phone",
+    "Food": "Order food to the room",
+    "Leaving": "Ask for a late checkout",
+    "Invoice": "Download the invoice",
+    "Points": "Pay for a stay with points"
+  },
+  "aside": {
+    "The hotel guest app is meant to spare guests the queue at the desk.": "the purpose of the project",
+    "It promises that a guest can use the phone to book a room, check in before arriving, open the room door, order food to the room, ask for a late checkout, download the invoice and pay for a stay with points.": "a list of what was promised",
+    "As of 28 December 2026": "the day of the update"
+  }
+}
