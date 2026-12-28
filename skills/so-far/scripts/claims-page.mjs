@@ -32,13 +32,12 @@ const PAGE = () => {
           el('p', 'label', label),
           el('ul', '', ...l.map(x => el('li', '', link(x), el('small', '', ' ' + (names[x.s] ?? 'not there yet')))))
         )
-    if (c.is === 'old')
-      b.append(el('p', '', `This was right when it was written: ${c.then.charAt(0).toLowerCase()}${c.then.slice(1)}`))
+    if (c.is === 'old') b.append(el('p', '', `This was right when it was written: ${low(c.then)}`))
     b.append(
       el(
         'p',
         c.is === 'wrong' ? 'stop' : c.is === 'none' || c.is === 'old' ? 'care' : '',
-        (c.is === 'old' ? 'Since then: ' : '') + c.fact
+        c.is === 'old' ? 'Since then: ' + low(c.fact) : c.fact
       )
     )
     if (c.judged)
@@ -55,6 +54,8 @@ const PAGE = () => {
     })
     return b
   }
+  const tails = new Map(),
+    low = x => x.charAt(0).toLowerCase() + x.slice(1)
   const touch = (e, c) => {
     const y = e.getClientRects()[0]?.top
     const same = open?.e === e
@@ -64,8 +65,9 @@ const PAGE = () => {
       open = null
     }
     if (!same) {
+      // A layer opens after the full stop, so that no punctuation is left alone under it.
       const b = layer(c)
-      e.after(b)
+      ;(tails.get(e) ?? e).after(b)
       e.setAttribute('aria-expanded', 'true')
       open = { e, b }
     }
@@ -93,15 +95,24 @@ const PAGE = () => {
       here = D.claims.filter(c => c.at[0] === n).sort((a, b) => a.at[1] - b.at[1])
     let at = 0
     for (const c of here) {
-      box.append(el('span', 'plain', p.slice(at, c.at[1])), button(p.slice(c.at[1], c.at[2]), c, 'claim ' + c.is))
-      at = c.at[2]
+      const e = button(p.slice(c.at[1], c.at[2]), c, 'claim ' + c.is),
+        mark = p.slice(c.at[2]).match(/^[.,;:!?…)\]"'”’]*/)[0],
+        tail = el('span', 'plain', mark)
+      box.append(el('span', 'plain', p.slice(at, c.at[1])), e, tail)
+      tails.set(e, tail)
+      at = c.at[2] + mark.length
     }
     box.append(el('span', 'plain', p.slice(at)))
     $('p').append(box)
   })
   if (D.silent.length) {
     $('silent').append(el('p', 'label', 'The project also promises this, and the update does not mention it'))
-    for (const s of D.silent) $('silent').append(el('p', '', button(s.text, s, 'claim'), ' ' + s.fact))
+    for (const s of D.silent) {
+      const e = button(s.text.replace(/[.]+$/, ''), s, 'claim'),
+        tail = el('span', '', '. ' + s.fact)
+      tails.set(e, tail)
+      $('silent').append(el('p', '', e, tail))
+    }
   }
   addEventListener('keydown', v => {
     if (v.key === 'Escape' && open) {
@@ -124,7 +135,6 @@ const MORE = `
 #silent:empty{display:none}
 #silent .label,.two .label{opacity:.65;font-size:.85rem;margin:.7rem 0 .2rem}
 .two ul{list-style:none;margin:0;padding:0}
-#key span{margin-right:.6em}
 `
 
 export function updatePage(a, title = 'A checked update') {
