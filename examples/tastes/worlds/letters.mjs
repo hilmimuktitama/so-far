@@ -64,10 +64,13 @@ export function letters(gl) {
     read(sentences) {
       sentences.forEach((s, n) => {
         if (s.scene) return
-        if (!list.some(l => l.n === n))
+        // The words change on the day a promise starts or stops holding, and then the old letters are gone.
+        if (!s.el.querySelector('.letter')) {
+          for (let i = list.length; i--;) if (list[i].n === n) list.splice(i, 1)
           sofar
             .split(s.el)
             .forEach((el, i) => list.push({ el, n, i, seed: Math.random(), progress: 0, x: null, hit: 0 }))
+        }
         for (const l of list)
           if (l.n === n) {
             l.goal = s.progress

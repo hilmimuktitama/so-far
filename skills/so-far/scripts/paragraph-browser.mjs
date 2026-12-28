@@ -125,6 +125,8 @@ export const PAGE = () => {
     $('p').append(e, ' ')
     return e
   })
+  // The words change when a promise starts or stops holding, and only then: a taste may have cut them into letters.
+  const said = D.s.map(s => stop(s.t))
   let one = null,
     two = null,
     three = null,
@@ -177,7 +179,7 @@ export const PAGE = () => {
         return
       }
       const says = stop(s.level < 4 ? (D.s[i].yet ?? D.s[i].t) : D.s[i].t)
-      if (e.textContent !== says) e.textContent = says
+      if (said[i] !== says) e.textContent = said[i] = says
       e.classList.toggle('on', s.level === 4)
       wear(e, s, worst(s), D.s[i].r)
       tint(e, worst(s))
@@ -673,7 +675,7 @@ export const PAGE = () => {
     window.sofar?.tell('day', {
       date: f.d,
       sentences: f.s.map((s, i) => {
-        const me = { el: spans[i], text: stop(D.s[i].t), scene: !!s.scene, was: D.s[i].was }
+        const me = { el: spans[i], text: said[i], scene: !!s.scene, was: D.s[i].was }
         if (s.scene) return { ...me, works: false, tone: '', reasons: [] }
         const tickets = l =>
           l

@@ -14,15 +14,14 @@ const card = (l, i) => {
   if (from === SMALL) ((back.style.fontSize = '.75em'), (back.style.alignItems = 'end'))
   l.replaceChildren(front, back)
 }
-let ready = false,
-  open = null
+let open = null
 sofar.on('day', e => {
   for (const s of e.sentences) {
     if (s.scene) continue
-    if (!ready) sofar.split(s.el).forEach(card)
+    // The words change on the day a promise starts or stops holding. They come back as plain text.
+    if (!s.el.querySelector('.letter')) sofar.split(s.el).forEach(card)
     s.el.classList.toggle('hidden', !s.works && s.el !== open)
   }
-  ready = true
 })
 const deep = (el, ms) => {
   el.classList.add('deep')

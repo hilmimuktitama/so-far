@@ -157,6 +157,7 @@ Ideas you can build range from subtle to fully interactive: a book or terminal t
 
 Good to know:
 
+- The words of a sentence change on the day its promise starts or stops holding (`yet` in `story.json`). Letters from `sofar.split` are gone then, so split it again when it has no `.letter` inside.
 - A veil of `paper` lies between the text and the back canvas, just thick enough to read on. To take it away: `#read::before { display: none }`.
 - Browsers hold sound back until the reader touches something. Sound made before that starts at the first touch.
 - Readers who ask their device for less motion start on the plain page. The button is remembered.
