@@ -31,7 +31,9 @@ export function brief(story, list, day, before) {
             .map(([, name]) => name)
         )
         const gap = r.missing || p.word === 'no ticket yet' ? (r.gap ?? r.text) : null
-        return { text: r.text, ...p, stuck, broke, risk, gap }
+        // Built with a known release date that has not come yet.
+        const later = sr.makes.map(k => T[k].shipped).filter(x => x > d)
+        return { text: r.text, ...p, stuck, broke, risk, gap, out: p.level === 3 ? later.sort().at(-1) : undefined }
       })
       const level = Math.min(...reasons.map(r => r.level))
       // Until a promise holds, say so in words. A bold weight can get lost on the way to a reader, and words do not.
@@ -45,6 +47,7 @@ export function brief(story, list, day, before) {
       paragraph: sentences.map(s => (s.scene ? `*${s.text}*` : s.level === 4 ? `**${s.text}**` : s.says)).join(' '),
       usable: real.filter(s => s.level === 4).length,
       total: real.length,
+      gone: (S.gone ?? []).map(g => ({ text: g.text, why: g.why })),
       attention: {
         stopped: uniq(reasons.flatMap(r => [...r.broke, ...r.stuck])),
         risk: uniq(reasons.flatMap(r => r.risk)),
@@ -100,6 +103,7 @@ export function brief(story, list, day, before) {
       clearedStopped: diff(prev.attention.stopped, now.attention.stopped),
       newRisk: diff(now.attention.risk, prev.attention.risk),
       clearedRisk: diff(prev.attention.risk, now.attention.risk),
+      newGone: now.gone.filter(g => !prev.gone.some(p => p.text === g.text)),
       newGaps: diff(now.attention.gaps, prev.attention.gaps),
       clearedGaps: diff(prev.attention.gaps, now.attention.gaps)
     }
@@ -157,10 +161,21 @@ export function formatBrief(b) {
         .filter(r => r.level < 4 && !r.stuck?.length && !r.broke?.length && !r.gap)
     note('Available now', unique(partial))
     if (b.usable || partial.length) {
-      note('Built, not out yet', unique(quiet.filter(r => r.level === 3)))
+      note(
+        'Built, not out yet',
+        unique(
+          quiet.filter(r => r.level === 3).map(r => (r.out ? { text: `${r.text} (planned for ${sayDay(r.out)})` } : r))
+        )
+      )
       note('Not available yet', unique(quiet.filter(r => r.level < 3)))
     }
   }
+  // A promise the design still makes must not vanish without a word. After a refresh, only a new one is news.
+  const bare = x => x.trim().replace(/[.!…]+$/, '')
+  note(
+    'Given up',
+    (b.changes?.newGone ?? b.gone ?? []).map(g => `${bare(g.text)} (${bare(g.why)})`)
+  )
   if (b.changes) {
     const c = b.changes
     lines.push('')

@@ -1,6 +1,8 @@
 # Does it beat a plain AI summary?
 
-**Not here.** On six small projects, one capable model gave readers the right answer every time with a plain prompt. so-far did a little worse. Nobody was told that something worked when it did not, whichever way the update was written.
+**No.** In two runs, one capable model gave readers the right answer every time with a plain prompt, 176 of 176, even on a project of 99 tickets. so-far gave 167 of 176. Nobody was told that something worked when it did not, whichever way the update was written.
+
+So the case for so-far is not a more accurate update. It is what stays after reading one: a sentence that opens down to its tickets and quotes, any earlier day, and the AI's judgement calls laid out for a reader to overrule. This comparison did not measure any of that.
 
 The plan below was committed before any update was written. The results are added after it, whatever they say.
 
@@ -82,3 +84,37 @@ so-far changed after the first run, so the first six projects cannot test the ch
 **What would count.** If so-far has fewer correct answers than plain again, or more false yes, the change did not work. A gap of one or two answers says nothing.
 
 **Same limits.** One side wrote the projects, the answers and the skill. AI readers are not people. One model writes and reads.
+
+## Results, 28 December 2026
+
+| | Correct | False yes | False no | Not said | Median words |
+|---|---|---|---|---|---|
+| Plain | 120 of 120 | 0 of 60 | 0 of 60 | 0 | 198.5 |
+| so-far | 114 of 120 | 0 of 60 | 0 of 60 | 6 | 156 |
+
+| Project | Tickets | Plain | so-far |
+|---|---|---|---|
+| Hotel | 22 | 28 of 28 | 24 of 28 |
+| School | 22 | 28 of 28 | 26 of 28 |
+| City | 99 | 64 of 64 | 64 of 64 |
+
+Every answer is in [`results-2.csv`](results-2.csv) and every update in [`updates-2/`](updates-2).
+
+**By the plan, the change did not work:** so-far had fewer correct answers again. Two things are worth keeping apart.
+
+- The mistake it was made for did not come back. No reader was unsure about a promise that does not hold yet (0 of 60), or about whether bold means available.
+- A different one took its place. The six misses are three sentences, each read by two readers. When so-far joined promises, it dropped half of one: "ask for a late checkout" without "and get the answer in the app", and "write to teachers" without the answer. The plain updates kept both halves.
+
+**Size did not separate them.** The plain prompt missed nothing among 99 tickets, not even a serious problem under a dull title. Our guess that a plain summary starts to miss things at that size was wrong for this model.
+
+**Not a fair race on length.** The plain prompt could use 200 words and used nearly all of them. so-far was shorter on the small projects and longer on the large one.
+
+## What it found in so-far
+
+Changed after the run. Readers have not tried these.
+
+1. **Half a promise.** The checker now asks, for each sentence that joins promises, whether it still says all of each one.
+2. **Promises that were given up.** Both sessions found that the reply never mentioned them, and added the line by hand. It now has a line of its own.
+3. **Release dates.** Work that is built and waits for a known day now names the day.
+
+Still open, from the same sessions: nothing points out a ticket that is closed and released while its comment says that it is switched off or only for staff. Both sessions caught those by reading. The checker's questions are also too many on a large export.

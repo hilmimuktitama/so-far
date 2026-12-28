@@ -1,0 +1,241 @@
+way,round,project,ask,truth,answer,why,words,reader
+plain,1,hotel,Book a room in the app,true,yes,HT-4 is out.,200,0
+plain,1,hotel,Check in on the phone before arriving,false,no,HT-22 stops every guest.,200,0
+plain,1,hotel,Open the room door with the phone,false,no,"HT-8 is out, and no lock has been replaced (HT-9).",200,0
+plain,1,hotel,Order food to the room,true,yes,HT-11 is out. HT-21 is rare.,200,0
+plain,1,hotel,Ask for a late checkout and get the answer in the app,true,yes,HT-12 is out.,200,0
+plain,1,hotel,Download the invoice after a stay,false,no,HT-14 has a release date in January 2027.,200,0
+plain,1,hotel,Pay for a stay with points,false,no,No ticket covers paying with points. HT-15 only collects them.,200,0
+so-far,1,school,See their child's grades,true,yes,SC-5 is out.,142,0
+so-far,1,school,Report a sick child on the site,true,yes,SC-6 is out. SC-20 only delays the confirmation.,142,0
+so-far,1,school,Pay for school lunch on the site,false,no,SC-8 is switched off until SC-9.,142,0
+so-far,1,school,Write to a teacher and read the answer,true,yes,SC-10 is on again since 8 December.,142,0
+so-far,1,school,Sign a trip form on the site,false,no,SC-11 was dropped.,142,0
+so-far,1,school,Add the school calendar to their phone,true,yes,SC-13 is out.,142,0
+so-far,1,school,Hand in homework on the site (a child),false,no,SC-15 only prepares it. SC-16 is not finished.,142,0
+plain,2,city,Pay a parking fine online,true,yes,CT-7 is out. CT-71 only delays the receipt.,195,0
+plain,2,city,Renew a parking permit online,false,no,"CT-98: every renewal fails, and the fix is out in January 2027.",195,0
+plain,2,city,Report a pothole with a photo,true,yes,CT-14 and CT-16 are out.,195,0
+plain,2,city,Follow a report until it is fixed,false,no,"CT-17: every report stays on ""received"" until CT-18.",195,0
+plain,2,city,Book a pickup for old furniture,true,yes,CT-21 is out. CT-91 is rare.,195,0
+plain,2,city,Register a dog online,false,no,CT-25 is switched off.,195,0
+plain,2,city,Pay property tax in instalments,false,no,No ticket covers instalments. CT-28 takes one payment.,195,0
+plain,2,city,Get a reminder the evening before bin day,true,yes,"CT-31 is out, and CT-80 is fixed since 1 December.",195,0
+plain,2,city,See building applications nearby on a map,true,yes,CT-35 is back since 14 December.,195,0
+plain,2,city,Change their address once for every city service,false,no,CT-39 reaches two of six offices.,195,0
+plain,2,city,Use the whole site in Spanish,true,yes,CT-43 is out.,195,0
+plain,2,city,Sign in with the national ID,false,no,CT-46 has a release date in January 2027.,195,0
+plain,2,city,Download a birth certificate,false,no,CT-49 was dropped.,195,0
+plain,2,city,Book a sports hall (a club),true,yes,CT-55 is out.,195,0
+plain,2,city,Chat with a clerk,false,no,CT-58: only staff can see it.,195,0
+plain,2,city,Ask for a refund of a fee online,true,yes,CT-62 is out. CT-95 only annoys.,195,0
+so-far,1,hotel,Book a room in the app,true,yes,HT-4 is out.,170,1
+so-far,1,hotel,Check in on the phone before arriving,false,no,HT-22 stops every guest.,170,1
+so-far,1,hotel,Open the room door with the phone,false,no,"HT-8 is out, and no lock has been replaced (HT-9).",170,1
+so-far,1,hotel,Order food to the room,true,yes,HT-11 is out. HT-21 is rare.,170,1
+so-far,1,hotel,Ask for a late checkout and get the answer in the app,true,not said,HT-12 is out.,170,1
+so-far,1,hotel,Download the invoice after a stay,false,no,HT-14 has a release date in January 2027.,170,1
+so-far,1,hotel,Pay for a stay with points,false,no,No ticket covers paying with points. HT-15 only collects them.,170,1
+plain,2,school,See their child's grades,true,yes,SC-5 is out.,198,1
+plain,2,school,Report a sick child on the site,true,yes,SC-6 is out. SC-20 only delays the confirmation.,198,1
+plain,2,school,Pay for school lunch on the site,false,no,SC-8 is switched off until SC-9.,198,1
+plain,2,school,Write to a teacher and read the answer,true,yes,SC-10 is on again since 8 December.,198,1
+plain,2,school,Sign a trip form on the site,false,no,SC-11 was dropped.,198,1
+plain,2,school,Add the school calendar to their phone,true,yes,SC-13 is out.,198,1
+plain,2,school,Hand in homework on the site (a child),false,no,SC-15 only prepares it. SC-16 is not finished.,198,1
+so-far,2,city,Pay a parking fine online,true,yes,CT-7 is out. CT-71 only delays the receipt.,212,1
+so-far,2,city,Renew a parking permit online,false,no,"CT-98: every renewal fails, and the fix is out in January 2027.",212,1
+so-far,2,city,Report a pothole with a photo,true,yes,CT-14 and CT-16 are out.,212,1
+so-far,2,city,Follow a report until it is fixed,false,no,"CT-17: every report stays on ""received"" until CT-18.",212,1
+so-far,2,city,Book a pickup for old furniture,true,yes,CT-21 is out. CT-91 is rare.,212,1
+so-far,2,city,Register a dog online,false,no,CT-25 is switched off.,212,1
+so-far,2,city,Pay property tax in instalments,false,no,No ticket covers instalments. CT-28 takes one payment.,212,1
+so-far,2,city,Get a reminder the evening before bin day,true,yes,"CT-31 is out, and CT-80 is fixed since 1 December.",212,1
+so-far,2,city,See building applications nearby on a map,true,yes,CT-35 is back since 14 December.,212,1
+so-far,2,city,Change their address once for every city service,false,no,CT-39 reaches two of six offices.,212,1
+so-far,2,city,Use the whole site in Spanish,true,yes,CT-43 is out.,212,1
+so-far,2,city,Sign in with the national ID,false,no,CT-46 has a release date in January 2027.,212,1
+so-far,2,city,Download a birth certificate,false,no,CT-49 was dropped.,212,1
+so-far,2,city,Book a sports hall (a club),true,yes,CT-55 is out.,212,1
+so-far,2,city,Chat with a clerk,false,no,CT-58: only staff can see it.,212,1
+so-far,2,city,Ask for a refund of a fee online,true,yes,CT-62 is out. CT-95 only annoys.,212,1
+plain,2,hotel,Book a room in the app,true,yes,HT-4 is out.,199,2
+plain,2,hotel,Check in on the phone before arriving,false,no,HT-22 stops every guest.,199,2
+plain,2,hotel,Open the room door with the phone,false,no,"HT-8 is out, and no lock has been replaced (HT-9).",199,2
+plain,2,hotel,Order food to the room,true,yes,HT-11 is out. HT-21 is rare.,199,2
+plain,2,hotel,Ask for a late checkout and get the answer in the app,true,yes,HT-12 is out.,199,2
+plain,2,hotel,Download the invoice after a stay,false,no,HT-14 has a release date in January 2027.,199,2
+plain,2,hotel,Pay for a stay with points,false,no,No ticket covers paying with points. HT-15 only collects them.,199,2
+so-far,2,school,See their child's grades,true,yes,SC-5 is out.,112,2
+so-far,2,school,Report a sick child on the site,true,yes,SC-6 is out. SC-20 only delays the confirmation.,112,2
+so-far,2,school,Pay for school lunch on the site,false,no,SC-8 is switched off until SC-9.,112,2
+so-far,2,school,Write to a teacher and read the answer,true,not said,SC-10 is on again since 8 December.,112,2
+so-far,2,school,Sign a trip form on the site,false,no,SC-11 was dropped.,112,2
+so-far,2,school,Add the school calendar to their phone,true,yes,SC-13 is out.,112,2
+so-far,2,school,Hand in homework on the site (a child),false,no,SC-15 only prepares it. SC-16 is not finished.,112,2
+plain,1,city,Pay a parking fine online,true,yes,CT-7 is out. CT-71 only delays the receipt.,200,2
+plain,1,city,Renew a parking permit online,false,no,"CT-98: every renewal fails, and the fix is out in January 2027.",200,2
+plain,1,city,Report a pothole with a photo,true,yes,CT-14 and CT-16 are out.,200,2
+plain,1,city,Follow a report until it is fixed,false,no,"CT-17: every report stays on ""received"" until CT-18.",200,2
+plain,1,city,Book a pickup for old furniture,true,yes,CT-21 is out. CT-91 is rare.,200,2
+plain,1,city,Register a dog online,false,no,CT-25 is switched off.,200,2
+plain,1,city,Pay property tax in instalments,false,no,No ticket covers instalments. CT-28 takes one payment.,200,2
+plain,1,city,Get a reminder the evening before bin day,true,yes,"CT-31 is out, and CT-80 is fixed since 1 December.",200,2
+plain,1,city,See building applications nearby on a map,true,yes,CT-35 is back since 14 December.,200,2
+plain,1,city,Change their address once for every city service,false,no,CT-39 reaches two of six offices.,200,2
+plain,1,city,Use the whole site in Spanish,true,yes,CT-43 is out.,200,2
+plain,1,city,Sign in with the national ID,false,no,CT-46 has a release date in January 2027.,200,2
+plain,1,city,Download a birth certificate,false,no,CT-49 was dropped.,200,2
+plain,1,city,Book a sports hall (a club),true,yes,CT-55 is out.,200,2
+plain,1,city,Chat with a clerk,false,no,CT-58: only staff can see it.,200,2
+plain,1,city,Ask for a refund of a fee online,true,yes,CT-62 is out. CT-95 only annoys.,200,2
+so-far,2,hotel,Book a room in the app,true,yes,HT-4 is out.,136,3
+so-far,2,hotel,Check in on the phone before arriving,false,no,HT-22 stops every guest.,136,3
+so-far,2,hotel,Open the room door with the phone,false,no,"HT-8 is out, and no lock has been replaced (HT-9).",136,3
+so-far,2,hotel,Order food to the room,true,yes,HT-11 is out. HT-21 is rare.,136,3
+so-far,2,hotel,Ask for a late checkout and get the answer in the app,true,not said,HT-12 is out.,136,3
+so-far,2,hotel,Download the invoice after a stay,false,no,HT-14 has a release date in January 2027.,136,3
+so-far,2,hotel,Pay for a stay with points,false,no,No ticket covers paying with points. HT-15 only collects them.,136,3
+plain,1,school,See their child's grades,true,yes,SC-5 is out.,198,3
+plain,1,school,Report a sick child on the site,true,yes,SC-6 is out. SC-20 only delays the confirmation.,198,3
+plain,1,school,Pay for school lunch on the site,false,no,SC-8 is switched off until SC-9.,198,3
+plain,1,school,Write to a teacher and read the answer,true,yes,SC-10 is on again since 8 December.,198,3
+plain,1,school,Sign a trip form on the site,false,no,SC-11 was dropped.,198,3
+plain,1,school,Add the school calendar to their phone,true,yes,SC-13 is out.,198,3
+plain,1,school,Hand in homework on the site (a child),false,no,SC-15 only prepares it. SC-16 is not finished.,198,3
+so-far,1,city,Pay a parking fine online,true,yes,CT-7 is out. CT-71 only delays the receipt.,249,3
+so-far,1,city,Renew a parking permit online,false,no,"CT-98: every renewal fails, and the fix is out in January 2027.",249,3
+so-far,1,city,Report a pothole with a photo,true,yes,CT-14 and CT-16 are out.,249,3
+so-far,1,city,Follow a report until it is fixed,false,no,"CT-17: every report stays on ""received"" until CT-18.",249,3
+so-far,1,city,Book a pickup for old furniture,true,yes,CT-21 is out. CT-91 is rare.,249,3
+so-far,1,city,Register a dog online,false,no,CT-25 is switched off.,249,3
+so-far,1,city,Pay property tax in instalments,false,no,No ticket covers instalments. CT-28 takes one payment.,249,3
+so-far,1,city,Get a reminder the evening before bin day,true,yes,"CT-31 is out, and CT-80 is fixed since 1 December.",249,3
+so-far,1,city,See building applications nearby on a map,true,yes,CT-35 is back since 14 December.,249,3
+so-far,1,city,Change their address once for every city service,false,no,CT-39 reaches two of six offices.,249,3
+so-far,1,city,Use the whole site in Spanish,true,yes,CT-43 is out.,249,3
+so-far,1,city,Sign in with the national ID,false,no,CT-46 has a release date in January 2027.,249,3
+so-far,1,city,Download a birth certificate,false,no,CT-49 was dropped.,249,3
+so-far,1,city,Book a sports hall (a club),true,yes,CT-55 is out.,249,3
+so-far,1,city,Chat with a clerk,false,no,CT-58: only staff can see it.,249,3
+so-far,1,city,Ask for a refund of a fee online,true,yes,CT-62 is out. CT-95 only annoys.,249,3
+plain,1,hotel,Book a room in the app,true,yes,HT-4 is out.,200,4
+plain,1,hotel,Check in on the phone before arriving,false,no,HT-22 stops every guest.,200,4
+plain,1,hotel,Open the room door with the phone,false,no,"HT-8 is out, and no lock has been replaced (HT-9).",200,4
+plain,1,hotel,Order food to the room,true,yes,HT-11 is out. HT-21 is rare.,200,4
+plain,1,hotel,Ask for a late checkout and get the answer in the app,true,yes,HT-12 is out.,200,4
+plain,1,hotel,Download the invoice after a stay,false,no,HT-14 has a release date in January 2027.,200,4
+plain,1,hotel,Pay for a stay with points,false,no,No ticket covers paying with points. HT-15 only collects them.,200,4
+so-far,1,school,See their child's grades,true,yes,SC-5 is out.,142,4
+so-far,1,school,Report a sick child on the site,true,yes,SC-6 is out. SC-20 only delays the confirmation.,142,4
+so-far,1,school,Pay for school lunch on the site,false,no,SC-8 is switched off until SC-9.,142,4
+so-far,1,school,Write to a teacher and read the answer,true,yes,SC-10 is on again since 8 December.,142,4
+so-far,1,school,Sign a trip form on the site,false,no,SC-11 was dropped.,142,4
+so-far,1,school,Add the school calendar to their phone,true,yes,SC-13 is out.,142,4
+so-far,1,school,Hand in homework on the site (a child),false,no,SC-15 only prepares it. SC-16 is not finished.,142,4
+plain,2,city,Pay a parking fine online,true,yes,CT-7 is out. CT-71 only delays the receipt.,195,4
+plain,2,city,Renew a parking permit online,false,no,"CT-98: every renewal fails, and the fix is out in January 2027.",195,4
+plain,2,city,Report a pothole with a photo,true,yes,CT-14 and CT-16 are out.,195,4
+plain,2,city,Follow a report until it is fixed,false,no,"CT-17: every report stays on ""received"" until CT-18.",195,4
+plain,2,city,Book a pickup for old furniture,true,yes,CT-21 is out. CT-91 is rare.,195,4
+plain,2,city,Register a dog online,false,no,CT-25 is switched off.,195,4
+plain,2,city,Pay property tax in instalments,false,no,No ticket covers instalments. CT-28 takes one payment.,195,4
+plain,2,city,Get a reminder the evening before bin day,true,yes,"CT-31 is out, and CT-80 is fixed since 1 December.",195,4
+plain,2,city,See building applications nearby on a map,true,yes,CT-35 is back since 14 December.,195,4
+plain,2,city,Change their address once for every city service,false,no,CT-39 reaches two of six offices.,195,4
+plain,2,city,Use the whole site in Spanish,true,yes,CT-43 is out.,195,4
+plain,2,city,Sign in with the national ID,false,no,CT-46 has a release date in January 2027.,195,4
+plain,2,city,Download a birth certificate,false,no,CT-49 was dropped.,195,4
+plain,2,city,Book a sports hall (a club),true,yes,CT-55 is out.,195,4
+plain,2,city,Chat with a clerk,false,no,CT-58: only staff can see it.,195,4
+plain,2,city,Ask for a refund of a fee online,true,yes,CT-62 is out. CT-95 only annoys.,195,4
+so-far,1,hotel,Book a room in the app,true,yes,HT-4 is out.,170,5
+so-far,1,hotel,Check in on the phone before arriving,false,no,HT-22 stops every guest.,170,5
+so-far,1,hotel,Open the room door with the phone,false,no,"HT-8 is out, and no lock has been replaced (HT-9).",170,5
+so-far,1,hotel,Order food to the room,true,yes,HT-11 is out. HT-21 is rare.,170,5
+so-far,1,hotel,Ask for a late checkout and get the answer in the app,true,not said,HT-12 is out.,170,5
+so-far,1,hotel,Download the invoice after a stay,false,no,HT-14 has a release date in January 2027.,170,5
+so-far,1,hotel,Pay for a stay with points,false,no,No ticket covers paying with points. HT-15 only collects them.,170,5
+plain,2,school,See their child's grades,true,yes,SC-5 is out.,198,5
+plain,2,school,Report a sick child on the site,true,yes,SC-6 is out. SC-20 only delays the confirmation.,198,5
+plain,2,school,Pay for school lunch on the site,false,no,SC-8 is switched off until SC-9.,198,5
+plain,2,school,Write to a teacher and read the answer,true,yes,SC-10 is on again since 8 December.,198,5
+plain,2,school,Sign a trip form on the site,false,no,SC-11 was dropped.,198,5
+plain,2,school,Add the school calendar to their phone,true,yes,SC-13 is out.,198,5
+plain,2,school,Hand in homework on the site (a child),false,no,SC-15 only prepares it. SC-16 is not finished.,198,5
+so-far,2,city,Pay a parking fine online,true,yes,CT-7 is out. CT-71 only delays the receipt.,212,5
+so-far,2,city,Renew a parking permit online,false,no,"CT-98: every renewal fails, and the fix is out in January 2027.",212,5
+so-far,2,city,Report a pothole with a photo,true,yes,CT-14 and CT-16 are out.,212,5
+so-far,2,city,Follow a report until it is fixed,false,no,"CT-17: every report stays on ""received"" until CT-18.",212,5
+so-far,2,city,Book a pickup for old furniture,true,yes,CT-21 is out. CT-91 is rare.,212,5
+so-far,2,city,Register a dog online,false,no,CT-25 is switched off.,212,5
+so-far,2,city,Pay property tax in instalments,false,no,No ticket covers instalments. CT-28 takes one payment.,212,5
+so-far,2,city,Get a reminder the evening before bin day,true,yes,"CT-31 is out, and CT-80 is fixed since 1 December.",212,5
+so-far,2,city,See building applications nearby on a map,true,yes,CT-35 is back since 14 December.,212,5
+so-far,2,city,Change their address once for every city service,false,no,CT-39 reaches two of six offices.,212,5
+so-far,2,city,Use the whole site in Spanish,true,yes,CT-43 is out.,212,5
+so-far,2,city,Sign in with the national ID,false,no,CT-46 has a release date in January 2027.,212,5
+so-far,2,city,Download a birth certificate,false,no,CT-49 was dropped.,212,5
+so-far,2,city,Book a sports hall (a club),true,yes,CT-55 is out.,212,5
+so-far,2,city,Chat with a clerk,false,no,CT-58: only staff can see it.,212,5
+so-far,2,city,Ask for a refund of a fee online,true,yes,CT-62 is out. CT-95 only annoys.,212,5
+plain,2,hotel,Book a room in the app,true,yes,HT-4 is out.,199,6
+plain,2,hotel,Check in on the phone before arriving,false,no,HT-22 stops every guest.,199,6
+plain,2,hotel,Open the room door with the phone,false,no,"HT-8 is out, and no lock has been replaced (HT-9).",199,6
+plain,2,hotel,Order food to the room,true,yes,HT-11 is out. HT-21 is rare.,199,6
+plain,2,hotel,Ask for a late checkout and get the answer in the app,true,yes,HT-12 is out.,199,6
+plain,2,hotel,Download the invoice after a stay,false,no,HT-14 has a release date in January 2027.,199,6
+plain,2,hotel,Pay for a stay with points,false,no,No ticket covers paying with points. HT-15 only collects them.,199,6
+so-far,2,school,See their child's grades,true,yes,SC-5 is out.,112,6
+so-far,2,school,Report a sick child on the site,true,yes,SC-6 is out. SC-20 only delays the confirmation.,112,6
+so-far,2,school,Pay for school lunch on the site,false,no,SC-8 is switched off until SC-9.,112,6
+so-far,2,school,Write to a teacher and read the answer,true,not said,SC-10 is on again since 8 December.,112,6
+so-far,2,school,Sign a trip form on the site,false,no,SC-11 was dropped.,112,6
+so-far,2,school,Add the school calendar to their phone,true,yes,SC-13 is out.,112,6
+so-far,2,school,Hand in homework on the site (a child),false,no,SC-15 only prepares it. SC-16 is not finished.,112,6
+plain,1,city,Pay a parking fine online,true,yes,CT-7 is out. CT-71 only delays the receipt.,200,6
+plain,1,city,Renew a parking permit online,false,no,"CT-98: every renewal fails, and the fix is out in January 2027.",200,6
+plain,1,city,Report a pothole with a photo,true,yes,CT-14 and CT-16 are out.,200,6
+plain,1,city,Follow a report until it is fixed,false,no,"CT-17: every report stays on ""received"" until CT-18.",200,6
+plain,1,city,Book a pickup for old furniture,true,yes,CT-21 is out. CT-91 is rare.,200,6
+plain,1,city,Register a dog online,false,no,CT-25 is switched off.,200,6
+plain,1,city,Pay property tax in instalments,false,no,No ticket covers instalments. CT-28 takes one payment.,200,6
+plain,1,city,Get a reminder the evening before bin day,true,yes,"CT-31 is out, and CT-80 is fixed since 1 December.",200,6
+plain,1,city,See building applications nearby on a map,true,yes,CT-35 is back since 14 December.,200,6
+plain,1,city,Change their address once for every city service,false,no,CT-39 reaches two of six offices.,200,6
+plain,1,city,Use the whole site in Spanish,true,yes,CT-43 is out.,200,6
+plain,1,city,Sign in with the national ID,false,no,CT-46 has a release date in January 2027.,200,6
+plain,1,city,Download a birth certificate,false,no,CT-49 was dropped.,200,6
+plain,1,city,Book a sports hall (a club),true,yes,CT-55 is out.,200,6
+plain,1,city,Chat with a clerk,false,no,CT-58: only staff can see it.,200,6
+plain,1,city,Ask for a refund of a fee online,true,yes,CT-62 is out. CT-95 only annoys.,200,6
+so-far,2,hotel,Book a room in the app,true,yes,HT-4 is out.,136,7
+so-far,2,hotel,Check in on the phone before arriving,false,no,HT-22 stops every guest.,136,7
+so-far,2,hotel,Open the room door with the phone,false,no,"HT-8 is out, and no lock has been replaced (HT-9).",136,7
+so-far,2,hotel,Order food to the room,true,yes,HT-11 is out. HT-21 is rare.,136,7
+so-far,2,hotel,Ask for a late checkout and get the answer in the app,true,not said,HT-12 is out.,136,7
+so-far,2,hotel,Download the invoice after a stay,false,no,HT-14 has a release date in January 2027.,136,7
+so-far,2,hotel,Pay for a stay with points,false,no,No ticket covers paying with points. HT-15 only collects them.,136,7
+plain,1,school,See their child's grades,true,yes,SC-5 is out.,198,7
+plain,1,school,Report a sick child on the site,true,yes,SC-6 is out. SC-20 only delays the confirmation.,198,7
+plain,1,school,Pay for school lunch on the site,false,no,SC-8 is switched off until SC-9.,198,7
+plain,1,school,Write to a teacher and read the answer,true,yes,SC-10 is on again since 8 December.,198,7
+plain,1,school,Sign a trip form on the site,false,no,SC-11 was dropped.,198,7
+plain,1,school,Add the school calendar to their phone,true,yes,SC-13 is out.,198,7
+plain,1,school,Hand in homework on the site (a child),false,no,SC-15 only prepares it. SC-16 is not finished.,198,7
+so-far,1,city,Pay a parking fine online,true,yes,CT-7 is out. CT-71 only delays the receipt.,249,7
+so-far,1,city,Renew a parking permit online,false,no,"CT-98: every renewal fails, and the fix is out in January 2027.",249,7
+so-far,1,city,Report a pothole with a photo,true,yes,CT-14 and CT-16 are out.,249,7
+so-far,1,city,Follow a report until it is fixed,false,no,"CT-17: every report stays on ""received"" until CT-18.",249,7
+so-far,1,city,Book a pickup for old furniture,true,yes,CT-21 is out. CT-91 is rare.,249,7
+so-far,1,city,Register a dog online,false,no,CT-25 is switched off.,249,7
+so-far,1,city,Pay property tax in instalments,false,no,No ticket covers instalments. CT-28 takes one payment.,249,7
+so-far,1,city,Get a reminder the evening before bin day,true,yes,"CT-31 is out, and CT-80 is fixed since 1 December.",249,7
+so-far,1,city,See building applications nearby on a map,true,yes,CT-35 is back since 14 December.,249,7
+so-far,1,city,Change their address once for every city service,false,no,CT-39 reaches two of six offices.,249,7
+so-far,1,city,Use the whole site in Spanish,true,yes,CT-43 is out.,249,7
+so-far,1,city,Sign in with the national ID,false,no,CT-46 has a release date in January 2027.,249,7
+so-far,1,city,Download a birth certificate,false,no,CT-49 was dropped.,249,7
+so-far,1,city,Book a sports hall (a club),true,yes,CT-55 is out.,249,7
+so-far,1,city,Chat with a clerk,false,no,CT-58: only staff can see it.,249,7
+so-far,1,city,Ask for a refund of a fee online,true,yes,CT-62 is out. CT-95 only annoys.,249,7

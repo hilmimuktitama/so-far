@@ -49,12 +49,15 @@ function checkPromises(story, promises, out) {
 
 // Every heading of the design is accounted for, so a promise cannot be skipped in silence.
 function checkDesign(story, promises, headings, out) {
-  const names = new Set(promises.map(p => p?.[0])),
+  const names = new Set([
+      ...promises.map(p => p?.[0]),
+      ...(Array.isArray(story.gone) ? story.gone : []).map(g => g?.text)
+    ]),
     part = story.design && typeof story.design === 'object' && !Array.isArray(story.design) ? story.design : {}
   for (const [h, v] of Object.entries(part)) {
     if (headings.length && !headings.some(x => x.name === h)) out.push(`The design has no heading "${h}".`)
     if (typeof v !== 'string' || (!/^not: *\S/.test(v) && !names.has(v)))
-      out.push(`Design, "${h}": "${v}" is not in "promises". If it promises nothing, write "not: " and why.`)
+      out.push(`Design, "${h}": "${v}" is not in "promises" or "gone". If it promises nothing, write "not: " and why.`)
   }
   const skipped = [
     ...new Set(headings.filter(h => ![h.name, ...h.under].some(x => Object.hasOwn(part, x))).map(h => h.name))
@@ -363,6 +366,12 @@ export function questions(story, list, day, headings = []) {
         `"${s.text}" is light only because of: ${low.map(r => `"${r.text}"`).join(', ')}. The rest works today. Does the sentence itself say that part? If not, move it under a sentence that does, or under one that is light anyway.`
       )
   }
+  // A joined sentence tends to lose the second half of a promise, and a newcomer cannot know that it was there.
+  const joined = story.sentences.filter(s => s.because?.length > 1)
+  if (joined.length)
+    out.push(
+      `These sentences join several promises. Does each still say the whole promise, such as asking and getting an answer?\n    ${some(joined.map(s => `"${s.text}" for: ${s.because.map(r => r.counts || r.text).join(' / ')}`))}`
+    )
   for (const s of story.sentences)
     if (s.because?.length > 4)
       out.push(

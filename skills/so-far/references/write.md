@@ -49,7 +49,7 @@ Write it the way a good colleague explains a project to someone who just joined:
 - Use everyday verbs and exact facts: "one command", "twice the expected traffic", "Spanish and Portuguese".
 - **No literary effects.** No invented scenes, characters, weather or nights. No suspense, metaphors, moods, slogans or clever endings. No praise such as "seamless".
 - No ticket numbers, team names, internal names or unexplained abbreviations.
-- For a small project, aim for two or three short sentences. At most 7 sentences and 100 words. Join promises that belong together. A joined sentence is only as true as its weakest part, so keep promises apart if one is done and the other is far away.
+- For a small project, aim for two or three short sentences. At most 7 sentences and 100 words. Join promises that belong together, and keep the whole of each: "ask for a late checkout" is only half of "ask for a late checkout and get the answer in the app". A joined sentence is only as true as its weakest part, so keep promises apart if one is done and the other is far away.
 - Write `text` as if everything is finished. Never write "soon", "will" or "partly".
 - **Write `yet` beside it**, the same thought while the promise does not hold: "Guests cannot check out with a wallet yet." Code shows it until the sentence is bold, so nobody reads a promise as a fact when the weight gets lost, as it does in plain text or a screen reader. It must stay true at every step on the way, so give no reason, date or progress. If a sentence joins several things, some may work already: "Customers cannot yet both return an order and split the refund."
 

@@ -63,7 +63,7 @@ The AI writes the sentences, decides which tickets carry each promise, and judge
 
 **So the bold is only as good as the AI's judgement.** The page does not hide that. Under *More*, **Judgement calls** lists every open problem that the AI decided does not stop something bold. In the Kafka story there are 14. If you disagree with one, press **What if it does?** and code works the paragraph out again in your view.
 
-**Words change too, not only their weight.** Until a promise holds, its sentence says so: "Guests cannot check out with an express wallet yet." The comparison with a plain AI summary showed why. All three of so-far's misses came from sentences written as if they were already true, with only the weight to say otherwise.
+**Words change too, not only their weight.** Until a promise holds, its sentence says so: "Guests cannot check out with an express wallet yet." The first comparison with a plain AI summary showed why. All three of so-far's misses came from sentences written as if they were already true, with only the weight to say otherwise.
 
 ## What is tested, and what is not
 
@@ -71,8 +71,8 @@ The AI writes the sentences, decides which tickets carry each promise, and judge
 |---|---|
 | The rules and the checker | Automated tests on Node 20, 22 and 24 |
 | Does the AI finish the job? | In [240 runs](https://hilmimuktitama.github.io/work/so-far/#one-prompt-benchmark) on invented projects, no bold sentence rested on a ticket without a release |
-| Is it better than asking an AI for a plain summary? | [Not on small projects](eval/README.md). A plain prompt got 56 of 56 answers right, and so-far 53 |
-| Large projects, weaker models, updates over weeks | Not tested against a plain summary |
+| Is it better than asking an AI for a plain summary? | [No](eval/README.md), if you only want one accurate update. In two runs a plain prompt got 176 of 176 answers right, and so-far 167. so-far adds the tickets behind each sentence, the history and the judgement calls |
+| Weaker models, several hundred tickets, updates over weeks | Not tested against a plain summary |
 | Do people understand it in a minute? | Not tested with people |
 
 ## Make it yours

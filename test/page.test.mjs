@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Script } from 'node:vm'
 import { join } from 'node:path'
-import { brief, check, open, page as fullPage } from '../skills/so-far/scripts/lens.mjs'
+import { brief, check, formatBrief, open, page as fullPage } from '../skills/so-far/scripts/lens.mjs'
 import { data, page as paragraphPage } from '../skills/so-far/scripts/paragraph.mjs'
 import { openTaste } from '../skills/so-far/scripts/taste.mjs'
 import { POLICY, seal } from '../skills/so-far/scripts/wild.mjs'
@@ -149,4 +149,30 @@ test('the page can take back a judgement call, and names the problem that would 
   assert.equal(problem.risk, 'a deleted card can briefly reappear after refresh')
   const html = paragraphPage(story, list, day)
   assert.ok(html.includes('What if it does?') && html.includes('id="mine"'))
+})
+
+test('the reply names a promise that was given up, and the day a built one is planned for', () => {
+  const done = (key, shipped) => ({ key, title: key, text: '', history: [['2026-01-02', 'done']], shipped }),
+    list = [done('A-1', '2026-01-05'), done('A-2', '2026-03-01')],
+    reason = (text, k) => ({ text, counts: text, makes: [k] }),
+    story = {
+      title: 'T',
+      promises: [
+        ['pay', 'paying', 'A-1'],
+        ['invoice', 'an invoice', 'A-2']
+      ],
+      design: { Pay: 'pay', Invoice: 'invoice', Trips: 'Sign a trip form.' },
+      sentences: [
+        { text: 'People pay.', because: [reason('paying', 'A-1')] },
+        { text: 'They get an invoice.', yet: 'There is no invoice yet.', because: [reason('an invoice', 'A-2')] }
+      ],
+      gone: [{ text: 'Sign a trip form.', until: '2026-01-20', why: 'The city wants paper.' }]
+    },
+    headings = ['Pay', 'Invoice', 'Trips'].map(name => ({ name, under: [] }))
+  assert.deepEqual(check(story, list, undefined, headings), [])
+  const said = formatBrief(brief(story, list, '2026-02-01'))
+  assert.match(said, /Built, not out yet — an invoice \(planned for 1 March 2026\)\./)
+  assert.match(said, /Given up — Sign a trip form \(The city wants paper\)\./)
+  const later = formatBrief(brief(story, list, '2026-02-02', { story, list, day: '2026-02-01' }))
+  assert.ok(!later.includes('Given up') && later.includes('No change in availability'))
 })

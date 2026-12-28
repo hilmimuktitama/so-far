@@ -187,5 +187,5 @@ Leave out any field you do not need.
 | `risk` | What could go wrong for a user, for the few problems in `trouble` or `breaks` that matter to them: `[["SHOP-48", "a deleted card can show up again"]]`. Ticket, then at most 12 plain words read after "Could go wrong:". Needs a quote. Shown until that ticket is over |
 | `limit` | A known limit on something that does work |
 | `quotes` | Ticket and exact words. Exact words, apart from spacing, compared with its title and `text`. If the proof is in a comment, add that comment to the ticket's `text` when you fetch it |
-| `was`, `gone` | Earlier wording, and promises given up. Never removed |
+| `was`, `gone` | Earlier wording, and promises given up. Never removed. A promise that `design.md` still makes and the tracker gave up goes in `gone` on the first run too, and its heading in `design` names it. The reply says it was given up |
 | `aside` | Every ticket not used above, and why. Use the same few reasons, so they group |
