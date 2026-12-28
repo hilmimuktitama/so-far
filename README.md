@@ -4,14 +4,24 @@
 
 An AI reads the hundred tickets in your tracker so you read one short story. Click any sentence only if you want to know why.
 
-> [!IMPORTANT]
-> **Context lens, not proof of completion.** `so-far` helps a person understand project context quickly. It is **not** a proof-of-completion check, release sign-off, or verification audit. AI can make mistakes when reading and mapping tickets, and every generated page says so at the top.
-
 <div align="center">
 
 https://github.com/user-attachments/assets/ad90fead-26f3-4594-aacc-8e1d42d4c744
 
 </div>
+
+## See it on a real project
+
+Apache Kafka added a way to change the controllers of a running cluster, tracked in [KAFKA-14094](https://issues.apache.org/jira/browse/KAFKA-14094). Its epic closed on 15 August 2024. On that day so-far shows nothing in bold, because none of it was released yet.
+
+| [15 August 2024: closed, and 0 of 6 usable](https://hilmimuktitama.github.io/demos/so-far/kafka.html#2024-08-15) | [12 November 2024: first release, 3 of 6](https://hilmimuktitama.github.io/demos/so-far/kafka.html#2024-11-12) |
+|---|---|
+| ![Six light sentences on 15 August 2024](docs/example-finished-closed.png) | ![Three bold and three light sentences on 12 November 2024](docs/example-finished-mixed.png) |
+
+**[Open it live](https://hilmimuktitama.github.io/demos/so-far/kafka.html)**, click a sentence, and follow it down to its public tickets. An AI wrote this story from 95 tickets. No Kafka maintainer reviewed it, and this project is not affiliated with or endorsed by The Apache Software Foundation. See [where the examples come from](examples/NOTICE.md).
+
+> [!IMPORTANT]
+> **It helps you understand a project. It does not prove that anything is finished.** AI can make mistakes when it reads tickets, and every page says so at the top.
 
 ## Install & use
 
@@ -49,13 +59,19 @@ AI agent ─> story.json ────┘    (progress)
             (meaning)
 ```
 
-The AI writes the story and maps which tickets carry each promise, but it never states progress. Pure JavaScript decides which sentences turn bold, red, or amber, verifies quotes word for word, and accounts for every ticket.
+The AI writes the sentences, decides which tickets carry each promise, and judges which open problems stop one. It never states progress. From those decisions, plain JavaScript works out what is bold, red or amber on any day, checks quotes word for word, and makes sure that no ticket is left out in silence.
 
-**Example:** a snapshot from the public Apache Kafka Jira ([KAFKA-14094](https://issues.apache.org/jira/browse/KAFKA-14094), `examples/finished/`, 95 tickets read, 32 set aside; not affiliated with Apache or reviewed by a Kafka maintainer) on the day the epic closed ahead of release versus three months later:
+**So the bold is only as good as the AI's judgement.** The page does not hide that. Under *More*, **Judgement calls** lists every open problem that the AI decided does not stop something bold. In the Kafka story there are 14. If you disagree with one, that part does not work yet.
 
-| 15 August 2024 (epic closed: 0 of 6 bold) | 12 November 2024 (3 bold, 3 still light) |
+## What is tested, and what is not
+
+| | |
 |---|---|
-| ![Finished Kafka example on 15 August 2024](docs/example-finished-closed.png) | ![Finished Kafka example on 12 November 2024](docs/example-finished-mixed.png) |
+| The rules and the checker | Automated tests on Node 20, 22 and 24 |
+| Does the AI finish the job? | In [240 runs](https://hilmimuktitama.github.io/work/so-far/#one-prompt-benchmark) on invented projects, no bold sentence rested on a ticket without a release |
+| Is it better than asking an AI for a plain summary? | [Not on small projects](eval/README.md). A plain prompt got 56 of 56 answers right, and so-far 53 |
+| Large projects, weaker models, updates over weeks | Not tested against a plain summary |
+| Do people understand it in a minute? | Not tested with people |
 
 ## Make it yours
 
@@ -90,7 +106,7 @@ Taste decides how a sentence looks, never whether it is true. Tracking staging-o
 
 ## Try it
 
-**Live interactive demos:** [Plain](https://hilmimuktitama.github.io/demos/so-far/checkout.html) · [Kana](https://hilmimuktitama.github.io/demos/so-far/kana.html) · [Balloons](https://hilmimuktitama.github.io/demos/so-far/balloons.html) · [City](https://hilmimuktitama.github.io/demos/so-far/city.html)
+**Live interactive demos:** [Apache Kafka](https://hilmimuktitama.github.io/demos/so-far/kafka.html), and one invented shop in four looks: [Plain](https://hilmimuktitama.github.io/demos/so-far/checkout.html) · [Kana](https://hilmimuktitama.github.io/demos/so-far/kana.html) · [Balloons](https://hilmimuktitama.github.io/demos/so-far/balloons.html) · [City](https://hilmimuktitama.github.io/demos/so-far/city.html)
 
 Or build one locally:
 
@@ -125,4 +141,6 @@ npm run verify
 - [skills/so-far/SKILL.md](skills/so-far/SKILL.md): what the AI follows
 - [AGENTS.md](AGENTS.md): the idea and rules for this repository
 
-MIT License. See [LICENSE](LICENSE).
+MIT License. See [LICENSE](LICENSE). Quoted Apache Kafka tickets are not part of it. See [examples/NOTICE.md](examples/NOTICE.md).
+
+Apache Kafka, Apache and Kafka are trademarks of The Apache Software Foundation.

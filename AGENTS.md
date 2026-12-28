@@ -14,13 +14,14 @@ It keeps the tracker and changes the view: a few sentences a user of the product
 |---|---|---|
 | Tracker | What happened, and when | `tickets.json` |
 | AI agent | Which sentences exist, what counts as progress, what no ticket covers | `story.json` |
-| Code | How true each sentence is, on any day | `scripts/lens.mjs` |
+| Code | How true each sentence is on any day, given what the agent decided | `scripts/progress.mjs` |
 | Person | Whether the sentences and the meaning are right | corrects the agent |
 | Person | How it looks, sounds and moves | `taste.json` |
 
 ## Rules that hold the idea together
 
 1. **The agent never states progress.** `story.json` has no status field, and `check` rejects one.
+   It still decides which open problems stop a promise, and the bold rests on that. Code cannot check it, so the page lists those decisions under More. Never claim that code alone decides.
 2. **A sentence is as true as its weakest reason.**
 3. **Groundwork is not progress a user can see.** It never makes a sentence true.
 4. **Every ticket is accounted for**: under a reason or in `aside` with a why.
@@ -41,13 +42,19 @@ The product is one skill, `skills/so-far/`. It must work alone when copied somew
 
 - `SKILL.md`: the rules, and which job to read about. Keep it short.
 - `references/`: `write.md`, `refresh.md`, `readers.md`, `taste.md` (the four jobs) and `format.md` (the files).
-- `scripts/lens.mjs`: CLI, story checks, progress, one-screen brief/diff and the full story page.
+- `scripts/lens.mjs`: the command. It also exports everything another script may import.
+- `scripts/progress.mjs`: how true each sentence is, on any day. The heart of it.
+- `scripts/check.mjs`: story checks that block, and questions that do not.
+- `scripts/brief.mjs`: the one-screen brief, and what changed since the last one.
+- `scripts/files.mjs`: reads the story folder and turns a design page into headings.
+- `scripts/inspect.mjs`: a compact digest of a large export.
+- `scripts/full-story.mjs`: the full story page, with every reason.
 - `scripts/imports.mjs`: CSV, JSON and Jira export conversion, including custom field mappings.
 - `scripts/tickets.mjs`: shared status and date rules, ticket validation and writing `tickets.json`.
 - `scripts/jira.mjs`: optional read-only Jira Cloud/Server API import.
 - `scripts/linear.mjs`: optional Linear API import. Read only.
 - `scripts/github.mjs`: optional GitHub Issues API import. Read only.
-- `scripts/paragraph.mjs`: the whole project in one paragraph. Its stylesheet is the only one, apart from the frame in `wild.mjs`.
+- `scripts/paragraph.mjs`: the whole project in one paragraph. `paragraph-data.mjs` works out each day, `paragraph-browser.mjs` runs in the page, and `paragraph-style.mjs` is the only stylesheet, apart from the frame in `wild.mjs`.
 - `scripts/taste.mjs`: reads and checks `taste.json`, and turns it into the variables that stylesheet uses.
 - `scripts/wild.mjs`: the sealed frame around a wild taste, and what its scripts can use.
 - `taste.json`: does not exist here on purpose. A fork adds its own, and an update from here never conflicts with it.
@@ -56,6 +63,7 @@ Outside the skill:
 
 - `examples/`: one project under way, one finished, an illustrative checkout project, and nine tastes.
 - `test/`: the tests.
+- `eval/`: a comparison with plain AI updates, with its plan, prompts, updates and answers.
 
 Name no AI product, model or tool inside the skill. Say what to do, not which tool to call.
 
@@ -65,6 +73,7 @@ Name no AI product, model or tool inside the skill. Say what to do, not which to
 
 - Run `node --test`. Then build both examples, open them and click a sentence. The tests do not run the page. After a change to the page, also build it with `examples/tastes/kana`, `examples/tastes/orbit` and `examples/tastes/worlds/city.json`. No dependencies without a reason.
 - A new rule about progress needs a test and must leave the examples right.
-- Keep raw tracker exports out of the repository. They hold names and email addresses.
+- Keep raw tracker exports out of the repository. They hold names and email addresses. From a public project, keep only titles, states, dates and the passages a story quotes, and credit it in `examples/NOTICE.md`.
+- Format with Prettier and the settings in `.prettierrc.json`. It is not a dependency.
 - Stories from work or private projects go in `private/`, which git ignores. Never commit them.
 - Say what was not tested.
