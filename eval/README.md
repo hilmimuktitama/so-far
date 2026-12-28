@@ -1,5 +1,7 @@
 # Does it beat a plain AI summary?
 
+**Not here.** On six small projects, one capable model gave readers the right answer every time with a plain prompt. so-far did a little worse. Nobody was told that something worked when it did not, whichever way the update was written.
+
 The plan below was committed before any update was written. The results are added after it, whatever they say.
 
 ## Plan
@@ -28,3 +30,35 @@ The plan below was committed before any update was written. The results are adde
 3. Words in the update.
 
 **Limits known in advance.** The projects, the answers and the skill come from the same side, so this is a check and not independent proof. AI readers are not people. The same model writes and reads.
+
+## Results, 28 December 2026
+
+| | Correct | False yes | False no | Not said | Median words |
+|---|---|---|---|---|---|
+| Plain | 56 of 56 | 0 of 26 | 0 of 30 | 0 | 100 |
+| Rules | 55 of 56 | 0 of 26 | 0 of 30 | 1 | 99 |
+| so-far | 53 of 56 | 0 of 26 | 0 of 30 | 3 | 134 |
+
+Every answer is in [`results.csv`](results.csv) and every update in [`updates/`](updates). The two prompts capped an update at 100 words and so-far has its own limits, so the word counts are not a fair race.
+
+**What this says.** The traps did not catch a capable model on projects of about eleven tickets. The claim that a plain AI summary guesses at progress is not supported at this size. The difference of three answers is too small to rank the three ways.
+
+**What it does not say.** It did not test a hundred tickets, a weaker model, a refresh weeks later, or whether a reader can trace a sentence to its ticket. Those are where so-far should earn its place, and none of them is shown yet.
+
+## What it found in so-far
+
+All three misses were in so-far's own wording, not in what it had worked out. The run also showed a way to get a false yes. These were changed after the run, and readers have not tried the new wording.
+
+1. **Bold without its key.** When part of a plain sentence was available, the brief dropped the line that explains bold. A reader then answered "not said" for two things that were bold. The line now stays.
+2. **Light without a reason.** Work that was built and not out, or simply not started, had no line of its own. It has one now.
+3. **A merged fix gave the bold back.** If a ticket said in its text that its fix was not out yet, the import still counted it as out. Both sessions that met this noticed it and worked around it. The importer can now be told, and the checker asks.
+
+## Run it again
+
+```sh
+node eval/projects.mjs <folder>                     # the exports and design documents to give to a writer
+node eval/score.mjs packets <updates> <packets>     # what each reader gets
+node eval/score.mjs results <updates> <packets>     # after each reader wrote answers.json
+```
+
+The writers and readers were fresh sessions of one model. Each plain or rules session wrote the six updates of its round, and each so-far session wrote three. The exact prompts are in [`prompts.md`](prompts.md).

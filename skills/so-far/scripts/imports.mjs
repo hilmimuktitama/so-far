@@ -400,6 +400,8 @@ export function fromRecords(input, map = {}, meta = null) {
   }
   const unknownFields = Object.keys(fields).filter(k => !MAP_FIELD_KEYS.has(k))
   const unknownStatuses = new Set()
+  // Tickets that say in their text that they are not out yet. Only a reader can see that, so the map can name them.
+  const held = new Set(Array.isArray(cfg.unreleased) ? cfg.unreleased.map(String) : [])
   const out = raw
     .filter(r => r && typeof r === 'object' && Object.keys(r).length > 0 && !r.pull_request)
     .map(r => {
@@ -491,9 +493,11 @@ export function fromRecords(input, map = {}, meta = null) {
       )
       const parent = unwrap(pick('parent', ['parent', 'parent_id', 'parent_key', 'epic', 'epic_key']) ?? '').trim()
       const pending =
+        held.has(key) ||
         String(pick('unreleased', ['unreleased']))
           .trim()
-          .toLowerCase() === 'true' || PENDING_RELEASE_RE.test(statusRaw)
+          .toLowerCase() === 'true' ||
+        PENDING_RELEASE_RE.test(statusRaw)
       const shipped = normalizeDay(pick('shipped', ['shipped', 'released_at', 'release_date', 'releaseDate']))
       const unreleased = pending || (!shipped && ['open', 'active'].includes(r.milestone?.state))
       const dates = ticketDates(history, now, { closed: closedAt, updated, shipped, unreleased, collected: today })
@@ -509,6 +513,9 @@ export function fromRecords(input, map = {}, meta = null) {
         ...(parent && { parent })
       }
     })
+  const missing = [...held].filter(k => !out.some(t => t.key === k))
+  if (missing.length)
+    throw new Error(`map "unreleased" names tickets that are not in the export: ${missing.join(', ')}.`)
   if (meta) {
     meta.unknownStatuses = [...unknownStatuses]
     meta.unknownFields = unknownFields

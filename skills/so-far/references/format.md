@@ -52,11 +52,12 @@ Both commands auto-detect common field names (`key`/`id`/`iid`/`number`, `title`
   "fields": { "key": "id", "status": "stage.name", "assigned": "owner", "comments": "Comments" },
   "states": { "Ready for QA": "review", "Won't Fix": "dropped" },
   "urlPrefix": "https://tracker.example/items/",
-  "collected": "2026-02-20"
+  "collected": "2026-02-20",
+  "unreleased": ["SHOP-7"]
 }
 ```
 
-Supported `fields` keys: `key`, `title`, `text`, `comments`, `status`, `resolution`, `assigned`, `labels`, `created`, `closed`, `updated`, `shipped`, `unreleased`, `url`, `parent`. Dot paths (such as `"stage.name"` or `"fields.System.AssignedTo.displayName"`) and literal dotted keys (such as `"System.State"`) both work. `collected` sets the `collected` date written to `tickets.json` (and fallback date for tickets lacking timestamps).
+Supported `fields` keys: `key`, `title`, `text`, `comments`, `status`, `resolution`, `assigned`, `labels`, `created`, `closed`, `updated`, `shipped`, `unreleased`, `url`, `parent`. Dot paths (such as `"stage.name"` or `"fields.System.AssignedTo.displayName"`) and literal dotted keys (such as `"System.State"`) both work. `collected` sets the `collected` date written to `tickets.json` (and fallback date for tickets lacking timestamps). `unreleased` lists tickets whose text says that they are finished but not out, such as “merged, goes out with the next version”. An importer cannot read that, and without it a merged fix counts as out.
 
 4. **Check `tickets.json`** before writing `story.json`:
 

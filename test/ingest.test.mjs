@@ -529,3 +529,19 @@ test('finish only prints a brief once it has built the checked page', t => {
   assert.equal(run().status, 1)
   assert.equal(readFileSync(page, 'utf8'), saved)
 })
+
+test('a map can hold back finished tickets whose text says they are not out', () => {
+  const rows = [
+    {
+      id: 'A',
+      title: 'Fix',
+      status: 'Done',
+      created: '2026-01-01',
+      closed_at: '2026-01-05',
+      description: 'Merged. Waits for the next version.'
+    }
+  ]
+  assert.equal(fromRecords(rows, {})[0].unreleased, undefined)
+  assert.equal(fromRecords(rows, { unreleased: ['A'] })[0].unreleased, true)
+  assert.throws(() => fromRecords(rows, { unreleased: ['B'] }), /not in the export: B/)
+})

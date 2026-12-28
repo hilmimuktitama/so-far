@@ -118,15 +118,16 @@ export function formatBrief(b) {
   const partial = (b.sentences ?? [])
     .filter(s => s.level < 4)
     .flatMap(s => (s.reasons ?? []).filter(r => r.level === 4))
-  const keyLine = partial.length
-    ? 'Some parts are available. The full promise is still open.'
-    : b.usable && b.usable === b.total
-      ? 'All features are available.'
-      : b.usable
-        ? 'Bold shows what’s available.'
-        : built
-          ? 'Some features are built. Release is unconfirmed.'
-          : 'No features are available yet.'
+  const keyLine =
+    partial.length && !b.usable
+      ? 'Some parts are available. The full promise is still open.'
+      : b.usable && b.usable === b.total
+        ? 'All features are available.'
+        : b.usable
+          ? `Bold shows what’s available.${partial.length ? ' Some other parts are available too.' : ''}`
+          : built
+            ? 'Some features are built. Release is unconfirmed.'
+            : 'No features are available yet.'
   const date = b.day ? `As of ${sayDay(b.day)}. ` : ''
   const lines = ['AI can make mistakes.', '', b.paragraph, '', `*${date}${keyLine}*`]
   const { stopped, risk, gaps } = b.attention
@@ -146,7 +147,18 @@ export function formatBrief(b) {
   attention('Blocker', stopped, b.changes?.newStopped)
   attention('Risk', risk, b.changes?.newRisk)
   attention('Missing work', gaps, b.changes?.newGaps)
-  if (!b.changes) note('Available now', [...new Set(partial.map(r => r.text))])
+  if (!b.changes) {
+    const unique = l => [...new Set(l.map(r => r.text))],
+      // What is light for a reason that nothing above names. Without this line a reader cannot tell why.
+      quiet = (b.sentences ?? [])
+        .flatMap(s => s.reasons ?? [])
+        .filter(r => r.level < 4 && !r.stuck?.length && !r.broke?.length && !r.gap)
+    note('Available now', unique(partial))
+    if (b.usable || partial.length) {
+      note('Built, not out yet', unique(quiet.filter(r => r.level === 3)))
+      note('Not available yet', unique(quiet.filter(r => r.level < 3)))
+    }
+  }
   if (b.changes) {
     const c = b.changes
     lines.push('')

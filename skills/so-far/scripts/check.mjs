@@ -309,6 +309,15 @@ export function questions(story, list, day, headings = []) {
         `Closed, but no release is known. Was it really fixed or shipped? Without a release date, the page treats a feature ticket as not yet usable and a problem ticket as over.\n    ${some(l.map(t => `${name(t.key)} (${t.status})`))}`
       )
   }
+  const merged = reasons.flatMap(r =>
+    (r.breaks ?? [])
+      .filter(k => Object.hasOwn(T, k) && stateOn(T[k], day) === 'done' && !T[k].shipped && !T[k].unreleased)
+      .map(k => `${name(k)} (stopped "${r.text}")`)
+  )
+  if (merged.length)
+    out.push(
+      `Closed with no release, so the page takes the problem as over and gives the bold back. Is the fix really out? If the ticket says it is not, import again with its key in "unreleased" in map.json.\n    ${some(merged)}`
+    )
   for (const r of reasons)
     if (progress(r, T, story.release ?? [], day).word === 'dropped')
       out.push(

@@ -1194,3 +1194,32 @@ test('refresh names a newly usable part without promoting the whole promise', ()
   assert.deepEqual(all.changes.newlyAvailableParts, [])
   assert.equal(all.usable, 1)
 })
+
+test('code asks about a merged fix that would give the bold back, and about problems judged harmless', () => {
+  const t = (key, more) => ({ key, title: key, text: 'it fails', url: 'u', history: [['2026-01-01', 'done']], ...more })
+  const story = r => ({
+    title: 't',
+    sentences: [{ text: 's', because: [{ text: 'r', counts: 'c', makes: ['S'], ...r }] }]
+  })
+  const list = [t('S', { shipped: '2026-01-02' }), t('B'), t('O', { history: [['2026-01-01', 'todo']] })]
+  const ask = r => questions(story(r), list, '2026-02-01').join('\n')
+  assert.match(ask({ breaks: ['B'] }), /gives the bold back[^]*B B \(stopped "r"\)/)
+  assert.doesNotMatch(ask({ trouble: ['B'] }), /gives the bold back/)
+  assert.match(ask({ trouble: ['O'] }), /judged not to stop something bold[^]*O O \(under "r"\)/)
+  assert.doesNotMatch(ask({ breaks: ['O'] }), /judged not to stop/)
+})
+test('the brief explains the bold and names what is light for no stated reason', () => {
+  const t = (key, more) => ({ key, title: key, text: '', url: 'u', history: [['2026-01-01', 'done']], ...more })
+  const list = [
+    t('S', { shipped: '2026-01-02' }),
+    t('U', { unreleased: true }),
+    t('N', { history: [['2026-01-01', 'todo']] })
+  ]
+  const one = (text, ...keys) => ({ text, because: keys.map(k => ({ text: `${text} ${k}`, counts: 'c', makes: [k] })) })
+  const say = (...sentences) => formatBrief(brief({ title: 't', sentences }, list, '2026-02-01'))
+  const out = say(one('buy', 'S'), one('return', 'S', 'U'), one('gift', 'N'))
+  assert.match(out, /Bold shows what’s available\. Some other parts are available too\./)
+  assert.match(out, /Built, not out yet — return U\./)
+  assert.match(out, /Not available yet — gift N\./)
+  assert.doesNotMatch(say(one('return', 'U')), /Built, not out yet/)
+})

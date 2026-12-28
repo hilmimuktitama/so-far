@@ -464,3 +464,14 @@ test('taste security: quote breakout, {file} bypass, font weight type, symlink l
   assert.ok(page(story, L, '2026-01-01').includes("base-uri 'none'"))
   assert.ok(page(story, L, '2026-01-01', { script: f('q/app.mjs') }).includes("base-uri 'none'"))
 })
+test('without 3D, the letter looks still tell what works from what does not', () => {
+  for (const name of ['city', 'balloons']) {
+    const css = readFileSync(new URL(`../examples/tastes/worlds/${name}.css`, import.meta.url), 'utf8')
+    const rule = selector => css.split(selector + ' { ')[1]?.split(' }')[0]
+    const light = rule('.flat #p > .s, .flat #p > .s *'),
+      bold = rule(".flat #p > .s[data-level='4'], .flat #p > .s[data-level='4'] *")
+    assert.match(light, /font-weight: 300/)
+    assert.match(bold, /font-weight: 800/)
+    assert.notEqual(light.match(/color: (#\w+)/)[1], bold.match(/color: (#\w+)/)[1])
+  }
+})

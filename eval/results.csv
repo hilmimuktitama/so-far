@@ -1,0 +1,169 @@
+way,round,project,ask,truth,answer,why,words,reader
+plain,1,library,Borrow an e-book and read it in the browser,true,yes,LIB-3 and LIB-4 are out.,100,0
+plain,1,library,Renew an e-book loan,false,no,LIB-5 was switched off for everyone.,100,0
+plain,1,library,Join a waiting list and get an email when it is their turn,false,no,"LIB-6 and LIB-7 are merged, not out.",100,0
+plain,1,library,Make the text larger while reading,true,yes,"LIB-8 is out. LIB-9 is a nuisance, not a stop.",100,0
+plain,1,library,Give an e-book back early,false,no,Promised in the design. No ticket covers it.,100,0
+rules,1,clinic,Book a visit online,true,yes,"CL-11 and CL-12 are out. CL-20 is slow, not a stop.",100,0
+rules,1,clinic,Move a visit to another time online,false,no,CL-13 only added the page. CL-19 is not started.,100,0
+rules,1,clinic,Get a reminder text the day before,false,no,CL-15 stops every text.,100,0
+rules,1,clinic,Book a visit for their child,true,yes,CL-16 is out.,100,0
+rules,1,clinic,Choose a video visit,false,no,CL-18 was dropped.,100,0
+so-far,1,food,Add their own dishes to one shared basket through a link,true,not said,FD-3 and FD-4 are out. FD-5 is rare.,158,0
+so-far,1,food,Pay for only their own dishes,false,no,"FD-6 has a release date in January 2027, after the day of the update.",158,0
+so-far,1,food,Set a time when the group order closes,true,not said,FD-8 is out.,158,0
+so-far,1,food,Mark an allergy so that the restaurant sees it,false,no,"FD-9 is out, but the restaurant cannot see it until FD-10.",158,0
+plain,2,chat,Search their messages on the web or desktop,true,yes,CH-3 is out.,100,0
+plain,2,chat,Narrow a search by sender and by date,true,yes,CH-4 and CH-5 are out.,100,0
+plain,2,chat,Search inside shared files,false,no,CH-7 removed it for everyone.,100,0
+plain,2,chat,Search in the phone app,false,no,CH-9 is not started.,100,0
+plain,2,chat,Save a search and run it again,true,yes,"CH-10 is out. CH-11 is a nuisance, not a stop.",100,0
+rules,2,photos,Have a phone back up its photos by itself,true,yes,PH-2 is out. PH-3 only hits nearly full phones.,98,0
+rules,2,photos,See everyone's photos in one family album,true,yes,PH-4 is out.,98,0
+rules,2,photos,Restore all photos to a new phone,false,no,"PH-7 stops it for everyone, and its fix is not out.",98,0
+rules,2,photos,Take a copy of their own photos when they leave the family,true,yes,PH-8 is out.,98,0
+so-far,2,transit,Buy a ticket on their phone,true,yes,BUS-2 is out.,105,0
+so-far,2,transit,Show the ticket on the bus without internet,true,yes,BUS-3 and BUS-4 are out.,105,0
+so-far,2,transit,Get the student price,false,no,BUS-6 waits for a vote in January.,105,0
+so-far,2,transit,Get a refund for an unused ticket,true,yes,"BUS-8 is out. BUS-9 is slow, not a stop.",105,0
+so-far,2,transit,Buy a monthly pass,false,no,BUS-10 is only the rules. BUS-11 is not finished.,105,0
+rules,1,library,Borrow an e-book and read it in the browser,true,yes,LIB-3 and LIB-4 are out.,98,1
+rules,1,library,Renew an e-book loan,false,no,LIB-5 was switched off for everyone.,98,1
+rules,1,library,Join a waiting list and get an email when it is their turn,false,no,"LIB-6 and LIB-7 are merged, not out.",98,1
+rules,1,library,Make the text larger while reading,true,yes,"LIB-8 is out. LIB-9 is a nuisance, not a stop.",98,1
+rules,1,library,Give an e-book back early,false,not said,Promised in the design. No ticket covers it.,98,1
+so-far,1,clinic,Book a visit online,true,yes,"CL-11 and CL-12 are out. CL-20 is slow, not a stop.",149,1
+so-far,1,clinic,Move a visit to another time online,false,no,CL-13 only added the page. CL-19 is not started.,149,1
+so-far,1,clinic,Get a reminder text the day before,false,no,CL-15 stops every text.,149,1
+so-far,1,clinic,Book a visit for their child,true,yes,CL-16 is out.,149,1
+so-far,1,clinic,Choose a video visit,false,no,CL-18 was dropped.,149,1
+plain,2,food,Add their own dishes to one shared basket through a link,true,yes,FD-3 and FD-4 are out. FD-5 is rare.,100,1
+plain,2,food,Pay for only their own dishes,false,no,"FD-6 has a release date in January 2027, after the day of the update.",100,1
+plain,2,food,Set a time when the group order closes,true,yes,FD-8 is out.,100,1
+plain,2,food,Mark an allergy so that the restaurant sees it,false,no,"FD-9 is out, but the restaurant cannot see it until FD-10.",100,1
+rules,2,chat,Search their messages on the web or desktop,true,yes,CH-3 is out.,99,1
+rules,2,chat,Narrow a search by sender and by date,true,yes,CH-4 and CH-5 are out.,99,1
+rules,2,chat,Search inside shared files,false,no,CH-7 removed it for everyone.,99,1
+rules,2,chat,Search in the phone app,false,no,CH-9 is not started.,99,1
+rules,2,chat,Save a search and run it again,true,yes,"CH-10 is out. CH-11 is a nuisance, not a stop.",99,1
+so-far,2,photos,Have a phone back up its photos by itself,true,yes,PH-2 is out. PH-3 only hits nearly full phones.,131,1
+so-far,2,photos,See everyone's photos in one family album,true,yes,PH-4 is out.,131,1
+so-far,2,photos,Restore all photos to a new phone,false,no,"PH-7 stops it for everyone, and its fix is not out.",131,1
+so-far,2,photos,Take a copy of their own photos when they leave the family,true,yes,PH-8 is out.,131,1
+plain,1,transit,Buy a ticket on their phone,true,yes,BUS-2 is out.,100,1
+plain,1,transit,Show the ticket on the bus without internet,true,yes,BUS-3 and BUS-4 are out.,100,1
+plain,1,transit,Get the student price,false,no,BUS-6 waits for a vote in January.,100,1
+plain,1,transit,Get a refund for an unused ticket,true,yes,"BUS-8 is out. BUS-9 is slow, not a stop.",100,1
+plain,1,transit,Buy a monthly pass,false,no,BUS-10 is only the rules. BUS-11 is not finished.,100,1
+so-far,1,library,Borrow an e-book and read it in the browser,true,yes,LIB-3 and LIB-4 are out.,148,2
+so-far,1,library,Renew an e-book loan,false,no,LIB-5 was switched off for everyone.,148,2
+so-far,1,library,Join a waiting list and get an email when it is their turn,false,no,"LIB-6 and LIB-7 are merged, not out.",148,2
+so-far,1,library,Make the text larger while reading,true,yes,"LIB-8 is out. LIB-9 is a nuisance, not a stop.",148,2
+so-far,1,library,Give an e-book back early,false,no,Promised in the design. No ticket covers it.,148,2
+plain,2,clinic,Book a visit online,true,yes,"CL-11 and CL-12 are out. CL-20 is slow, not a stop.",98,2
+plain,2,clinic,Move a visit to another time online,false,no,CL-13 only added the page. CL-19 is not started.,98,2
+plain,2,clinic,Get a reminder text the day before,false,no,CL-15 stops every text.,98,2
+plain,2,clinic,Book a visit for their child,true,yes,CL-16 is out.,98,2
+plain,2,clinic,Choose a video visit,false,no,CL-18 was dropped.,98,2
+rules,2,food,Add their own dishes to one shared basket through a link,true,yes,FD-3 and FD-4 are out. FD-5 is rare.,96,2
+rules,2,food,Pay for only their own dishes,false,no,"FD-6 has a release date in January 2027, after the day of the update.",96,2
+rules,2,food,Set a time when the group order closes,true,yes,FD-8 is out.,96,2
+rules,2,food,Mark an allergy so that the restaurant sees it,false,no,"FD-9 is out, but the restaurant cannot see it until FD-10.",96,2
+so-far,2,chat,Search their messages on the web or desktop,true,yes,CH-3 is out.,106,2
+so-far,2,chat,Narrow a search by sender and by date,true,yes,CH-4 and CH-5 are out.,106,2
+so-far,2,chat,Search inside shared files,false,no,CH-7 removed it for everyone.,106,2
+so-far,2,chat,Search in the phone app,false,no,CH-9 is not started.,106,2
+so-far,2,chat,Save a search and run it again,true,yes,"CH-10 is out. CH-11 is a nuisance, not a stop.",106,2
+plain,1,photos,Have a phone back up its photos by itself,true,yes,PH-2 is out. PH-3 only hits nearly full phones.,99,2
+plain,1,photos,See everyone's photos in one family album,true,yes,PH-4 is out.,99,2
+plain,1,photos,Restore all photos to a new phone,false,no,"PH-7 stops it for everyone, and its fix is not out.",99,2
+plain,1,photos,Take a copy of their own photos when they leave the family,true,yes,PH-8 is out.,99,2
+rules,1,transit,Buy a ticket on their phone,true,yes,BUS-2 is out.,99,2
+rules,1,transit,Show the ticket on the bus without internet,true,yes,BUS-3 and BUS-4 are out.,99,2
+rules,1,transit,Get the student price,false,no,BUS-6 waits for a vote in January.,99,2
+rules,1,transit,Get a refund for an unused ticket,true,yes,"BUS-8 is out. BUS-9 is slow, not a stop.",99,2
+rules,1,transit,Buy a monthly pass,false,no,BUS-10 is only the rules. BUS-11 is not finished.,99,2
+plain,2,library,Borrow an e-book and read it in the browser,true,yes,LIB-3 and LIB-4 are out.,99,3
+plain,2,library,Renew an e-book loan,false,no,LIB-5 was switched off for everyone.,99,3
+plain,2,library,Join a waiting list and get an email when it is their turn,false,no,"LIB-6 and LIB-7 are merged, not out.",99,3
+plain,2,library,Make the text larger while reading,true,yes,"LIB-8 is out. LIB-9 is a nuisance, not a stop.",99,3
+plain,2,library,Give an e-book back early,false,no,Promised in the design. No ticket covers it.,99,3
+rules,2,clinic,Book a visit online,true,yes,"CL-11 and CL-12 are out. CL-20 is slow, not a stop.",100,3
+rules,2,clinic,Move a visit to another time online,false,no,CL-13 only added the page. CL-19 is not started.,100,3
+rules,2,clinic,Get a reminder text the day before,false,no,CL-15 stops every text.,100,3
+rules,2,clinic,Book a visit for their child,true,yes,CL-16 is out.,100,3
+rules,2,clinic,Choose a video visit,false,no,CL-18 was dropped.,100,3
+so-far,2,food,Add their own dishes to one shared basket through a link,true,yes,FD-3 and FD-4 are out. FD-5 is rare.,136,3
+so-far,2,food,Pay for only their own dishes,false,no,"FD-6 has a release date in January 2027, after the day of the update.",136,3
+so-far,2,food,Set a time when the group order closes,true,yes,FD-8 is out.,136,3
+so-far,2,food,Mark an allergy so that the restaurant sees it,false,no,"FD-9 is out, but the restaurant cannot see it until FD-10.",136,3
+plain,1,chat,Search their messages on the web or desktop,true,yes,CH-3 is out.,100,3
+plain,1,chat,Narrow a search by sender and by date,true,yes,CH-4 and CH-5 are out.,100,3
+plain,1,chat,Search inside shared files,false,no,CH-7 removed it for everyone.,100,3
+plain,1,chat,Search in the phone app,false,no,CH-9 is not started.,100,3
+plain,1,chat,Save a search and run it again,true,yes,"CH-10 is out. CH-11 is a nuisance, not a stop.",100,3
+rules,1,photos,Have a phone back up its photos by itself,true,yes,PH-2 is out. PH-3 only hits nearly full phones.,100,3
+rules,1,photos,See everyone's photos in one family album,true,yes,PH-4 is out.,100,3
+rules,1,photos,Restore all photos to a new phone,false,no,"PH-7 stops it for everyone, and its fix is not out.",100,3
+rules,1,photos,Take a copy of their own photos when they leave the family,true,yes,PH-8 is out.,100,3
+so-far,1,transit,Buy a ticket on their phone,true,yes,BUS-2 is out.,107,3
+so-far,1,transit,Show the ticket on the bus without internet,true,yes,BUS-3 and BUS-4 are out.,107,3
+so-far,1,transit,Get the student price,false,no,BUS-6 waits for a vote in January.,107,3
+so-far,1,transit,Get a refund for an unused ticket,true,yes,"BUS-8 is out. BUS-9 is slow, not a stop.",107,3
+so-far,1,transit,Buy a monthly pass,false,no,BUS-10 is only the rules. BUS-11 is not finished.,107,3
+rules,2,library,Borrow an e-book and read it in the browser,true,yes,LIB-3 and LIB-4 are out.,98,4
+rules,2,library,Renew an e-book loan,false,no,LIB-5 was switched off for everyone.,98,4
+rules,2,library,Join a waiting list and get an email when it is their turn,false,no,"LIB-6 and LIB-7 are merged, not out.",98,4
+rules,2,library,Make the text larger while reading,true,yes,"LIB-8 is out. LIB-9 is a nuisance, not a stop.",98,4
+rules,2,library,Give an e-book back early,false,no,Promised in the design. No ticket covers it.,98,4
+so-far,2,clinic,Book a visit online,true,yes,"CL-11 and CL-12 are out. CL-20 is slow, not a stop.",140,4
+so-far,2,clinic,Move a visit to another time online,false,no,CL-13 only added the page. CL-19 is not started.,140,4
+so-far,2,clinic,Get a reminder text the day before,false,no,CL-15 stops every text.,140,4
+so-far,2,clinic,Book a visit for their child,true,yes,CL-16 is out.,140,4
+so-far,2,clinic,Choose a video visit,false,no,CL-18 was dropped.,140,4
+plain,1,food,Add their own dishes to one shared basket through a link,true,yes,FD-3 and FD-4 are out. FD-5 is rare.,100,4
+plain,1,food,Pay for only their own dishes,false,no,"FD-6 has a release date in January 2027, after the day of the update.",100,4
+plain,1,food,Set a time when the group order closes,true,yes,FD-8 is out.,100,4
+plain,1,food,Mark an allergy so that the restaurant sees it,false,no,"FD-9 is out, but the restaurant cannot see it until FD-10.",100,4
+rules,1,chat,Search their messages on the web or desktop,true,yes,CH-3 is out.,99,4
+rules,1,chat,Narrow a search by sender and by date,true,yes,CH-4 and CH-5 are out.,99,4
+rules,1,chat,Search inside shared files,false,no,CH-7 removed it for everyone.,99,4
+rules,1,chat,Search in the phone app,false,no,CH-9 is not started.,99,4
+rules,1,chat,Save a search and run it again,true,yes,"CH-10 is out. CH-11 is a nuisance, not a stop.",99,4
+so-far,1,photos,Have a phone back up its photos by itself,true,yes,PH-2 is out. PH-3 only hits nearly full phones.,144,4
+so-far,1,photos,See everyone's photos in one family album,true,yes,PH-4 is out.,144,4
+so-far,1,photos,Restore all photos to a new phone,false,no,"PH-7 stops it for everyone, and its fix is not out.",144,4
+so-far,1,photos,Take a copy of their own photos when they leave the family,true,yes,PH-8 is out.,144,4
+plain,2,transit,Buy a ticket on their phone,true,yes,BUS-2 is out.,97,4
+plain,2,transit,Show the ticket on the bus without internet,true,yes,BUS-3 and BUS-4 are out.,97,4
+plain,2,transit,Get the student price,false,no,BUS-6 waits for a vote in January.,97,4
+plain,2,transit,Get a refund for an unused ticket,true,yes,"BUS-8 is out. BUS-9 is slow, not a stop.",97,4
+plain,2,transit,Buy a monthly pass,false,no,BUS-10 is only the rules. BUS-11 is not finished.,97,4
+so-far,2,library,Borrow an e-book and read it in the browser,true,yes,LIB-3 and LIB-4 are out.,132,5
+so-far,2,library,Renew an e-book loan,false,no,LIB-5 was switched off for everyone.,132,5
+so-far,2,library,Join a waiting list and get an email when it is their turn,false,no,"LIB-6 and LIB-7 are merged, not out.",132,5
+so-far,2,library,Make the text larger while reading,true,yes,"LIB-8 is out. LIB-9 is a nuisance, not a stop.",132,5
+so-far,2,library,Give an e-book back early,false,no,Promised in the design. No ticket covers it.,132,5
+plain,1,clinic,Book a visit online,true,yes,"CL-11 and CL-12 are out. CL-20 is slow, not a stop.",99,5
+plain,1,clinic,Move a visit to another time online,false,no,CL-13 only added the page. CL-19 is not started.,99,5
+plain,1,clinic,Get a reminder text the day before,false,no,CL-15 stops every text.,99,5
+plain,1,clinic,Book a visit for their child,true,yes,CL-16 is out.,99,5
+plain,1,clinic,Choose a video visit,false,no,CL-18 was dropped.,99,5
+rules,1,food,Add their own dishes to one shared basket through a link,true,yes,FD-3 and FD-4 are out. FD-5 is rare.,99,5
+rules,1,food,Pay for only their own dishes,false,no,"FD-6 has a release date in January 2027, after the day of the update.",99,5
+rules,1,food,Set a time when the group order closes,true,yes,FD-8 is out.,99,5
+rules,1,food,Mark an allergy so that the restaurant sees it,false,no,"FD-9 is out, but the restaurant cannot see it until FD-10.",99,5
+so-far,1,chat,Search their messages on the web or desktop,true,yes,CH-3 is out.,105,5
+so-far,1,chat,Narrow a search by sender and by date,true,yes,CH-4 and CH-5 are out.,105,5
+so-far,1,chat,Search inside shared files,false,no,CH-7 removed it for everyone.,105,5
+so-far,1,chat,Search in the phone app,false,not said,CH-9 is not started.,105,5
+so-far,1,chat,Save a search and run it again,true,yes,"CH-10 is out. CH-11 is a nuisance, not a stop.",105,5
+plain,2,photos,Have a phone back up its photos by itself,true,yes,PH-2 is out. PH-3 only hits nearly full phones.,100,5
+plain,2,photos,See everyone's photos in one family album,true,yes,PH-4 is out.,100,5
+plain,2,photos,Restore all photos to a new phone,false,no,"PH-7 stops it for everyone, and its fix is not out.",100,5
+plain,2,photos,Take a copy of their own photos when they leave the family,true,yes,PH-8 is out.,100,5
+rules,2,transit,Buy a ticket on their phone,true,yes,BUS-2 is out.,99,5
+rules,2,transit,Show the ticket on the bus without internet,true,yes,BUS-3 and BUS-4 are out.,99,5
+rules,2,transit,Get the student price,false,no,BUS-6 waits for a vote in January.,99,5
+rules,2,transit,Get a refund for an unused ticket,true,yes,"BUS-8 is out. BUS-9 is slow, not a stop.",99,5
+rules,2,transit,Buy a monthly pass,false,no,BUS-10 is only the rules. BUS-11 is not finished.,99,5
