@@ -609,18 +609,19 @@ test('Jira: ADF descriptions and comments are flattened to plain text for quotes
 test('paragraph page keeps paragraph centered with coloured text and hidden drawers', async () => {
   const { data } = await import('../skills/so-far/scripts/paragraph.mjs')
   const h = paragraph({ title: 'My <b>Project</b>', sentences: [], aside: {} }, [T.G], '2026-01-01')
-  assert.ok(h.includes('accent-color:currentColor'))
-  assert.ok(h.includes('em{font-weight:var(--light)'))
+  const css = h.replace(/\s+/g, '')
+  assert.ok(css.includes('accent-color:currentColor'))
+  assert.ok(css.includes('em{font-weight:var(--light)'))
   assert.ok(h.includes('<span id="meta-line">My &lt;b>Project&lt;/b> · <span id="asof"></span></span>'))
   assert.ok(h.includes('id="more"'))
   assert.ok(h.includes("'Red'), ' is stopped.'") && h.includes("'Amber'), ' has a risk.'"))
   assert.ok(h.includes('aria-live="polite"'))
   assert.ok(h.includes("el('span', 'join'"))
   assert.ok(h.includes('and ${rest.length} more.'))
-  assert.ok(h.includes('.stop,.ask.stop{color:var(--stop)}'))
-  assert.ok(h.includes('.care,.ask.care{color:var(--care)}'))
+  assert.ok(css.includes('.stop,.ask.stop{color:var(--stop);}'))
+  assert.ok(css.includes('.care,.ask.care{color:var(--care);}'))
   assert.ok(h.includes('<div id="bar"></div>') && h.includes('<div id="drawer" hidden>'))
-  assert.ok(h.includes('color-mix(in srgb,currentColor 20%,transparent)'))
+  assert.ok(css.includes('color-mix(insrgb,currentColor20%,transparent)'))
   // Data check: a bold sentence with risk (care) and a bold sentence with uncoloured trouble (known) both stay distinguishable.
   const B2 = { ...F.B, key: 'B2', text: 'minor issue' }
   const S2 = { ...F.S, key: 'S2' }

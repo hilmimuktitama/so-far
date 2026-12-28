@@ -20,7 +20,7 @@ test('generated pages have valid JS syntax, CSP, print CSS, and ARIA scaffolding
   )
   const html = paragraphPage(story, list, day)
   for (const code of inlineScripts(html)) assert.doesNotThrow(() => new Script(code))
-  assert.ok(html.includes("base-uri 'none'") && html.includes('aria-live="polite"') && html.includes('@media print{'))
+  assert.ok(html.includes("base-uri 'none'") && html.includes('aria-live="polite"') && html.includes('@media print {'))
 
   const full = fullPage(story, list, day)
   for (const code of inlineScripts(full)) assert.doesNotThrow(() => new Script(code))
