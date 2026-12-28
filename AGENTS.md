@@ -41,11 +41,12 @@ It keeps the tracker and changes the view: a few sentences a user of the product
 The product is one skill, `skills/so-far/`. It must work alone when copied somewhere else, for any AI that can read files and run Node.
 
 - `SKILL.md`: the rules, and which job to read about. Keep it short.
-- `references/`: `write.md`, `refresh.md`, `readers.md`, `taste.md` (the four jobs) and `format.md` (the files).
+- `references/`: `write.md`, `refresh.md`, `claims.md`, `readers.md`, `taste.md` (the five jobs) and `format.md` (the files).
 - `scripts/lens.mjs`: the command. It also exports everything another script may import.
 - `scripts/progress.mjs`: how true each sentence is, on any day. The heart of it.
 - `scripts/check.mjs`: story checks that block, and questions that do not.
 - `scripts/brief.mjs`: the one-screen brief, and what changed since the last one.
+- `scripts/claims.mjs`: checks an update that someone else wrote, claim by claim, with the same rules. `claims-page.mjs` is its page.
 - `scripts/files.mjs`: reads the story folder and turns a design page into headings.
 - `scripts/inspect.mjs`: a compact digest of a large export.
 - `scripts/full-story.mjs`: the full story page, with every reason.
@@ -61,7 +62,7 @@ The product is one skill, `skills/so-far/`. It must work alone when copied somew
 
 Outside the skill:
 
-- `examples/`: one project under way, one finished, an illustrative checkout project, and nine tastes.
+- `examples/`: one project under way, one finished, an illustrative checkout project, an update to check, and nine tastes.
 - `test/`: the tests.
 - `eval/`: a comparison with plain AI updates, with its plan, prompts, updates and answers.
 

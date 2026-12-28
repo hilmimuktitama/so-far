@@ -1,6 +1,6 @@
 ---
 name: so-far
-description: Turns a project from any tracker, board, roadmap or export (Jira, Linear, GitHub, GitLab, Notion, Asana, Trello, Shortcut, Azure DevOps, CSV/JSON, or custom) into a short story, one paragraph long, whose sentences are bold only when people can use them today, with the reasons, gaps and known problems underneath. Use when someone wants to see a project as a story, asks what is really done, usable or missing in an epic or project, wants to replace a status update, or asks to refresh an earlier so-far story. Works for finished projects and work in progress.
+description: Turns a project from any tracker, board, roadmap or export (Jira, Linear, GitHub, GitLab, Notion, Asana, Trello, Shortcut, Azure DevOps, CSV/JSON, or custom) into a short story, one paragraph long, whose sentences are bold only when people can use them today, with the reasons, gaps and known problems underneath. Use when someone wants to see a project as a story, asks what is really done, usable or missing in an epic or project, wants to replace a status update, asks to refresh an earlier so-far story, or has a status update or AI summary and wants to know if the tickets support it. Works for finished projects and work in progress.
 ---
 
 # so-far
@@ -28,6 +28,7 @@ Needs Node 20 or newer. Nothing to install. In the commands, `SKILL` stands for 
 |---|---|
 | Check a project or export with no existing story, even one ticket | `references/write.md` |
 | An existing story brought up to date | `references/refresh.md` |
+| To know if an update or summary they already have is right | `references/claims.md` |
 | To know if the paragraph can be understood | `references/readers.md` |
 | The page in their own fonts, colours or style | `references/taste.md` |
 
@@ -42,6 +43,7 @@ Use the folder the person names. Otherwise make `so-far/<epic or project>/` in t
 - `story.json`: your part.
 - `taste.json`: how the page looks, only if the person wants their own look.
 - `paragraph.html`: what the person reads. Made by the script.
+- `update.md`, `claims.json` and `update.html`: only when you check an update that someone else wrote.
 
 ## Finish
 

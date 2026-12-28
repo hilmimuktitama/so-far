@@ -1,0 +1,53 @@
+{
+  "written": "2026-02-25",
+  "claims": [
+    {
+      "quote": "pay with a saved card in one tap",
+      "says": "usable",
+      "text": "Pay with a saved card",
+      "makes": ["SHOP-10", "SHOP-11"],
+      "groundwork": ["SHOP-9"],
+      "trouble": ["SHOP-18"]
+    },
+    {
+      "quote": "using Visa, Mastercard or American Express",
+      "says": "detail",
+      "against": [["SHOP-10", "Visa and Mastercard only for this release"]]
+    },
+    {
+      "quote": "Guests can check out with an express wallet without an account",
+      "says": "usable",
+      "text": "Check out as a guest with an express wallet",
+      "makes": ["SHOP-13"],
+      "breaks": ["SHOP-21"],
+      "risk": [["SHOP-21", "every express wallet payment fails after the address step"]],
+      "quotes": [["SHOP-21", "every express wallet payment fails after the address step"]]
+    },
+    {
+      "quote": "Customers can also start a return from the order page",
+      "says": "usable",
+      "text": "Start a return from the order page",
+      "makes": ["SHOP-14"],
+      "groundwork": ["SHOP-15"]
+    },
+    {
+      "quote": "Splitting a refund across two cards follows on 1 April",
+      "says": "planned",
+      "on": "2026-04-01",
+      "text": "Split a refund across two cards"
+    }
+  ],
+  "silent": [{ "text": "Download a PDF receipt for a past order", "makes": ["SHOP-12"], "trouble": ["SHOP-19"] }],
+  "design": {
+    "Saved cards": "Pay with a saved card",
+    "Receipts": "Download a PDF receipt for a past order",
+    "Guest express checkout": "Check out as a guest with an express wallet",
+    "Returns and refunds": "Start a return from the order page",
+    "Split refunds": "Split a refund across two cards",
+    "Database migrations": "not: internal"
+  },
+  "aside": {
+    "Faster checkout, 25 February": "the title",
+    "Returning customers can": "says who"
+  }
+}

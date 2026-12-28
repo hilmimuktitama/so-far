@@ -4,10 +4,12 @@
 //   story.json    written by an AI agent: the sentences, and what counts as progress for each.
 //   story.html    progress, worked out in code from the two files.
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { brief, formatBrief } from './brief.mjs'
 import { check, questions } from './check.mjs'
+import { audit, checkClaims, claimQuestions, formatAudit, openUpdate } from './claims.mjs'
 import { headingsOf, open, toDesign } from './files.mjs'
 import { page } from './full-story.mjs'
 import { apiError, fromJira, fromRecords, importMessages, parseCsv } from './imports.mjs'
@@ -17,6 +19,7 @@ import { checkTickets, uniqueIssues, writeTickets } from './tickets.mjs'
 // Everything a script may import, in one place.
 export { brief, formatBrief } from './brief.mjs'
 export { check, questions } from './check.mjs'
+export { audit, checkClaims, claimQuestions, formatAudit } from './claims.mjs'
 export { headingsOf, open, toDesign } from './files.mjs'
 export { page } from './full-story.mjs'
 export { apiError, fromJira, fromRecords, normalizeDay, parseCsv } from './imports.mjs'
@@ -36,6 +39,8 @@ export {
 export { escRe, groupBy } from './util.mjs'
 
 const HELP = `lens.mjs finish [refresh]   builds paragraph.html and prints the brief in the story folder
+lens.mjs check-update              checks claims.json against update.md and tickets.json in the folder
+lens.mjs finish-update             builds update.html and prints what does not match
 lens.mjs from-csv <export.csv> [map.json]       writes tickets.json from any CSV
 lens.mjs from-json <export.json> [map.json]     writes tickets.json from any JSON
 lens.mjs from-jira <site> <search.json>...      writes tickets.json
@@ -111,6 +116,28 @@ async function main([cmd, a, b, c, d, ...more]) {
     const md = toDesign(readText(a))
     writeFileSync('design.md', md)
     return console.log(`design.md has ${headingsOf(md).length} headings.`)
+  }
+  if (cmd === 'check-update' || cmd === 'finish-update') {
+    const { tickets, day, md, file, headings } = openUpdate(a ?? '.'),
+      bad = checkClaims(file, tickets, md, headings)
+    if (bad.length) {
+      console.error(bad.join('\n'))
+      process.exitCode = 1
+      return
+    }
+    if (cmd === 'check-update') {
+      const q = claimQuestions(file, tickets, md, day)
+      return console.log(
+        'Fine.' +
+          (q.length
+            ? '\n\nLook again. These are questions, not errors.\n' + q.map((x, i) => `${i + 1}. ${x}`).join('\n')
+            : '')
+      )
+    }
+    const { updatePage } = await import('./claims-page.mjs'),
+      done = audit(file, tickets, md, day)
+    writeFileSync(join(a ?? '.', 'update.html'), updatePage(done))
+    return console.log(formatAudit(done))
   }
   const finish = cmd === 'finish'
   if (finish) {

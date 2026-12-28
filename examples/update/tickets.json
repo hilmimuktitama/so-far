@@ -1,0 +1,189 @@
+{
+ "collected": "2026-03-15",
+ "tickets": [
+  {
+   "key": "SHOP-1",
+   "url": "https://example.invalid/browse/SHOP-1",
+   "title": "Faster checkout",
+   "text": "Epic for saved cards, PDF receipts, guest express wallet checkout, and self-service returns.",
+   "status": "Done, Completed",
+   "assigned": true,
+   "history": [
+    ["2026-01-12", "todo"],
+    ["2026-01-15", "doing"],
+    ["2026-02-28", "done"]
+   ],
+   "shipped": "2026-02-28"
+  },
+  {
+   "key": "SHOP-9",
+   "url": "https://example.invalid/browse/SHOP-9",
+   "title": "Add encrypted card token storage table",
+   "text": "Database migration to store card tokens safely without exposing raw numbers.",
+   "status": "Done, Completed",
+   "assigned": true,
+   "parent": "SHOP-1",
+   "history": [
+    ["2026-01-14", "todo"],
+    ["2026-01-18", "doing"],
+    ["2026-02-05", "done"]
+   ],
+   "shipped": "2026-02-10"
+  },
+  {
+   "key": "SHOP-10",
+   "url": "https://example.invalid/browse/SHOP-10",
+   "title": "Save card after first order",
+   "text": "Offer returning customers the option to save their card after completing checkout. Visa and Mastercard only for this release.",
+   "status": "Done, Completed",
+   "assigned": true,
+   "parent": "SHOP-1",
+   "history": [
+    ["2026-01-16", "todo"],
+    ["2026-01-22", "doing"],
+    ["2026-02-10", "review"],
+    ["2026-02-14", "done"]
+   ],
+   "shipped": "2026-02-20"
+  },
+  {
+   "key": "SHOP-11",
+   "url": "https://example.invalid/browse/SHOP-11",
+   "title": "Pay with a saved card in one tap",
+   "text": "Allow signed-in customers to select and remove saved cards directly during checkout.",
+   "status": "Done, Completed",
+   "assigned": true,
+   "parent": "SHOP-1",
+   "history": [
+    ["2026-01-20", "todo"],
+    ["2026-02-02", "doing"],
+    ["2026-02-12", "review"],
+    ["2026-02-16", "done"]
+   ],
+   "shipped": "2026-02-20"
+  },
+  {
+   "key": "SHOP-12",
+   "url": "https://example.invalid/browse/SHOP-12",
+   "title": "Generate PDF receipt for past orders",
+   "text": "Add a download link on every past order in the account page that produces a PDF receipt with totals and tax.",
+   "status": "Done, Completed",
+   "assigned": true,
+   "history": [
+    ["2026-01-18", "todo"],
+    ["2026-02-01", "doing"],
+    ["2026-02-14", "review"],
+    ["2026-02-18", "done"]
+   ],
+   "shipped": "2026-02-20",
+   "left": {
+    "SHOP-1": "2026-02-05"
+   }
+  },
+  {
+   "key": "SHOP-13",
+   "url": "https://example.invalid/browse/SHOP-13",
+   "title": "Express wallet checkout for guests",
+   "text": "Let guests complete checkout using an express wallet without signing up for an account.",
+   "status": "Done, Completed",
+   "assigned": true,
+   "parent": "SHOP-1",
+   "history": [
+    ["2026-01-19", "todo"],
+    ["2026-02-03", "doing"],
+    ["2026-02-13", "review"],
+    ["2026-02-17", "done"]
+   ],
+   "shipped": "2026-02-20"
+  },
+  {
+   "key": "SHOP-14",
+   "url": "https://example.invalid/browse/SHOP-14",
+   "title": "Start a return from the order page",
+   "text": "Self-service return button on the order page. Currently blocked waiting on approval from the warehouse system before labels can be issued.",
+   "status": "In Progress",
+   "assigned": true,
+   "parent": "SHOP-1",
+   "history": [
+    ["2026-01-25", "todo"],
+    ["2026-02-24", "doing"]
+   ]
+  },
+  {
+   "key": "SHOP-15",
+   "url": "https://example.invalid/browse/SHOP-15",
+   "title": "Add return status webhook schema",
+   "text": "Define the internal webhook payload format that the returns service will send later. Not enabled in any release yet.",
+   "status": "Done, Completed",
+   "assigned": true,
+   "parent": "SHOP-1",
+   "history": [
+    ["2026-02-10", "todo"],
+    ["2026-02-22", "doing"],
+    ["2026-03-04", "done"]
+   ],
+   "unreleased": true
+  },
+  {
+   "key": "SHOP-18",
+   "url": "https://example.invalid/browse/SHOP-18",
+   "title": "Deleted saved card reappears on stale cache",
+   "text": "When a customer removes a card from a second browser tab, a deleted card can briefly reappear after refresh until the cache expires.",
+   "status": "Open",
+   "assigned": true,
+   "history": [
+    ["2026-02-25", "todo"]
+   ]
+  },
+  {
+   "key": "SHOP-19",
+   "url": "https://example.invalid/browse/SHOP-19",
+   "title": "PDF receipt timestamp uses UTC",
+   "text": "Receipt date uses UTC instead of the customer timezone for some orders.",
+   "status": "Open",
+   "assigned": false,
+   "history": [
+    ["2026-02-26", "todo"]
+   ]
+  },
+  {
+   "key": "SHOP-21",
+   "url": "https://example.invalid/browse/SHOP-21",
+   "title": "Guest express wallet checkout fails for all orders",
+   "text": "Since the latest shipping update, every express wallet payment fails after the address step because the guest token is missing.",
+   "status": "Open",
+   "assigned": true,
+   "history": [
+    ["2026-03-02", "todo"]
+   ]
+  },
+  {
+   "key": "SHOP-30",
+   "url": "https://example.invalid/browse/SHOP-30",
+   "title": "End-to-end checkout test suite",
+   "text": "Automated browser checks for saved cards and receipts.",
+   "status": "Done, Completed",
+   "assigned": true,
+   "parent": "SHOP-1",
+   "history": [
+    ["2026-02-01", "todo"],
+    ["2026-02-19", "done"]
+   ],
+   "shipped": "2026-02-20"
+  },
+  {
+   "key": "SHOP-31",
+   "url": "https://example.invalid/browse/SHOP-31",
+   "title": "Remove unused checkout flag",
+   "text": "Clean up the temporary feature flag after launch.",
+   "status": "Done, Completed",
+   "assigned": true,
+   "parent": "SHOP-1",
+   "history": [
+    ["2026-02-18", "todo"],
+    ["2026-02-19", "done"]
+   ],
+   "shipped": "2026-02-20"
+  }
+ ]
+}

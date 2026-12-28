@@ -48,7 +48,7 @@ function checkPromises(story, promises, out) {
 }
 
 // Every heading of the design is accounted for, so a promise cannot be skipped in silence.
-function checkDesign(story, promises, headings, out) {
+export function checkDesign(story, promises, headings, out) {
   const names = new Set([
       ...promises.map(p => p?.[0]),
       ...(Array.isArray(story.gone) ? story.gone : []).map(g => g?.text)
@@ -98,7 +98,7 @@ function checkEarlier(story, gone, before, out) {
 }
 
 // One reason under a sentence: what makes it true, what stops it, and the quotes that show it.
-function checkReason(r, { T, hasT, use, out }) {
+export function checkReason(r, { T, hasT, use, out }) {
   const at = `"${r.text}"`
   for (const k of Object.keys(r))
     if (!REASON_KEYS.includes(k)) out.push(`${at}: "${k}" is not something the agent may decide.`)
@@ -278,6 +278,16 @@ export function check(story, list, before, headings = []) {
   return out
 }
 
+// Out by its date, while its own text may say that people cannot reach it. Code sees the words, not what they mean.
+const HEDGE =
+  /\b(switched off|turned off|not enabled|disabled|rolled back|reverted|taken down|behind (?:a|the) (?:\w+ )?(?:switch|flag|toggle)|feature flag|(?:switch|flag|toggle) is off|staff[- ]only|internal[- ]only|only (?:\w+ )?(?:staff|employees|testers|admins)|closed beta|trial|pilot)\b/i
+export const hedged = (keys, T, day) => {
+  const l = keys.filter(k => over(T[k], day) && stateOn(T[k], day) === 'done' && HEDGE.test(T[k].text ?? ''))
+  return l.length
+    ? `Counted as out, but the text has words that may say otherwise. Can everyone it is for use it today? If not, mark it "unreleased" in map.json and import again.\n    ${l.map(k => `${k} ${T[k].title}: “${HEDGE.exec(T[k].text)[0]}”`).join('\n    ')}`
+    : ''
+}
+
 // What code can notice but not judge. Questions for the agent, never errors.
 export function questions(story, list, day, headings = []) {
   const T = Object.create(null)
@@ -366,6 +376,12 @@ export function questions(story, list, day, headings = []) {
         `"${s.text}" is light only because of: ${low.map(r => `"${r.text}"`).join(', ')}. The rest works today. Does the sentence itself say that part? If not, move it under a sentence that does, or under one that is light anyway.`
       )
   }
+  const hidden = hedged(
+    [...new Set(reasons.flatMap(r => r.makes ?? []))].filter(k => Object.hasOwn(T, k)),
+    T,
+    day
+  )
+  if (hidden) out.push(hidden)
   // A joined sentence tends to lose the second half of a promise, and a newcomer cannot know that it was there.
   const joined = story.sentences.filter(s => s.because?.length > 1)
   if (joined.length)
