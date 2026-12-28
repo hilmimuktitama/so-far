@@ -79,6 +79,7 @@
   },
   {
    "text": "Now operators can add or remove controllers, including the active one, while the cluster keeps running.",
+   "yet": "Operators cannot yet both add and remove controllers while the cluster keeps running.",
    "because": [
     {
      "text": "one command adds a controller",
@@ -164,6 +165,7 @@
   },
   {
    "text": "That means a new cluster can start with one controller and grow.",
+   "yet": "A new cluster cannot yet start with one controller and grow.",
    "because": [
     {
      "text": "one command prepares the first controller",
@@ -182,6 +184,7 @@
   },
   {
    "text": "It also covers repairs: a controller with a failed disk can be replaced, and one can move to a new address.",
+   "yet": "Not every repair is covered yet: replacing a controller with a failed disk, or moving one to a new address.",
    "because": [
     {
      "text": "a blank disk is never mistaken for the old one",
@@ -241,6 +244,7 @@
   },
   {
    "text": "Operators can check which controller is in charge and monitor the others.",
+   "yet": "Operators cannot yet both check which controller is in charge and monitor the others.",
    "because": [
     {
      "text": "one command lists them",
@@ -273,6 +277,7 @@
   },
   {
    "text": "Clusters set up the old way can switch over with one upgrade command.",
+   "yet": "Clusters set up the old way cannot switch over yet.",
    "because": [
     {
      "text": "one upgrade command turns it on",
@@ -314,6 +319,7 @@
   },
   {
    "text": "New controllers can also be set to join on their own.",
+   "yet": "New controllers cannot join on their own yet.",
    "because": [
     {
      "text": "a setting makes it add itself",

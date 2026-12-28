@@ -18,7 +18,36 @@ export const PAGE = () => {
       }),
     stop = x => (/[.!?…]$/.test(x) ? x : x + '.')
   const still = CALM ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: true },
-    frame = () => D.frames[$('d').value]
+    // What so-far worked out for the day, before the reader changes anything.
+    fact = () => D.frames[$('d').value],
+    // Judgement calls the reader disagrees with, as "sentence.reason.ticket". Never saved.
+    doubts = new Set(),
+    open = x => stateOn(x, fact().d) && !over(x, fact().d),
+    // The same day in the reader's view: a problem they call a stop takes the bold away, by the rule in progress.mjs.
+    frame = () => {
+      const f = fact()
+      if (!doubts.size) return f
+      return {
+        ...f,
+        s: f.s.map((s, i) => {
+          if (s.scene) return s
+          const r = s.r.map((r, j) => {
+            const l = D.s[i].r[j].problems.filter(x => doubts.has(`${i}.${j}.${x.k}`) && open(x))
+            if (!l.length || r.level < 3) return r
+            return {
+              ...r,
+              level: 2,
+              word: 'broken',
+              tone: 'stop',
+              broke: [...r.broke, ...l.map(x => x.risk ?? x.t)],
+              risk: r.risk.filter(n => !l.some(x => x.risk === n)),
+              other: r.other - l.filter(x => !x.risk).length
+            }
+          })
+          return { ...s, r, level: Math.min(...r.map(r => r.level)) }
+        })
+      }
+    }
   const at = { s: -1, r: -1, w: false } // where the reader is: sentence, reason, work
   const word = (text, fn, cls = '') => {
     const e = el('span', 'ask ' + cls, text)
@@ -147,6 +176,8 @@ export const PAGE = () => {
         e.classList.toggle('quiet', at.s >= 0)
         return
       }
+      const says = stop(s.level < 4 ? (D.s[i].yet ?? D.s[i].t) : D.s[i].t)
+      if (e.textContent !== says) e.textContent = says
       e.classList.toggle('on', s.level === 4)
       wear(e, s, worst(s), D.s[i].r)
       tint(e, worst(s))
@@ -457,27 +488,35 @@ export const PAGE = () => {
 
   // The bold rests on these. Code cannot tell whether an open problem stops a promise, so the agent decided,
   // and the reader can disagree. Under a reason that works, every open problem is one the agent called survivable.
-  function calls(real) {
-    const day = frame().d,
-      l = real.flatMap(s =>
-        s.r.flatMap((r, j) =>
-          r.level < 4
-            ? []
-            : D.s[s.i].r[j].problems.filter(x => stateOn(x, day) && !over(x, day)).map(x => ({ x, i: s.i, j }))
-        )
+  let everyCall = false
+  function calls() {
+    const l = fact().s.flatMap((s, i) =>
+        s.scene
+          ? []
+          : s.r.flatMap((r, j) => (r.level < 4 ? [] : D.s[i].r[j].problems.filter(open).map(x => ({ x, i, j }))))
       ),
       item = ({ x, i, j }) => {
-        const why = word(D.s[i].r[j].t, () => sentence(i, j, true).then(() => reach(phrases[j])), 'go')
-        return el('li', '', link(x), el('small', '', ' under “', why, '”'))
+        const id = `${i}.${j}.${x.k}`,
+          why = word(D.s[i].r[j].t, () => sentence(i, j, true).then(() => reach(phrases[j])), 'go'),
+          b = el('button', 'tab doubt', doubts.has(id) ? 'Undo' : 'What if it does?')
+        b.type = 'button'
+        b.dataset.call = id
+        b.setAttribute('aria-label', `${b.textContent} ${x.t}`)
+        b.onclick = () => {
+          doubts.has(id) ? doubts.delete(id) : doubts.add(id)
+          rethink(id)
+        }
+        return el('li', doubts.has(id) ? 'doubted' : '', link(x), el('small', '', ' under “', why, '”'), ' ', b)
       },
-      first = el('ul', '', ...l.slice(0, 5).map(item)),
-      rest = l.slice(5)
+      n = everyCall ? l.length : 5,
+      first = el('ul', '', ...l.slice(0, n).map(item)),
+      rest = l.slice(n)
     $('b-calls').textContent = `Judgement calls (${l.length})`
     $('p-calls').replaceChildren(
       el(
         'p',
         '',
-        'An AI judged that these open problems do not stop what is bold. If you disagree with one, that part does not work yet.'
+        'An AI judged that these open problems do not stop what is bold. If you disagree with one, see what it changes.'
       ),
       first
     )
@@ -485,6 +524,7 @@ export const PAGE = () => {
       const more = word(
         `and ${rest.length} more`,
         () => {
+          everyCall = true
           const added = rest.map(item)
           first.append(...added)
           more.remove()
@@ -496,6 +536,36 @@ export const PAGE = () => {
       $('p-calls').append(more)
     }
     return l.length
+  }
+  // The reader changed a judgement call. Work the paragraph out again, and say what it cost.
+  const works = f => f.s.filter(s => !s.scene && s.level === 4).length
+  function rethink(id) {
+    hold($('p-calls'), day)
+    ;[...$('p-calls').querySelectorAll('.doubt')].find(b => b.dataset.call === id)?.focus({ preventScroll: true })
+    announce($('mine').textContent || 'Back to what so-far worked out.')
+  }
+  function mine() {
+    const n = [...doubts].filter(id => {
+        const [i, j] = id.split('.'),
+          k = id.slice(i.length + j.length + 2)
+        return D.s[i].r[j].problems.some(x => x.k === k && open(x)) && fact().s[i].r[j].level === 4
+      }).length,
+      box = $('mine')
+    box.replaceChildren()
+    if (!n) return
+    const undo = el('button', 'tab', 'Undo all')
+    undo.type = 'button'
+    undo.onclick = () => {
+      doubts.clear()
+      rethink()
+      $('more').focus({ preventScroll: true })
+    }
+    const was = works(fact()),
+      now = works(frame())
+    box.append(
+      `Your view, with ${n} judgement call${n === 1 ? '' : 's'} changed: ${now} of ${fact().s.filter(s => !s.scene).length} promises work${was === now ? ', as before' : `, down from ${was}`}. Only you see this. `,
+      undo
+    )
   }
 
   function day() {
@@ -578,7 +648,8 @@ export const PAGE = () => {
       line('risk', 'Could go wrong:', r => r.risk) +
       line('gaps', 'Nobody is on:', r => (r.gap ? [r.gap] : []))
     showTab('care', nCare)
-    showTab('calls', calls(real))
+    showTab('calls', calls())
+    mine()
     $('more').hidden = !firstTab()
     $('stops')
       ?.querySelectorAll('button')

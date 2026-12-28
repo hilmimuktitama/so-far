@@ -245,6 +245,19 @@ a:hover {
 #drawer p:empty {
   display: none;
 }
+#mine {
+  margin: 0.6rem 0 0;
+  font-size: 0.88rem;
+}
+#mine:empty {
+  display: none;
+}
+.doubt {
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.doubted {
+  color: var(--stop);
+}
 #stops {
   display: flex;
   flex-wrap: wrap;

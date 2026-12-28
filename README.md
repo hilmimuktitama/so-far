@@ -61,7 +61,9 @@ AI agent ─> story.json ────┘    (progress)
 
 The AI writes the sentences, decides which tickets carry each promise, and judges which open problems stop one. It never states progress. From those decisions, plain JavaScript works out what is bold, red or amber on any day, checks quotes word for word, and makes sure that no ticket is left out in silence.
 
-**So the bold is only as good as the AI's judgement.** The page does not hide that. Under *More*, **Judgement calls** lists every open problem that the AI decided does not stop something bold. In the Kafka story there are 14. If you disagree with one, that part does not work yet.
+**So the bold is only as good as the AI's judgement.** The page does not hide that. Under *More*, **Judgement calls** lists every open problem that the AI decided does not stop something bold. In the Kafka story there are 14. If you disagree with one, press **What if it does?** and code works the paragraph out again in your view.
+
+**Words change too, not only their weight.** Until a promise holds, its sentence says so: "Guests cannot check out with an express wallet yet." The comparison with a plain AI summary showed why. All three of so-far's misses came from sentences written as if they were already true, with only the weight to say otherwise.
 
 ## What is tested, and what is not
 

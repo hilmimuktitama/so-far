@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Script } from 'node:vm'
 import { join } from 'node:path'
-import { open, page as fullPage } from '../skills/so-far/scripts/lens.mjs'
+import { brief, check, open, page as fullPage } from '../skills/so-far/scripts/lens.mjs'
 import { data, page as paragraphPage } from '../skills/so-far/scripts/paragraph.mjs'
 import { openTaste } from '../skills/so-far/scripts/taste.mjs'
 import { POLICY, seal } from '../skills/so-far/scripts/wild.mjs'
@@ -121,4 +121,32 @@ test('wild SHELL single-pass splice protects markers and literal POLICY in story
   assert.ok(sealed.includes('PLAIN.lastIndexOf(MARKS[1])'))
   assert.ok(sealed.includes("typeof data.place === 'string'"))
   assert.ok(sealed.includes('JSON.stringify(JSON.parse(raw))'))
+})
+
+test('a promise says in words that it does not hold yet, until it does', () => {
+  const at = join(root, 'examples/checkout'),
+    { list, story, day } = open(join(at, 'tickets.json'), join(at, 'story.json')),
+    said = brief(story, list, day).paragraph
+  assert.ok(said.includes('Guests cannot check out with an express wallet yet.'))
+  assert.ok(!said.includes('Guests can check out with an express wallet'))
+  assert.ok(said.includes('**Now the shop saves cards after the first purchase, so repeat orders take one tap.**'))
+  const older = structuredClone(story)
+  for (const s of older.sentences) delete s.yet
+  assert.ok(brief(older, list, day).paragraph.includes('Guests can check out with an express wallet'))
+  const wrong = yet => {
+    const s = structuredClone(story)
+    s.sentences[1].yet = yet
+    return check(s, list).filter(x => x.includes('"yet"')).length
+  }
+  assert.deepEqual([undefined, story.sentences[1].text, ' ', 'Out in 2027.'].map(wrong), [0, 1, 1, 1])
+})
+
+test('the page can take back a judgement call, and names the problem that would stop the promise', () => {
+  const at = join(root, 'examples/checkout'),
+    { list, story, day } = open(join(at, 'tickets.json'), join(at, 'story.json')),
+    [problem] = data(story, list, day).s[1].r[0].problems
+  assert.equal(problem.k, 'SHOP-18')
+  assert.equal(problem.risk, 'a deleted card can briefly reappear after refresh')
+  const html = paragraphPage(story, list, day)
+  assert.ok(html.includes('What if it does?') && html.includes('id="mine"'))
 })

@@ -99,6 +99,7 @@
   },
   {
    "text": "With this project, Kafka keeps that second cluster up to date itself.",
+   "yet": "This project is about Kafka keeping that second cluster up to date itself, which it cannot do yet.",
    "because": [
     {
      "text": "one command sets the copy up",
@@ -151,6 +152,7 @@
   },
   {
    "text": "If the first cluster fails, applications switch to the second and continue from where they stopped.",
+   "yet": "If the first cluster fails, applications cannot yet switch to the second and continue from where they stopped.",
    "because": [
     {
      "text": "consumers continue from where they were",
@@ -182,6 +184,7 @@
   },
   {
    "text": "Operators can see how far behind the copy is.",
+   "yet": "Operators cannot yet see everything about how far behind the copy is.",
    "because": [
     {
      "text": "every mirror and how far behind it is can be listed",
@@ -214,6 +217,7 @@
   },
   {
    "text": "They can also pause it, resume it or change its settings without a restart.",
+   "yet": "They also cannot yet pause it, resume it and change its settings, all without a restart.",
    "because": [
     {
      "text": "a topic can be started, paused, resumed and stopped",
@@ -270,6 +274,7 @@
   },
   {
    "text": "Copying is limited so that it doesn't slow normal traffic, and only people with permission can change it.",
+   "yet": "Copying is not yet fully limited and locked down in the way the design asks.",
    "because": [
     {
      "text": "it stays off until someone turns it on",
@@ -324,6 +329,7 @@
   },
   {
    "text": "It is documented, stable and supported for production use.",
+   "yet": "It is not yet documented, stable and supported for production use.",
    "because": [
     {
      "text": "anyone can try it",

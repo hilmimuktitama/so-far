@@ -5,7 +5,7 @@ import { over, progress, stateOn } from './progress.mjs'
 import { escRe } from './util.mjs'
 
 const STORY_KEYS = ['title', 'closes', 'release', 'promises', 'design', 'sentences', 'gone', 'aside']
-const SENTENCE_KEYS = ['text', 'scene', 'was', 'because']
+const SENTENCE_KEYS = ['text', 'yet', 'scene', 'was', 'because']
 const REASON_KEYS = [
   'text',
   'more',
@@ -238,6 +238,12 @@ export function check(story, list, before, headings = []) {
       if (!SENTENCE_KEYS.includes(k)) out.push(`"${s.text ?? ''}": "${k}" is not something the agent may decide.`)
     if (s.was !== undefined && !Array.isArray(s.was))
       out.push(`"${s.text ?? ''}": "was" must be a list of earlier wordings.`)
+    if (s.yet !== undefined) {
+      if (typeof s.yet !== 'string' || !s.yet.trim() || s.yet === s.text || s.scene)
+        out.push(`"${s.text ?? ''}": "yet" says in other words that this promise does not hold yet.`)
+      else if (/\d/.test(s.yet))
+        out.push(`"${s.text ?? ''}": "yet" stays on the page until the promise holds, so leave out dates and numbers.`)
+    }
     if (s.scene) {
       if (typeof s.text !== 'string' || !s.text.trim() || s.because)
         out.push(

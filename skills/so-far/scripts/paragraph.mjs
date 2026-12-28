@@ -23,6 +23,7 @@ const HTML = title => `<main id="read">
     <p id="key"></p>
     <button id="more" class="tab" type="button" aria-controls="drawer" aria-expanded="false">More</button>
   </div>
+  <p id="mine"></p>
   <div id="drawer" hidden>
     <div id="nav">
       <div id="bar"></div>

@@ -33,14 +33,16 @@ export function brief(story, list, day, before) {
         const gap = r.missing || p.word === 'no ticket yet' ? (r.gap ?? r.text) : null
         return { text: r.text, ...p, stuck, broke, risk, gap }
       })
-      return { text: stop(s.text), scene: false, level: Math.min(...reasons.map(r => r.level)), reasons }
+      const level = Math.min(...reasons.map(r => r.level))
+      // Until a promise holds, say so in words. A bold weight can get lost on the way to a reader, and words do not.
+      return { text: stop(s.text), scene: false, level, reasons, says: stop(level < 4 ? (s.yet ?? s.text) : s.text) }
     })
     const real = sentences.filter(s => !s.scene),
       reasons = real.flatMap(s => s.reasons)
     return {
       day: d,
       sentences,
-      paragraph: sentences.map(s => (s.scene ? `*${s.text}*` : s.level === 4 ? `**${s.text}**` : s.text)).join(' '),
+      paragraph: sentences.map(s => (s.scene ? `*${s.text}*` : s.level === 4 ? `**${s.text}**` : s.says)).join(' '),
       usable: real.filter(s => s.level === 4).length,
       total: real.length,
       attention: {

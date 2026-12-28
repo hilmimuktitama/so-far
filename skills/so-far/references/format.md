@@ -140,6 +140,7 @@ Or write it yourself, word for word. If there is no such document, leave the fil
     { "text": "Returning customers had to enter their card for every order.", "scene": true },
     {
       "text": "Now the shop saves the card, so a repeat order takes one tap.",
+      "yet": "The shop cannot save cards yet, so a repeat order still needs the card.",
       "was": [{ "text": "Now the shop saves every card, so any order takes one tap.", "until": "2026-02-03", "why": "Guests were moved to a later project." }],
       "because": [
         {
@@ -172,6 +173,7 @@ Leave out any field you do not need.
 | `promises` | Every promise the project made, and the `text` of the reason that carries it. Several can share one reason. Third, the ticket in its `makes` that delivers it, or a list of them. Leave it out if no ticket does. `check` refuses a promise that no reason carries |
 | `design` | Every heading in `design.md`, with the promise it makes, or `not: ` and why it promises nothing. A top-level document title takes `not: document title`. A heading also speaks for the headings below it, so use `not:` high up only if nothing below promises anything (or map each child heading directly) |
 | `text` | One sentence of the paragraph, with its punctuation. In a reason, a short phrase that also makes sense alone |
+| `yet` | What the page and the brief say in place of `text` until the promise holds. No dates or numbers |
 | `scene` | `true` for a sentence that only sets the scene. It has no reasons. At most 2 |
 | `more` | The next thing a curious colleague would ask, in one sentence of at most 30 words. Read when the sentence is opened |
 | `counts` | What someone would see if the reason were true |

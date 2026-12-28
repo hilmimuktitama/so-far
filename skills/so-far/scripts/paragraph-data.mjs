@@ -89,6 +89,7 @@ export function data(S, L, today) {
     }),
     s: S.sentences.map(s => ({
       t: s.text,
+      yet: s.yet,
       was: s.was ?? [],
       r: (s.because ?? []).map(r => ({
         t: r.text,
@@ -98,7 +99,10 @@ export function data(S, L, today) {
         quotes: r.quotes ?? [],
         makes: (r.makes ?? []).map(link),
         ground: (r.groundwork ?? []).map(link),
-        problems: [...(r.breaks ?? []), ...(r.trouble ?? [])].map(link)
+        problems: [...(r.breaks ?? []), ...(r.trouble ?? [])].map(k => ({
+          ...link(k),
+          risk: r.risk?.find(([x]) => x === k)?.[1]
+        }))
       }))
     })),
     gone: S.gone ?? [],
