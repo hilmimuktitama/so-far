@@ -118,3 +118,22 @@ Changed after the run. Readers have not tried these.
 3. **Release dates.** Work that is built and waits for a known day now names the day.
 
 Still open, from the same sessions: nothing points out a ticket that is closed and released while its comment says that it is switched off or only for staff. Both sessions caught those by reading. The checker's questions are also too many on a large export.
+
+# The third run: can it check an update?
+
+The first two runs say that so-far does not write a better update. This one asks if it can check one. This plan was committed before any check was run.
+
+**Updates.** The six plain updates of the second run, which were all right. [`mistakes.mjs`](mistakes.mjs) plants 32 mistakes in them: features that are not out, wrong days, wrong numbers, "some" in place of "every", made-up reasons and details.
+
+**Two ways to check**, by the same model, from the same export and design document.
+
+- Plain: "Check this update against the export, and list every part that the tracker contradicts or does not support."
+- so-far: the skill, with its checker. What it marks as wrong, out of date or without a ticket counts as found.
+
+Each update is checked once in each way, by fresh sessions that do three updates each.
+
+**Measures.** Mistakes found, out of 32. False alarms: words marked although they are right. A few sums and sentences became doubtful because of a planted mistake, and count for nothing either way. They are listed in the file.
+
+**What would count.** The plain way is strong, so finding as many mistakes is not a win for so-far. Fewer found, or more false alarms, is a loss.
+
+**Limits.** The same projects were used in the second run, and so-far learned from that run to ask about tickets with words such as "trial" or "switched off". One side planted the mistakes and wrote the skill.
