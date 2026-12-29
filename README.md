@@ -14,11 +14,11 @@ https://github.com/user-attachments/assets/ad90fead-26f3-4594-aacc-8e1d42d4c744
 
 Apache Kafka added a way to change the controllers of a running cluster, tracked in [KAFKA-14094](https://issues.apache.org/jira/browse/KAFKA-14094). Its epic closed on 15 August 2024. On that day so-far shows nothing in bold, because none of it was released yet.
 
-| [15 August 2024: closed, and 0 of 6 usable](https://hilmimuktitama.github.io/demos/so-far/kafka.html#2024-08-15) | [12 November 2024: first release, 3 of 6](https://hilmimuktitama.github.io/demos/so-far/kafka.html#2024-11-12) |
+| [15 August 2024: closed, and 0 of 6 usable](https://muktitama.com/demos/so-far/kafka.html#2024-08-15) | [12 November 2024: first release, 3 of 6](https://muktitama.com/demos/so-far/kafka.html#2024-11-12) |
 |---|---|
 | ![Six light sentences on 15 August 2024](docs/example-finished-closed.png) | ![Three bold and three light sentences on 12 November 2024](docs/example-finished-mixed.png) |
 
-**[Open it live](https://hilmimuktitama.github.io/demos/so-far/kafka.html)**, click a sentence, and follow it down to its public tickets. An AI wrote this story from 95 tickets. No Kafka maintainer reviewed it, and this project is not affiliated with or endorsed by The Apache Software Foundation. See [where the examples come from](examples/NOTICE.md).
+**[Open it live](https://muktitama.com/demos/so-far/kafka.html)**, click a sentence, and follow it down to its public tickets. An AI wrote this story from 95 tickets. No Kafka maintainer reviewed it, and this project is not affiliated with or endorsed by The Apache Software Foundation. See [where the examples come from](examples/NOTICE.md).
 
 > [!IMPORTANT]
 > **It helps you understand a project. It does not prove that anything is finished.** AI can make mistakes when it reads tickets, and every page says so at the top.
@@ -67,7 +67,7 @@ The AI writes the sentences, decides which tickets carry each promise, and judge
 
 ## Check an update you already have
 
-Paste a status update or an AI summary, and ask: **"Is this update right? Use so-far to check it against this epic."** You get the same text back, with each claim marked: it matches the tickets, it does not, it was right when it was written, or no ticket is behind it. Touch one to see the tickets and quotes. It also lists what the project promised and the update leaves out. [Try it on an invented shop](https://hilmimuktitama.github.io/demos/so-far/update.html).
+Paste a status update or an AI summary, and ask: **"Is this update right? Use so-far to check it against this epic."** You get the same text back, with each claim marked: it matches the tickets, it does not, it was right when it was written, or no ticket is behind it. Touch one to see the tickets and quotes. It also lists what the project promised and the update leaves out. [Try it on an invented shop](https://muktitama.com/demos/so-far/update.html).
 
 The AI finds the claims and the tickets. It cannot write that a claim is right: code compares days, states and counts with the rules above. Only for other details, such as a cause or a limit, does the AI judge if a quote says the same, and the page says so.
 
@@ -76,7 +76,7 @@ The AI finds the claims and the tickets. It cannot write that a claim is right: 
 | | |
 |---|---|
 | The rules and the checker | Automated tests on Node 20, 22 and 24 |
-| Does the AI finish the job? | In [240 runs](https://hilmimuktitama.github.io/work/so-far/#one-prompt-benchmark) on invented projects, no bold sentence rested on a ticket without a release |
+| Does the AI finish the job? | In [240 runs](https://muktitama.com/work/so-far/#one-prompt-benchmark) on invented projects, no bold sentence rested on a ticket without a release |
 | Is it better than asking an AI for a plain summary? | [No](eval/README.md), if you only want one accurate update. In two runs a plain prompt got 176 of 176 answers right, and so-far 167. so-far adds the tickets behind each sentence, the history and the judgement calls |
 | Does it find mistakes in someone else's update? | [Yes](eval/README.md#the-third-run-can-it-check-an-update), all 32 that we planted in six updates, with no false alarm. A plain prompt found them too, without showing its work in the text |
 | Weaker models, several hundred tickets, updates over weeks | Not tested against a plain summary |
@@ -115,7 +115,7 @@ Taste decides how a sentence looks, never whether it is true. Tracking staging-o
 
 ## Try it
 
-**Live interactive demos:** [Apache Kafka](https://hilmimuktitama.github.io/demos/so-far/kafka.html), and one invented shop in four looks: [Plain](https://hilmimuktitama.github.io/demos/so-far/checkout.html) · [Kana](https://hilmimuktitama.github.io/demos/so-far/kana.html) · [Balloons](https://hilmimuktitama.github.io/demos/so-far/balloons.html) · [City](https://hilmimuktitama.github.io/demos/so-far/city.html)
+**Live interactive demos:** [Apache Kafka](https://muktitama.com/demos/so-far/kafka.html), and one invented shop in four looks: [Plain](https://muktitama.com/demos/so-far/checkout.html) · [Kana](https://muktitama.com/demos/so-far/kana.html) · [Balloons](https://muktitama.com/demos/so-far/balloons.html) · [City](https://muktitama.com/demos/so-far/city.html)
 
 Or build one locally:
 
@@ -146,7 +146,7 @@ npm run verify
 
 ## Read next
 
-- [Why I built so-far](https://hilmimuktitama.github.io/articles/why-i-built-so-far/): the full story and what is still unproven
+- [Why I built so-far](https://muktitama.com/articles/why-i-built-so-far/): the full story and what is still unproven
 - [skills/so-far/SKILL.md](skills/so-far/SKILL.md): what the AI follows
 - [AGENTS.md](AGENTS.md): the idea and rules for this repository
 
