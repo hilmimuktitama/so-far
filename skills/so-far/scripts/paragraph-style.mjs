@@ -18,16 +18,8 @@ main {
   margin: 0 auto;
   padding: clamp(3.5rem, 18vh, 10rem) 1.25rem 4rem;
 }
-#top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.4rem 1rem;
-  flex-wrap: wrap;
-  margin: 0 0 1.6rem;
-}
 #note {
-  margin: 0;
+  margin: 0 0 1.6rem;
   font-size: 0.75rem;
   opacity: var(--note);
 }
@@ -84,11 +76,13 @@ em {
 .ask.care {
   color: var(--care);
 }
-.ask.stop {
-  text-decoration: underline dashed 1px color-mix(in srgb, currentColor 45%, transparent);
-}
-.ask.care {
-  text-decoration: underline dotted 1px color-mix(in srgb, currentColor 45%, transparent);
+@media (prefers-contrast: more), (forced-colors: active) {
+  .ask.stop {
+    text-decoration: underline dashed 1px;
+  }
+  .ask.care {
+    text-decoration: underline dotted 1px;
+  }
 }
 .tag {
   font-weight: 500;

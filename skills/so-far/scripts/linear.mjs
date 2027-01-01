@@ -142,35 +142,26 @@ async function main([cmd, file, name]) {
     ', $filter:IssueFilter',
     { filter: team ? { team: { key: { eq: name } } } : { project: { id: { eq: found[0].id } } } }
   )
-  for (const i of issues) {
-    const seenH = new Set()
-    let hc = 0
-    for (let p = i.history?.pageInfo; p?.hasNextPage && p.endCursor && !seenH.has(p.endCursor) && hc < 50; hc++) {
-      seenH.add(p.endCursor)
-      const h = (
-        await ask(`query($id:String!,$after:String){ issue(id:$id){ history(first:50, after:$after){ ${H} } } }`, {
-          id: i.id,
-          after: p.endCursor
-        })
-      )?.issue?.history
-      if (!h) break
-      for (const x of h.nodes ?? []) i.history.nodes.push(x)
-      p = h.pageInfo
+  async function complete(issue, field, fields) {
+    const seen = new Set()
+    let page = issue[field]
+    while (Array.isArray(page?.nodes)) {
+      if (page.pageInfo?.hasNextPage === false) return
+      const after = page.pageInfo?.endCursor
+      if (!after || seen.has(after) || seen.size >= 50) break
+      seen.add(after)
+      const data = await ask(
+        `query($id:String!,$after:String){ issue(id:$id){ ${field}(first:50, after:$after){ ${fields} } } }`,
+        { id: issue.id, after }
+      )
+      page = data?.issue?.[field]
+      if (Array.isArray(page?.nodes)) issue[field].nodes.push(...page.nodes)
     }
-    const seenC = new Set()
-    let cc = 0
-    for (let p = i.comments?.pageInfo; p?.hasNextPage && p.endCursor && !seenC.has(p.endCursor) && cc < 50; cc++) {
-      seenC.add(p.endCursor)
-      const c = (
-        await ask(`query($id:String!,$after:String){ issue(id:$id){ comments(first:50, after:$after){ ${C} } } }`, {
-          id: i.id,
-          after: p.endCursor
-        })
-      )?.issue?.comments
-      if (!c) break
-      for (const x of c.nodes ?? []) i.comments.nodes.push(x)
-      p = c.pageInfo
-    }
+    console.error(`Warning: Linear ${issue.identifier || issue.id} ${field} may be incomplete.`)
+  }
+  for (const issue of issues) {
+    await complete(issue, 'history', H)
+    await complete(issue, 'comments', C)
   }
   const tickets = fromLinear(issues)
   const p = team

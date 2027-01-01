@@ -1,0 +1,48 @@
+{
+  "collected": "2022-10-30",
+  "tickets": [
+    {
+      "key": "2022-06-13",
+      "url": "https://www.nps.gov/yell/planyourvisit/flood-recovery.htm",
+      "title": "South loop visitor access",
+      "text": "",
+      "history": [
+        ["2022-06-13", "todo"],
+        ["2022-06-22", "done"]
+      ],
+      "shipped": "2022-06-22"
+    },
+    {
+      "key": "2022-06-21",
+      "url": "https://www.nps.gov/yell/planyourvisit/flood-recovery.htm",
+      "title": "Northeast Entrance Road",
+      "text": "",
+      "history": [
+        ["2022-06-13", "todo"],
+        ["2022-06-21", "doing"],
+        ["2022-10-15", "done"]
+      ],
+      "shipped": "2022-10-15"
+    },
+    {
+      "key": "2022-06-15",
+      "url": "https://www.nps.gov/yell/planyourvisit/flood-recovery.htm",
+      "title": "Temporary North Entrance Road",
+      "text": "",
+      "history": [
+        ["2022-06-13", "todo"],
+        ["2022-06-15", "doing"],
+        ["2022-10-30", "done"]
+      ],
+      "shipped": "2022-10-30"
+    },
+    {
+      "key": "2022-07-01",
+      "url": "https://www.nps.gov/yell/planyourvisit/flood-recovery.htm",
+      "title": "One-way access for park staff",
+      "text": "",
+      "history": [["2022-07-01", "done"]],
+      "status": "Staff only"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 // What the paragraph page needs to know on each day, worked out before the page is built.
 import { safeUrl } from './tickets.mjs'
-import { closed, over, progress, sentence, stateOn } from './progress.mjs'
+import { attention, closed, over, progress } from './progress.mjs'
 import { groupBy } from './util.mjs'
 
 export function data(S, L, today) {
@@ -11,31 +11,17 @@ export function data(S, L, today) {
     .sort()
   const asOf = today || every.at(-1) || new Date().toLocaleDateString('sv')
   const shut = closed(S, T, asOf),
-    P = (r, d) => progress(r, T, S.release ?? [], d),
+    since = new Map(),
     uniq = l => [...new Set(l)]
-  const since = (r, d) => {
-    let at = null
-    for (const x of every)
-      if (x <= d) {
-        if (P(r, x).level < 4) at = null
-        else at ??= x
-      }
-    return at
-  }
   // gap: the agent found that nobody is on it, or no ticket existed yet on that day.
   // tone: "stop" when something blocks it or breaks it, "care" when something could go wrong. Worked out here from open tickets, never stated by the agent.
   const reason = (r, d) => {
-    const { level, word, trouble, broken } = P(r, d),
-      live = k => Object.hasOwn(T, k) && stateOn(T[k], d) && !over(T[k], d),
-      riskMap = new Map(r.risk ?? [])
-    const stuck = uniq((r.stuck ?? []).filter(([k]) => live(k)).map(([, name]) => name)),
-      broke = uniq((r.breaks ?? []).filter(live).map(k => riskMap.get(k) ?? (T[k].title || k))),
-      risk = uniq(
-        (r.risk ?? [])
-          .filter(([k]) => r.trouble?.includes(k) && !r.breaks?.includes(k) && live(k))
-          .map(([, name]) => name)
-      )
-    const named = new Set([...(r.breaks ?? []), ...(r.risk ?? []).map(([k]) => k)].filter(live))
+    const { level, word, trouble, broken, done, of } = progress(r, T, S.release ?? [], d),
+      { stuck, broke, risk, gap } = attention(r, T, d, word)
+    if (level < 4) since.delete(r)
+    else if (!since.has(r)) since.set(r, d)
+    const live = k => Object.hasOwn(T, k) && !over(T[k], d)
+    const named = new Set([...(r.breaks ?? []), ...(r.risk ?? []).map(([k]) => k)])
     const other = (r.trouble ?? []).filter(k => live(k) && !named.has(k)).length
     return {
       level,
@@ -45,25 +31,28 @@ export function data(S, L, today) {
       risk,
       other,
       tone: stuck.length || broke.length ? 'stop' : risk.length ? 'care' : '',
-      ...(level === 4 && { since: since(r, d) }),
-      gap: r.missing || word === 'no ticket yet' ? (r.gap ?? r.text) : null,
-      known: !!(trouble || broken || (r.limit && level === 4))
+      ...(level === 4 && { since: since.get(r) }),
+      gap,
+      known: !!(trouble || broken || (r.limit && level === 4)),
+      done,
+      of
     }
   }
-  const look = d =>
-    S.sentences.map(s =>
-      s.scene ? { scene: true } : { level: sentence(s, T, S.release ?? [], d), r: s.because.map(r => reason(r, d)) }
-    )
-  const days = [
-    ...new Set([
-      every[0],
-      ...every.filter((d, i) => i && JSON.stringify(look(d)) !== JSON.stringify(look(every[i - 1]))),
-      shut,
-      asOf
-    ])
-  ]
-    .filter(Boolean)
-    .sort()
+  const frames = []
+  let previous
+  // The closure date is already in the ticket history.
+  if (every.at(-1) !== asOf) every.push(asOf)
+  for (const d of every) {
+    const s = S.sentences.map(sentence => {
+      if (sentence.scene) return { scene: true }
+      const r = sentence.because.map(r => reason(r, d))
+      return { level: Math.min(...r.map(reason => reason.level)), r }
+    })
+    // Counts belong on retained days, but a count change alone does not create a frame.
+    const look = JSON.stringify(s, (key, value) => (key === 'done' || key === 'of' ? undefined : value))
+    if (look !== previous || d === shut || d === asOf) frames.push({ d, s })
+    previous = look
+  }
   const link = k => ({
     k,
     t: T[k].title,
@@ -72,21 +61,10 @@ export function data(S, L, today) {
     shipped: T[k].shipped,
     unreleased: T[k].unreleased
   })
-  // How much is finished underneath. Not part of what decides the days, or every closed ticket would become one.
-  const count = d =>
-    S.sentences.map(s =>
-      (s.because ?? []).map(r => {
-        const { done, of } = P(r, d)
-        return { done, of }
-      })
-    )
   return {
     title: S.title,
     shut,
-    frames: days.map(d => {
-      const n = count(d)
-      return { d, s: look(d).map((s, i) => (s.scene ? s : { ...s, r: s.r.map((r, j) => ({ ...r, ...n[i][j] })) })) }
-    }),
+    frames,
     s: S.sentences.map(s => ({
       t: s.text,
       yet: s.yet,

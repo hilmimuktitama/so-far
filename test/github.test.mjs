@@ -351,14 +351,18 @@ test('lens: paragraph subcommand and finish <folder> write paragraph.html', t =>
   t.after(() => rmSync(dir, { recursive: true }))
   const lens = join(root, 'skills/so-far/scripts/lens.mjs')
   const out = join(dir, 'built.html')
-  const p = spawnSync(
-    process.execPath,
-    [lens, 'paragraph', join(root, 'examples/finished/tickets.json'), join(root, 'examples/finished/story.json'), out],
-    { cwd: dir, encoding: 'utf8' }
-  )
+  const args = [join(root, 'examples/finished/tickets.json'), join(root, 'examples/finished/story.json'), out]
+  const run = command => spawnSync(process.execPath, [...command, ...args], { cwd: dir, encoding: 'utf8' })
+  const p = run([lens, 'paragraph'])
   assert.equal(p.status, 0, p.stderr)
   assert.equal(p.stdout.trim(), out)
   assert.ok(existsSync(out))
+  const html = readFileSync(out, 'utf8')
+  rmSync(out)
+  const standalone = run([join(root, 'skills/so-far/scripts/paragraph.mjs')])
+  assert.equal(standalone.status, 0, standalone.stderr)
+  assert.equal(standalone.stdout, p.stdout)
+  assert.equal(readFileSync(out, 'utf8'), html)
   const folder = join(dir, 'story')
   cpSync(join(root, 'examples/finished'), folder, { recursive: true })
   const f = spawnSync(process.execPath, [lens, 'finish', folder], { cwd: dir, encoding: 'utf8' })

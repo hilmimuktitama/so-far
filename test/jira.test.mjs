@@ -427,3 +427,43 @@ test('P3: Linear CLI avoids fetching project descriptions, disambiguates duplica
   assert.match(failed.stderr, /Project unavailable/)
   assert.equal(readFileSync(file, 'utf8'), 'previous export')
 })
+
+test('Linear follows independent nested cursors and warns when history repeats a cursor', t => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'linear-pages-')))
+  t.after(() => rmSync(dir, { recursive: true }))
+  const mock = join(dir, 'fetch.mjs')
+  writeFileSync(
+    mock,
+    `
+    const page = (nodes, endCursor = null) => ({ nodes, pageInfo: { hasNextPage: !!endCursor, endCursor } })
+    const issue = {
+      id: 'i', identifier: 'ENG-1', title: 'Search', createdAt: '2026-01-01',
+      state: { name: 'Started', type: 'started' }, history: page([], 'same'), comments: page([], 'same')
+    }
+    globalThis.fetch = async (_, opts) => {
+      const { query, variables } = JSON.parse(opts.body)
+      if (query.includes('issue(id:')) {
+        const history = query.includes('history(')
+        console.log(history ? 'history' : 'comments', variables.after)
+        return Response.json({ data: { issue: history
+          ? { history: page([{ createdAt: '2026-01-02', toState: issue.state }], 'same') }
+          : { comments: page([{ body: 'Second page' }]) }
+        } })
+      }
+      return Response.json({ data: { teams: page([{ key: 'ENG' }]), projects: page([]), issues: page([issue]) } })
+    }
+  `
+  )
+  const result = spawnSync(
+    process.execPath,
+    ['--import', mock, join(root, 'skills/so-far/scripts/linear.mjs'), 'get', 'auto', 'ENG'],
+    { cwd: dir, encoding: 'utf8', env: { ...process.env, LINEAR_API_KEY: 'test-key' } }
+  )
+  assert.equal(result.status, 0, result.stderr)
+  assert.deepEqual(result.stdout.match(/(?:history|comments) same/g), ['history same', 'comments same'])
+  assert.match(result.stderr, /ENG-1 history.*incomplete/)
+  assert.doesNotMatch(result.stderr, /comments/)
+  const [ticket] = JSON.parse(readFileSync(join(dir, 'tickets.json'), 'utf8')).tickets
+  assert.equal(ticket.text, 'Second page')
+  assert.ok(ticket.history.some(([day]) => day === '2026-01-02'))
+})

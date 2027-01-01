@@ -1,0 +1,39 @@
+{
+  "title": "Walking two stretches of the England Coast Path",
+  "promises": [
+    [
+      "Walkers now have that right along the coast from Hunstanton to Sutton Bridge.",
+      "access rights cover the Hunstanton stretch",
+      "HSB"
+    ],
+    ["The same right extends from Cremyll to Kingswear in Devon.", "access rights cover the Devon stretch", "CKW"]
+  ],
+  "sentences": [
+    {
+      "scene": true,
+      "text": "On the England Coast Path, approving a route comes before giving walkers the right to use it."
+    },
+    {
+      "text": "Walkers now have that right along the coast from Hunstanton to Sutton Bridge.",
+      "yet": "Those rights have yet to take effect between Hunstanton and Sutton Bridge.",
+      "because": [
+        {
+          "text": "access rights cover the Hunstanton stretch",
+          "counts": "The coastal access order takes effect along the whole stretch.",
+          "makes": ["HSB"]
+        }
+      ]
+    },
+    {
+      "text": "The same right extends from Cremyll to Kingswear in Devon.",
+      "yet": "In Devon, the new rights do not yet cover the stretch from Cremyll to Kingswear.",
+      "because": [
+        {
+          "text": "access rights cover the Devon stretch",
+          "counts": "The order takes effect for the whole stretch, including its last approved section.",
+          "makes": ["CKW"]
+        }
+      ]
+    }
+  ]
+}

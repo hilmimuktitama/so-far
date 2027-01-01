@@ -1,0 +1,59 @@
+{
+  "title": "Can beavers help protect Lydbrook from flooding?",
+  "promises": [
+    [
+      "A pair of beavers now lives in an enclosure on Greathough Brook.",
+      "the pair has arrived",
+      "beavers-arrive-in-the-forest-of-dean"
+    ],
+    [
+      "Their dams are already holding water back.",
+      "the dams retain water",
+      "forest-of-dean-beavers-build-their-first-dams"
+    ],
+    [
+      "The trial shows that the dams reduce flood risk in Lydbrook.",
+      "flood risk falls downstream",
+      "environment-secretary-backs-release-of-beavers-in-forest-of-dean"
+    ]
+  ],
+  "sentences": [
+    {
+      "scene": true,
+      "text": "In the Forest of Dean, a trial set out to see whether beavers could slow the water flowing towards Lydbrook."
+    },
+    {
+      "text": "A pair of beavers now lives in an enclosure on Greathough Brook.",
+      "yet": "The beavers have yet to arrive at the enclosure on Greathough Brook.",
+      "because": [
+        {
+          "text": "the pair has arrived",
+          "counts": "Two beavers are released into the enclosure.",
+          "makes": ["beavers-arrive-in-the-forest-of-dean"]
+        }
+      ]
+    },
+    {
+      "text": "Their dams are already holding water back.",
+      "yet": "The trial has yet to document water collecting behind their dams.",
+      "because": [
+        {
+          "text": "the dams retain water",
+          "counts": "Observations show water collecting upstream of dams built by the beavers.",
+          "makes": ["forest-of-dean-beavers-build-their-first-dams"]
+        }
+      ]
+    },
+    {
+      "text": "The trial shows that the dams reduce flood risk in Lydbrook.",
+      "yet": "Whether that protects Lydbrook from flooding remains an open question.",
+      "because": [
+        {
+          "text": "flood risk falls downstream",
+          "counts": "Evidence links the dams to lower flood risk at Lydbrook itself. Water held in the enclosure alone cannot establish that.",
+          "makes": ["environment-secretary-backs-release-of-beavers-in-forest-of-dean"]
+        }
+      ]
+    }
+  ]
+}

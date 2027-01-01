@@ -32,6 +32,24 @@ test('generated pages have valid JS syntax, CSP, print CSS, and ARIA scaffolding
   assert.ok(wild.includes('Effects off') && wild.includes('AI can make mistakes.'))
 })
 
+test('full story shows a live wallet failure as a blocker with evidence only once reported', () => {
+  const { list, story } = open(join(root, 'examples/checkout/tickets.json'), join(root, 'examples/checkout/story.json'))
+  const { byId } = mockPage(fullPage(story, list, '2026-03-02'))
+  const box = byId.get('story')
+  const wallet = box.children
+    .flatMap(p => p.children)
+    .find(e => e.textContent === 'express wallet completes guest orders')
+  wallet.onclick()
+  const detail = () => box.children.find(e => e.tagName === 'BLOCKQUOTE').textContent
+  assert.match(detail(), /Blocked by: express wallet payments fail after the address step/)
+  assert.doesNotMatch(detail(), /Could go wrong:/)
+  assert.match(detail(), /“every express wallet payment fails after the address step” SHOP-21/)
+  const slider = byId.get('day')
+  slider.value--
+  slider.oninput()
+  assert.doesNotMatch(detail(), /Blocked by:|Could go wrong:|SHOP-21/)
+})
+
 test('data() surfaces breaks fallback, non-double-counted other problems, and Kafka milestones', () => {
   const L = [
     {
@@ -171,14 +189,13 @@ test('the reply names a promise that was given up, and the day a built one is pl
     headings = ['Pay', 'Invoice', 'Trips'].map(name => ({ name, under: [] }))
   assert.deepEqual(check(story, list, undefined, headings), [])
   const said = formatBrief(brief(story, list, '2026-02-01'))
-  assert.match(said, /Built, not out yet — an invoice \(planned for 1 March 2026\)\./)
+  assert.match(said, /Finished, outcome pending — an invoice \(planned for 1 March 2026\)\./)
   assert.match(said, /Given up — Sign a trip form \(The city wants paper\)\./)
   const later = formatBrief(brief(story, list, '2026-02-02', { story, list, day: '2026-02-01' }))
-  assert.ok(!later.includes('Given up') && later.includes('No change in availability'))
+  assert.ok(!later.includes('Given up') && later.includes('No change in outcomes'))
 })
 
-
-test('P2: top row shows the note first and the title/as-of line outside the hidden drawer', () => {
+test('the warning precedes one story, with project and date under More', () => {
   const { list, story, day } = open(
     join(root, 'examples/checkout/tickets.json'),
     join(root, 'examples/checkout/story.json')
@@ -187,8 +204,9 @@ test('P2: top row shows the note first and the title/as-of line outside the hidd
   const note = html.indexOf('<p id="note">AI can make mistakes.</p>')
   const meta = html.indexOf('<span id="meta-line">')
   const drawer = html.indexOf('<div id="drawer" hidden>')
-  assert.ok(note >= 0 && meta > note && drawer > meta, 'meta-line sits in the top row before the drawer')
-  assert.ok(html.includes('<div id="top">'))
+  const paragraph = html.indexOf('<div id="p"></div>')
+  assert.ok(note >= 0 && note < paragraph && paragraph < drawer && drawer < meta)
+  assert.equal(html.match(/id="p"/g).length, 1)
 })
 
 test('P2: print CSS keeps blockers and given-up promises, and stop/care differ beyond color', () => {
@@ -201,6 +219,7 @@ test('P2: print CSS keeps blockers and given-up promises, and stop/care differ b
   assert.ok(print.includes('#p-care') && print.includes('#p-gone'))
   assert.ok(!/#more,\s*#bar,\s*#p-care/.test(print), 'print hide list must not include #p-care')
   assert.ok(!/,\s*#p-gone,/.test(print), 'print hide list must not include #p-gone')
+  assert.match(html, /@media \(prefers-contrast: more\), \(forced-colors: active\)\s*\{\s*\.ask\.stop/)
   assert.match(html, /\.ask\.stop\s*\{[^}]*underline dashed/)
   assert.match(html, /\.ask\.care\s*\{[^}]*underline dotted/)
   assert.match(html, /#p-care,\s*#p-gone\s*\{[^}]*display:\s*block\s*!important/)
@@ -248,9 +267,10 @@ function mockPage(html, { canvasContext = null } = {}) {
           const on = force === undefined ? !list().includes(c) : force
           if (on) {
             if (!list().includes(c)) self.className = [...list(), c].join(' ')
-          } else self.className = list()
-            .filter(x => x !== c)
-            .join(' ')
+          } else
+            self.className = list()
+              .filter(x => x !== c)
+              .join(' ')
           return on
         }
       }
@@ -393,7 +413,7 @@ function mockPage(html, { canvasContext = null } = {}) {
   return { document, byId, El }
 }
 
-test('P2: page runtime renders as-of, aria labels, click hint, and survives a null canvas context', async () => {
+test('page runtime keeps the key short, labels sentences and handles a null canvas context', async () => {
   const { list, story, day } = open(
     join(root, 'examples/checkout/tickets.json'),
     join(root, 'examples/checkout/story.json')
@@ -404,12 +424,12 @@ test('P2: page runtime renders as-of, aria labels, click hint, and survives a nu
   assert.ok(spans.length > 0)
   for (const s of spans) {
     const label = s.getAttribute('aria-label') ?? ''
-    assert.match(label, /\((?:works today|not usable yet)(?:, stopped|, has a risk)?\)$/)
+    assert.match(label, /\((?:in place|not yet in place)(?:, stopped|, has a risk)?\)$/)
     assert.ok(label.includes(s.textContent))
   }
-  assert.ok(spans.some(s => s.getAttribute('aria-label').includes('works today')))
-  assert.ok(spans.some(s => s.getAttribute('aria-label').includes('not usable yet')))
-  assert.ok(byId.get('key').textContent.includes('Click any sentence for why.'))
+  assert.ok(spans.some(s => s.getAttribute('aria-label').includes('(in place')))
+  assert.ok(spans.some(s => s.getAttribute('aria-label').includes('not yet in place')))
+  assert.doesNotMatch(byId.get('key').textContent, /Click any sentence/)
   await new Promise(r => setTimeout(r, 0))
   assert.equal(document.documentElement.style['--font'], undefined, 'null canvas context does not overwrite the font')
 })
@@ -591,4 +611,36 @@ test('P0: stuck-only and quote-only tickets carry metadata for the page and full
   const html = fullPage(S, L, '2026-01-15')
   assert.ok(html.includes('ST-1'))
   assert.ok(html.includes('Waiting on design'))
+})
+
+test('frames skip count changes, keep closure counts and restart since after a break', () => {
+  const days = Array.from({ length: 6 }, (_, i) => `2026-01-0${i + 1}`)
+  const [start, count, closure, broken, fixed, today] = days
+  const story = {
+    closes: 'C',
+    sentences: [{ scene: true }, { because: [{ makes: ['A'], groundwork: ['B'], breaks: ['D'] }] }]
+  }
+  const tickets = [
+    { key: 'A', shipped: start, history: [[start, 'done']] },
+    { key: 'B', history: [[count, 'done']] },
+    { key: 'C', history: [[closure, 'done']] },
+    {
+      key: 'D',
+      history: [
+        [broken, 'todo'],
+        [fixed, 'done']
+      ]
+    }
+  ]
+  const { frames } = data(story, tickets, today)
+  assert.deepEqual(
+    frames.map(({ d, s }) => [d, s[1].level, s[1].r[0].since, s[1].r[0].done]),
+    [
+      [start, 4, start, 1],
+      [closure, 4, start, 2],
+      [broken, 2, undefined, 2],
+      [fixed, 4, fixed, 2],
+      [today, 4, fixed, 2]
+    ]
+  )
 })

@@ -12,6 +12,20 @@ export function over(t, day) {
   const s = stateOn(t, day)
   return s === null || s === 'dropped' || (s === 'done' && !t.unreleased && !(t.shipped > day))
 }
+export function attention(r, T, day, word) {
+  const uniq = l => [...new Set(l)],
+    live = k => Object.hasOwn(T, k) && !over(T[k], day),
+    riskMap = new Map(r.risk ?? [])
+  const stuck = uniq((r.stuck ?? []).filter(([k]) => live(k)).map(([, name]) => name)),
+    broke = uniq((r.breaks ?? []).filter(live).map(k => riskMap.get(k) ?? (T[k].title || k))),
+    risk = uniq(
+      (r.risk ?? [])
+        .filter(([k]) => r.trouble?.includes(k) && !r.breaks?.includes(k) && live(k))
+        .map(([, name]) => name)
+    )
+  const gap = r.missing || word === 'no ticket yet' ? (r.gap ?? r.text) : null
+  return { stuck, broke, risk, gap }
+}
 export function progress(r, tickets, release, day) {
   const st = k => stateOn(tickets[k], day),
     known = l => (l || []).filter(k => st(k) !== null)

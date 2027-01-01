@@ -220,8 +220,10 @@ function standing(c, T, release, d) {
       .filter(x => x > d)
       .sort(),
     plain = {
-      usable: out ? `People have had this since ${day(out)}.` : 'It is out.',
-      built: due ? `It is built, and planned for ${day(due)}.` : 'It is built, but not out yet.',
+      usable: out ? `Recorded since ${day(out)}.` : 'This is in place.',
+      built: due
+        ? `The work is finished. The planned date is ${day(due)}.`
+        : 'The work is finished. The outcome is still unconfirmed.',
       'being built': 'It is being worked on.',
       groundwork: 'Only the groundwork is there.',
       'not started': r.makes.length ? 'It has not been started.' : 'No ticket covers it.',
@@ -232,7 +234,7 @@ function standing(c, T, release, d) {
     // Only built work can be said to be built. Work under way that a problem stops is still under way.
     word =
       p.word === 'broken'
-        ? `It was built, but ${problem}`
+        ? `The work is finished, but ${problem}`
         : stops.length && plain[p.word]
           ? `${plain[p.word].replace(/[.]+$/, '')}, and ${problem}`
           : plain[p.word]

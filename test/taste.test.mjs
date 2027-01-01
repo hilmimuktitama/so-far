@@ -249,7 +249,7 @@ test('any state can have any look, and it replaces ours', t => {
   assert.ok(css(l).includes('"\\22 \\3c /style>\\5c "'))
   assert.equal(css({ works: { say: 'Yes.' } }), '')
   assert.ok(page(story, L, '2026-01-01', { looks: { stop: { say: 'x' } } }).includes('PLAIN='))
-  assert.deepEqual(wildFiles({ looks: l }).looks.works, { say: 'Yes.', own: false, means: 'works today.' })
+  assert.deepEqual(wildFiles({ looks: l }).looks.works, { say: 'Yes.', own: false, means: 'is in place.' })
   assert.ok(c({ looks: { red: '✋' } }).includes('there is no state "red"'))
   for (const bad of [{ stop: 3 }, { stop: {} }, { stop: null }, { stop: { colour: 'x' } }])
     assert.ok(c({ looks: bad }).includes('write a sign'))

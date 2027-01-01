@@ -1,6 +1,7 @@
 // Reads the files of one story folder: the tickets, the story and the design document.
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { check } from './check.mjs'
 import { collectedError } from './tickets.mjs'
 
 // A design document as plain text that keeps its headings. Takes a web page, or a wiki's JSON answer.
@@ -84,4 +85,11 @@ export function open(ticketsFile, storyFile) {
     story: read(storyFile),
     headings: existsSync(md) ? headingsOf(readFileSync(md, 'utf8')) : []
   }
+}
+
+export function checkedStory(tickets, story, before) {
+  const input = open(tickets, story)
+  const errors = check(input.story, input.list, before, input.headings)
+  if (errors.length) throw new Error(errors.join('\n'))
+  return input
 }

@@ -1,0 +1,43 @@
+{
+  "title": "Changing the controllers in an Apache Kafka cluster",
+  "promises": [
+    [
+      "Teams that start a cluster with dynamic membership can add or remove controllers while it runs.",
+      "new clusters support membership changes",
+      "3.9.0"
+    ],
+    [
+      "Teams with a fixed list can now upgrade their existing cluster to do the same.",
+      "existing static clusters can switch to dynamic membership",
+      "4.1.0"
+    ]
+  ],
+  "sentences": [
+    {
+      "scene": true,
+      "text": "Kafka used to require a fixed list of the controllers that keep a cluster’s metadata in sync."
+    },
+    {
+      "text": "Teams that start a cluster with dynamic membership can add or remove controllers while it runs.",
+      "yet": "Teams cannot yet start a cluster whose controller membership can change while it runs.",
+      "because": [
+        {
+          "text": "new clusters support membership changes",
+          "counts": "A released version supports both adding and removing controllers in a dynamic quorum.",
+          "makes": ["3.9.0"]
+        }
+      ]
+    },
+    {
+      "text": "Teams with a fixed list can now upgrade their existing cluster to do the same.",
+      "yet": "Teams that started with a fixed list still cannot switch that cluster to dynamic membership.",
+      "because": [
+        {
+          "text": "existing static clusters can switch to dynamic membership",
+          "counts": "Operators can upgrade the existing quorum and update node configuration without creating another cluster.",
+          "makes": ["4.1.0"]
+        }
+      ]
+    }
+  ]
+}

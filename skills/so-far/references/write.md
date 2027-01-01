@@ -1,13 +1,12 @@
 # Write a story
 
-1. **Get the tickets** into `tickets.json` using the least-friction read-only path in `format.md` (existing connected read integration or logged-in CLI first, then `github.mjs`/`jira.mjs`/`linear.mjs` with `auto`, then CSV/JSON export). Save the design or product document into `design.md`, with its headings, if one is reachable — do not stall if there is none; build the story from the tickets and note that `design.md` was missing. Include the parent/epic item if there is one, then run:
+1. **Get the tickets** using the read-only paths in `format.md`. Include the parent or epic if there is one. Save the design with its headings in `design.md` when available. Validate the export before writing the story.
 
    ```sh
    node SKILL/scripts/lens.mjs check-tickets tickets.json
-   node SKILL/scripts/lens.mjs inspect tickets.json
    ```
 
-   `inspect` gives you a compact digest of open, done, and dropped tickets (including unassigned, blocked, and post-ship updates) so you can scan long exports quickly.
+   If the export is hard to navigate, run `node SKILL/scripts/lens.mjs inspect tickets.json` for a digest. Read the full evidence before judging a ticket.
 2. **Look wider than the epic.** Read the design. Then search the tracker for the feature's name, its commands and its screens. You are looking for work that was moved out, follow-up epics and problems reported later. Add those that matter.
 3. **Find the promises.** Take them from what the project told its users it would do, not from the ticket titles.
    Go through the design one section at a time and write each promise in `promises`, as if finished, in words a user of the product would recognise. Do this before you write the paragraph. Then give every heading of the design its promise in `design`, or `not: ` and why. Include the promises that have no ticket, and the quiet ones that are easy to miss: limits, permissions, moving or repairing things, seeing what goes on, upgrades, and being ready for real use.

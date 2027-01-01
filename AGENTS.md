@@ -68,7 +68,16 @@ Outside the skill:
 
 Name no AI product, model or tool inside the skill. Say what to do, not which tool to call.
 
-`stateOn`, `over`, `progress`, `sentence`, `moments`, `reopened` and `closed` are also copied into the page as text. They may use only each other and `LEVELS`.
+`stateOn`, `over`, `attention`, `progress`, `sentence`, `moments`, `reopened` and `closed` are also copied into the page as text. They may use only each other and `LEVELS`.
+
+## Restraint
+
+Prefer the smallest change that removes a burden from a reader or maintainer.
+Delete unnecessary work first. Fix demonstrated problems and leave hypothetical
+requirements alone. Share rules when two implementations could disagree about
+what is true. Keep tracker-specific behavior in its importer and optional steps
+out of the default workflow. Preserve the product’s guarantees as you simplify.
+An audit may recommend no changes. Stop when the problem is solved.
 
 ## Working here
 

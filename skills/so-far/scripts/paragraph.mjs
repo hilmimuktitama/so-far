@@ -4,7 +4,9 @@
 //   paragraph.mjs <tickets.json> <story.json> [out.html] [taste.json]
 import { realpathSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { check, open, over, safeUrl, stateOn } from './lens.mjs'
+import { checkedStory } from './files.mjs'
+import { over, stateOn } from './progress.mjs'
+import { safeUrl } from './tickets.mjs'
 import { PAGE } from './paragraph-browser.mjs'
 import { data } from './paragraph-data.mjs'
 import { STYLE } from './paragraph-style.mjs'
@@ -16,10 +18,7 @@ export { data } from './paragraph-data.mjs'
 
 // The empty page. paragraph-browser.mjs fills it in from D.
 const HTML = title => `<main id="read">
-<div id="top">
-  <p id="note">AI can make mistakes.</p>
-  <span id="meta-line">${title} · <span id="asof"></span></span>
-</div>
+<p id="note">AI can make mistakes.</p>
 <div id="p"></div>
 <div id="foot">
   <div id="row">
@@ -30,6 +29,7 @@ const HTML = title => `<main id="read">
   <div id="drawer" hidden>
     <div id="nav">
       <div id="bar"></div>
+      <span id="meta-line">${title} · <span id="asof"></span></span>
     </div>
     <div id="p-care" hidden><p id="stuck"></p><p id="risk"></p><p id="gaps"></p></div>
     <div id="p-calls" hidden></div>
@@ -77,24 +77,19 @@ export function page(S, L, today, taste = {}) {
   })
 }
 
+export function paragraphCommand(tickets, story, out = 'paragraph.html', chosen) {
+  const { list, story: s, day } = checkedStory(tickets, story)
+  writePage(s, list, day, story, out, chosen)
+  console.log(out)
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
-  const [a, b, out = 'paragraph.html', chosen] = process.argv.slice(2)
-  if (!b) {
-    console.error('paragraph.mjs <tickets.json> <story.json> [out.html] [taste.json]')
-    process.exit(1)
-  }
-  const { list: L, story: S, day, headings } = open(a, b),
-    bad = check(S, L, undefined, headings)
-  if (bad.length) {
-    console.error(bad.join('\n'))
-    process.exit(1)
-  }
   try {
-    writePage(S, L, day, b, out, chosen)
-    console.log(out)
+    if (!process.argv[3]) throw new Error('paragraph.mjs <tickets.json> <story.json> [out.html] [taste.json]')
+    paragraphCommand(...process.argv.slice(2))
   } catch (e) {
     console.error(e.message)
-    process.exit(1)
+    process.exitCode = 1
   }
 }
 

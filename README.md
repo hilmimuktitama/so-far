@@ -134,7 +134,7 @@ node skills/so-far/scripts/lens.mjs paragraph examples/checkout/tickets.json exa
 node skills/so-far/scripts/lens.mjs paragraph examples/finished/tickets.json examples/finished/story.json
 node skills/so-far/scripts/lens.mjs paragraph examples/in-progress/tickets.json examples/in-progress/story.json
 
-# Build in a story folder and print the brief
+# Build in a story folder and print the paragraph
 node skills/so-far/scripts/lens.mjs finish examples/checkout
 
 # Run tests and story checks. Verification removes its temporary builds.

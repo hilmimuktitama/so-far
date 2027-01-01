@@ -30,9 +30,7 @@ If the tracker gives no history, use the created date and the date it reached it
 
 Each row needs a stable tracker key. If an import reports a missing key, map the source identifier before continuing. A boolean `closed` or `completed` supplies a state when the status is absent. An explicit current status takes precedence over older history. Pending deployment and `unreleased` take precedence over a planned release date.
 
-`so-far` does not depend on a specific tracker. Any issue tracker, Kanban board, database, spreadsheet, API or export (GitLab, Notion, Asana, Trello, Shortcut, ClickUp, YouTrack, Azure DevOps, Monday, Basecamp, custom internal tools, Jira, Linear, GitHub) works through `tickets.json`.
-
-**Use the least-friction read-only path available** (do not ask the person for a token file or manual export if an earlier step works):
+**Use the first available read-only path.** Ask for an export or token only when existing access fails.
 
 1. **Already-connected read access**: if the environment already has a read integration for the tracker, or an already-authenticated read-only CLI (for example `gh api`, `glab api`, or a Jira/Linear CLI), fetch the project's issues read-only and save them as JSON or `tickets.json`.
 2. **Built-in `auto` importers** (below): for GitHub, Jira, or Linear, pass `auto` — GitHub accepts repository and milestone URLs, Jira accepts epic URLs, and Linear takes a team key or project name. Public repositories and public Jira sites can work without credentials.

@@ -175,7 +175,7 @@ A taste from someone else is code from someone else. Look for `network` first: w
 3. Build. You can try a taste without moving it, by naming it last:
 
    ```sh
-   node SKILL/scripts/paragraph.mjs tickets.json story.json paragraph.html other-taste.json
+   node SKILL/scripts/lens.mjs paragraph tickets.json story.json paragraph.html other-taste.json
    ```
 
    The build stops if a simple field cannot be read or would blur the two looks, and says why. Someone who wants exactly that goes wild instead.

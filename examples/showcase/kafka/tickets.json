@@ -1,0 +1,24 @@
+{
+  "collected": "2025-09-02",
+  "tickets": [
+    {
+      "key": "3.9.0",
+      "url": "https://kafka.apache.org/39/operations/kraft/",
+      "title": "Dynamic controller membership for new clusters",
+      "text": "",
+      "history": [["2024-11-06", "done"]],
+      "shipped": "2024-11-06"
+    },
+    {
+      "key": "4.1.0",
+      "url": "https://kafka.apache.org/41/operations/kraft/",
+      "title": "Converting a static controller quorum",
+      "text": "",
+      "history": [
+        ["2024-11-06", "todo"],
+        ["2025-09-02", "done"]
+      ],
+      "shipped": "2025-09-02"
+    }
+  ]
+}

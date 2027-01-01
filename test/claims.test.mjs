@@ -244,7 +244,7 @@ test('P0: a problem stopping in-progress work is not described as built', () => 
     { says: 'usable', makes: ['A'], breaks: ['B'], quotes: [['B', 'stuck on payment']] },
     [doing('A'), doing('B')]
   )
-  assert.doesNotMatch(got.fact, /It was built/)
+  assert.doesNotMatch(got.fact, /It was built|The work is finished/)
   assert.match(got.fact, /being worked on/i)
 })
 

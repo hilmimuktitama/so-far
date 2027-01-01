@@ -1,6 +1,6 @@
 // The full story on one page, with every reason and ticket. The short one is paragraph.mjs.
 import { safeUrl } from './tickets.mjs'
-import { closed, LEVELS, moments, over, progress, reopened, sentence, stateOn } from './progress.mjs'
+import { attention, closed, LEVELS, moments, over, progress, reopened, sentence, stateOn } from './progress.mjs'
 import { escHtml as esc, groupBy } from './util.mjs'
 
 // Runs in the browser. The functions it needs are copied into the page beside it.
@@ -71,13 +71,12 @@ const PAGE = () => {
   }
   function detail(r, day) {
     const b = el('blockquote'),
-      live = k => T[k] && stateOn(T[k], day) && !over(T[k], day)
+      { stuck, broke, risk } = attention(r, T, day, P(r, day).word)
     if (r.more) b.append(el('p', r.more))
     b.append(el('p', 'Counts as progress: ' + r.counts))
     if (r.missing) b.append(el('p', 'Missing: ' + r.missing))
     if (r.limit) b.append(el('p', 'Known limit: ' + r.limit))
-    const stuck = (r.stuck || []).filter(([k]) => live(k)).map(([, name]) => name),
-      risk = (r.risk || []).filter(([k]) => live(k)).map(([, name]) => name)
+    if (broke.length) b.append(el('p', 'Blocked by: ' + broke.join('; ') + '.'))
     if (stuck.length) b.append(el('p', 'Waiting on: ' + stuck.join('; ') + '.'))
     if (risk.length) b.append(el('p', 'Could go wrong: ' + risk.join('; ') + '.'))
     for (const [k, q] of r.quotes || [])
@@ -116,7 +115,7 @@ const PAGE = () => {
             'li',
             '',
             link(k),
-            ` (${reopened(T[k], day) ? 'reopened' : stateOn(T[k], day)}${T[k].shipped <= day ? `, out since ${say(T[k].shipped)}` : ''}${T[k].left?.[S.closes] <= day ? `, moved out of the epic on ${say(T[k].left[S.closes])}` : ''})`
+            ` (${reopened(T[k], day) ? 'reopened' : stateOn(T[k], day)}${T[k].shipped <= day ? `, in place since ${say(T[k].shipped)}` : ''}${T[k].left?.[S.closes] <= day ? `, moved out of the epic on ${say(T[k].left[S.closes])}` : ''})`
           )
         )
       )
@@ -269,6 +268,7 @@ ${gone.length ? `<h2>Promises given up</h2>${list(gone)}` : ''}
 <script>const DATA=${json},LEVELS=${JSON.stringify(LEVELS)};
 ${stateOn}
 ${progress}
+${attention}
 ${over}
 const sentence=${sentence};
 ${moments}

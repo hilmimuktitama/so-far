@@ -853,9 +853,9 @@ test('brief computes deterministic bold markdown, attention fallback for breaks,
   assert.deepEqual(b.changes.clearedGaps, ['PDF receipts'])
   const txt = formatBrief(b)
   assert.ok(txt.startsWith('AI can make mistakes.'))
-  assert.ok(txt.includes('*As of 26 January 2026. Bold shows what’s available.*'))
+  assert.ok(txt.includes('*As of 26 January 2026. Bold shows what’s in place.*'))
   assert.ok(txt.includes('New blocker — Checkout returns 500 for everyone.'))
-  assert.ok(txt.includes('Now available — Users get receipts.'))
+  assert.ok(txt.includes('Now in place — Users get receipts.'))
   assert.ok(txt.includes('No longer confirmed — Users can pay fast.'))
   assert.ok(txt.includes('Now covered — PDF receipts.'))
   assert.equal(txt.split('Checkout returns 500 for everyone').length, 2)
@@ -1100,7 +1100,7 @@ test('hardening: prototype keys, malformed types, Jira/Linear edge cases, CSP, a
       total: 1,
       sentences: [{ scene: false, level: 2, reasons: [{ word: 'broken' }] }],
       attention: { stopped: ['bug'], risk: [], gaps: [] }
-    }).includes('*No features are available yet.*')
+    }).includes('*None of this is in place yet.*')
   )
   const viewHtml = page(
     { title: 't', sentences: [], aside: {} },
@@ -1168,10 +1168,10 @@ test('quiet briefs end with the date and distinguish built from released', () =>
   const b = brief(story, [T.R], '2026-01-10')
   assert.equal(
     formatBrief(b),
-    'AI can make mistakes.\n\nPeople can share a file.\n\n*As of 10 January 2026. Some features are built. Release is unconfirmed.*'
+    'AI can make mistakes.\n\nPeople can share a file.\n\n*As of 10 January 2026. Some work is finished. The outcome is still unconfirmed.*'
   )
   const unchanged = brief(story, [T.R], b.day, { story, day: b.day })
-  assert.match(formatBrief(unchanged), /No change in availability, blockers, risks or gaps\.$/)
+  assert.match(formatBrief(unchanged), /No change in outcomes, blockers, risks or gaps\.$/)
 })
 
 test('refresh names a newly usable part without promoting the whole promise', () => {
@@ -1192,9 +1192,9 @@ test('refresh names a newly usable part without promoting the whole promise', ()
   const b = brief(story, list, day, before)
   assert.equal(b.usable, 0)
   assert.deepEqual(b.changes.becameUsable, [])
-  assert.match(formatBrief(b), /Now available — people can email receipts\./)
-  assert.doesNotMatch(formatBrief(b), /No change|No features|\*\*People/)
-  assert.match(formatBrief(brief(story, list, day)), /Available now — people can email receipts/)
+  assert.match(formatBrief(b), /Now in place — people can email receipts\./)
+  assert.doesNotMatch(formatBrief(b), /No change|None of this|\*\*People/)
+  assert.match(formatBrief(brief(story, list, day)), /In place — people can email receipts/)
   assert.match(formatBrief(brief(story, list, day, { story, list, day })), /No change/)
   const all = brief(story, [list[0], { ...T.R, shipped: day }], day, before)
   assert.deepEqual(all.changes.newlyAvailableParts, [])
@@ -1224,10 +1224,10 @@ test('the brief explains the bold and names what is light for no stated reason',
   const one = (text, ...keys) => ({ text, because: keys.map(k => ({ text: `${text} ${k}`, counts: 'c', makes: [k] })) })
   const say = (...sentences) => formatBrief(brief({ title: 't', sentences }, list, '2026-02-01'))
   const out = say(one('buy', 'S'), one('return', 'S', 'U'), one('gift', 'N'))
-  assert.match(out, /Bold shows what’s available\. Some other parts are available too\./)
-  assert.match(out, /Built, not out yet — return U\./)
-  assert.match(out, /Not available yet — gift N\./)
-  assert.doesNotMatch(say(one('return', 'U')), /Built, not out yet/)
+  assert.match(out, /Bold shows what’s in place\. Some other parts are in place too\./)
+  assert.match(out, /Finished, outcome pending — return U\./)
+  assert.match(out, /Still pending — gift N\./)
+  assert.doesNotMatch(say(one('return', 'U')), /Finished, outcome pending/)
 })
 
 
@@ -1330,10 +1330,13 @@ test('P0: brief says built but not out yet when every built reason has a future 
   const story = { title: 't', sentences: [{ text: 'People can pay.', because: [{ text: 'payment works', counts: 'c', makes: ['A'] }] }] }
   const b = brief(story, list, '2026-02-01')
   const out = formatBrief(b)
-  assert.match(out, /Some features are built, but none are out yet\./)
+  assert.match(out, /Some work is finished, but the results are still to come\./)
   assert.doesNotMatch(out, /Release is unconfirmed\./)
-  assert.match(out, /Built, not out yet — payment works \(planned for 1 April 2026\)\./)
-  assert.match(out, /\*As of 1 February 2026\. Some features are built, but none are out yet\.\*\n\nBuilt, not out yet — payment works \(planned for 1 April 2026\)\./)
+  assert.match(out, /Finished, outcome pending — payment works \(planned for 1 April 2026\)\./)
+  assert.match(
+    out,
+    /\*As of 1 February 2026\. Some work is finished, but the results are still to come\.\*\n\nFinished, outcome pending — payment works \(planned for 1 April 2026\)\./
+  )
 })
 
 test('P0: headings, design comments and check validations hold their edges', () => {

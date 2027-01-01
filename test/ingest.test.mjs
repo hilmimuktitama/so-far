@@ -4,7 +4,14 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkTickets, classifyState, fromRecords, normalizeDay, normalizeState, parseCsv } from '../skills/so-far/scripts/lens.mjs'
+import {
+  checkTickets,
+  classifyState,
+  fromRecords,
+  normalizeDay,
+  normalizeState,
+  parseCsv
+} from '../skills/so-far/scripts/lens.mjs'
 
 const root = join(import.meta.dirname, '..')
 const lensCli = join(root, 'skills/so-far/scripts/lens.mjs')
@@ -516,6 +523,10 @@ test('finish only prints a brief once it has built the checked page', t => {
   const first = run()
   assert.equal(first.status, 0, first.stderr)
   assert.match(first.stdout, /^AI can make mistakes/)
+  const blocks = first.stdout.trim().split('\n\n')
+  assert.equal(blocks.length, 3)
+  assert.match(blocks[1], /^\*Returning customers.*Guests cannot check out.*across cards\.$/)
+  assert.match(blocks[2], /^\*As of 15 March 2026\. Bold shows what’s in place\.\*$/)
   const saved = readFileSync(page, 'utf8')
   assert.match(saved, /AI can make mistakes/)
   const missing = run('refresh')

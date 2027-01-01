@@ -8,9 +8,9 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { brief, formatBrief } from './brief.mjs'
-import { check, questions } from './check.mjs'
+import { questions } from './check.mjs'
 import { audit, checkClaims, claimQuestions, formatAudit, openUpdate } from './claims.mjs'
-import { headingsOf, open, toDesign } from './files.mjs'
+import { checkedStory, headingsOf, toDesign } from './files.mjs'
 import { page } from './full-story.mjs'
 import { apiError, fromJira, fromRecords, importMessages, parseCsv } from './imports.mjs'
 import { inspectTickets } from './inspect.mjs'
@@ -39,7 +39,7 @@ export {
 } from './tickets.mjs'
 export { escRe, groupBy } from './util.mjs'
 
-const HELP = `lens.mjs finish [refresh] [folder]   builds paragraph.html and prints the brief in the story folder
+const HELP = `lens.mjs finish [refresh] [folder]   builds paragraph.html and prints the story or refresh summary
 lens.mjs paragraph <tickets.json> <story.json> [out.html] [taste.json]
 lens.mjs check-update              checks claims.json against update.md and tickets.json in the folder
 lens.mjs finish-update             builds update.html and prints what does not match
@@ -167,19 +167,12 @@ async function main([cmd, a, b, c, d, ...more]) {
       process.exitCode = 1
       return
     }
-    const { list: t, story: s, day, headings } = open(a, b),
-      bad = check(s, t, (cmd === 'check' || cmd === 'brief') && c ? read(c) : undefined, headings)
-    if (bad.length) {
-      console.error(bad.join('\n'))
-      process.exitCode = 1
-      return
-    }
     if (cmd === 'paragraph') {
-      const { writePage } = await import('./paragraph.mjs')
-      const out = c ?? 'paragraph.html'
-      writePage(s, t, day, b, out, d)
-      return console.log(out)
+      const { paragraphCommand } = await import('./paragraph.mjs')
+      return paragraphCommand(a, b, c, d)
     }
+    const beforeStory = (cmd === 'check' || cmd === 'brief') && c ? read(c) : undefined
+    const { list: t, story: s, day, headings } = checkedStory(a, b, beforeStory)
     if (cmd === 'check') {
       const q = questions(s, t, day, headings)
       return console.log(
@@ -199,9 +192,9 @@ async function main([cmd, a, b, c, d, ...more]) {
           console.error(
             'Note: tickets-before.json was not passed; comparing earlier story against current tickets.json.'
           )
-        before = { story: read(c), ...(bt && { list: bt.tickets ?? bt, day: bt.collected ?? day }) }
+        before = { story: beforeStory, ...(bt && { list: bt.tickets ?? bt, day: bt.collected ?? day }) }
       }
-      const reply = formatBrief(brief(s, t, day, before))
+      const reply = formatBrief(brief(s, t, day, before), { details: !finish })
       if (finish) {
         const { writePage } = await import('./paragraph.mjs')
         writePage(s, t, day, b, join(finishDir, 'paragraph.html'))

@@ -87,8 +87,8 @@ const TYPE = {
 }
 // Every state the engine knows, and what the key says about it. A taste can give any of them any look.
 export const STATES = {
-  works: 'works today.',
-  'not-yet': 'does not yet.',
+  works: 'is in place.',
+  'not-yet': 'is not yet in place.',
   stop: 'is stopped.',
   care: 'has a risk.',
   gap: 'has a part nobody is on.',
@@ -96,9 +96,9 @@ export const STATES = {
   limit: 'has a limit.',
   'not-started': 'has not been started.',
   groundwork: 'has only the groundwork.',
-  'being-built': 'is being built.',
-  built: 'is built, but not out yet.',
-  broken: 'was built, but a problem stops it.',
+  'being-built': 'is under way.',
+  built: 'is finished, with the outcome still unconfirmed.',
+  broken: 'is finished but still blocked.',
   dropped: 'was given up.',
   'no-ticket-yet': 'has no ticket yet.',
   scene: 'sets the scene.'

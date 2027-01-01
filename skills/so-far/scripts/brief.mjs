@@ -1,5 +1,5 @@
 import { isValidIsoDay } from './tickets.mjs'
-import { over, progress, stateOn } from './progress.mjs'
+import { attention, progress } from './progress.mjs'
 
 // The one-screen summary in text, computed in code so the AI never guesses which sentences are bold or what changed.
 export function brief(story, list, day, before) {
@@ -9,7 +9,6 @@ export function brief(story, list, day, before) {
     const T = Object.create(null)
     for (const t of L) if (t?.key) T[t.key] = t
     const rel = (S.release ?? []).filter(k => Object.hasOwn(T, k))
-    const live = k => Object.hasOwn(T, k) && stateOn(T[k], d) && !over(T[k], d)
     const safeReason = r => ({
       ...r,
       makes: (r.makes ?? []).filter(k => Object.hasOwn(T, k)),
@@ -22,15 +21,7 @@ export function brief(story, list, day, before) {
       const reasons = s.because.map(r => {
         const sr = safeReason(r),
           p = progress(sr, T, rel, d),
-          riskMap = new Map(r.risk ?? [])
-        const stuck = uniq((r.stuck ?? []).filter(([k]) => live(k)).map(([, name]) => name))
-        const broke = uniq((r.breaks ?? []).filter(live).map(k => riskMap.get(k) ?? (T[k].title || k)))
-        const risk = uniq(
-          (r.risk ?? [])
-            .filter(([k]) => r.trouble?.includes(k) && !r.breaks?.includes(k) && live(k))
-            .map(([, name]) => name)
-        )
-        const gap = r.missing || p.word === 'no ticket yet' ? (r.gap ?? r.text) : null
+          { stuck, broke, risk, gap } = attention(r, T, d, p.word)
         // Built with a known release date that has not come yet.
         const later = sr.makes.map(k => T[k].shipped).filter(x => x > d)
         return { text: r.text, ...p, stuck, broke, risk, gap, out: p.level === 3 ? later.sort().at(-1) : undefined }
@@ -110,7 +101,7 @@ export function brief(story, list, day, before) {
   }
 }
 
-export function formatBrief(b) {
+export function formatBrief(b, { details = true } = {}) {
   const sayDay = d =>
     isValidIsoDay(d)
       ? new Date(d + 'T00:00Z').toLocaleDateString('en-GB', {
@@ -125,22 +116,25 @@ export function formatBrief(b) {
     .filter(s => s.level < 4)
     .flatMap(s => (s.reasons ?? []).filter(r => r.level === 4))
   // Built, and every built part has a day it is planned to come out on.
-  const builtReasons = (b.sentences ?? []).filter(s => !s.scene).flatMap(s => (s.reasons ?? []).filter(r => r.level === 3))
+  const builtReasons = (b.sentences ?? [])
+    .filter(s => !s.scene)
+    .flatMap(s => (s.reasons ?? []).filter(r => r.level === 3))
   const allPlanned = builtReasons.length > 0 && builtReasons.every(r => r.out)
   const keyLine =
     partial.length && !b.usable
-      ? 'Some parts are available. The full promise is still open.'
+      ? 'Some parts are in place. The full promise is still open.'
       : b.usable && b.usable === b.total
-        ? 'All features are available.'
+        ? 'All of this is in place.'
         : b.usable
-          ? `Bold shows what’s available.${partial.length ? ' Some other parts are available too.' : ''}`
+          ? `Bold shows what’s in place.${partial.length ? ' Some other parts are in place too.' : ''}`
           : built
             ? allPlanned
-              ? 'Some features are built, but none are out yet.'
-              : 'Some features are built. Release is unconfirmed.'
-            : 'No features are available yet.'
+              ? 'Some work is finished, but the results are still to come.'
+              : 'Some work is finished. The outcome is still unconfirmed.'
+            : 'None of this is in place yet.'
   const date = b.day ? `As of ${sayDay(b.day)}. ` : ''
   const lines = ['AI can make mistakes.', '', b.paragraph, '', `*${date}${keyLine}*`]
+  if (!details && !b.changes) return lines.join('\n')
   const { stopped, risk, gaps } = b.attention
   const note = (label, items) => {
     if (!items.length) return
@@ -165,14 +159,14 @@ export function formatBrief(b) {
       quiet = (b.sentences ?? [])
         .flatMap(s => s.reasons ?? [])
         .filter(r => r.level < 4 && !r.stuck?.length && !r.broke?.length && !r.gap)
-    note('Available now', unique(partial))
+    note('In place', unique(partial))
     const planned = r => ({ text: `${r.text} (planned for ${sayDay(r.out)})` })
     if (b.usable || partial.length) {
-      note('Built, not out yet', unique(quiet.filter(r => r.level === 3).map(r => (r.out ? planned(r) : r))))
-      note('Not available yet', unique(quiet.filter(r => r.level < 3)))
+      note('Finished, outcome pending', unique(quiet.filter(r => r.level === 3).map(r => (r.out ? planned(r) : r))))
+      note('Still pending', unique(quiet.filter(r => r.level < 3)))
     } else
       // Nothing is out yet, but a known day to come out is news. Built work with no day is said by the line above.
-      note('Built, not out yet', unique(quiet.filter(r => r.level === 3 && r.out).map(planned)))
+      note('Finished, outcome pending', unique(quiet.filter(r => r.level === 3 && r.out).map(planned)))
   }
   // A promise the design still makes must not vanish without a word. After a refresh, only a new one is news.
   const bare = x => x.trim().replace(/[.!…]+$/, '')
@@ -184,8 +178,8 @@ export function formatBrief(b) {
   if (b.changes) {
     const c = b.changes
     lines.push('')
-    for (const s of c.becameUsable) lines.push(`Now available — ${s}`)
-    note('Now available', c.newlyAvailableParts ?? [])
+    for (const s of c.becameUsable) lines.push(`Now in place — ${s}`)
+    note('Now in place', c.newlyAvailableParts ?? [])
     for (const { text, why } of c.lostUsable) {
       const reasons = why.filter(x => !stopped.includes(x))
       lines.push(`No longer confirmed — ${text}${reasons.length ? ` (${reasons.join('; ')})` : ''}`)
@@ -194,7 +188,7 @@ export function formatBrief(b) {
     note('Risks cleared', c.clearedRisk)
     note('Now covered', c.clearedGaps)
     if (!Object.values(c).some(value => Array.isArray(value) && value.length))
-      lines.push('No change in availability, blockers, risks or gaps.')
+      lines.push('No change in outcomes, blockers, risks or gaps.')
   }
   return lines.join('\n').trimEnd()
 }

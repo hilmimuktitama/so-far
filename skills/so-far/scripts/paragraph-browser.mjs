@@ -191,7 +191,7 @@ export const PAGE = () => {
       const t = worst(s)
       e.setAttribute(
         'aria-label',
-        `${says} (${s.level === 4 ? 'works today' : 'not usable yet'}${t === 'stop' ? ', stopped' : t === 'care' ? ', has a risk' : ''})`
+        `${says} (${s.level === 4 ? 'in place' : 'not yet in place'}${t === 'stop' ? ', stopped' : t === 'care' ? ', has a risk' : ''})`
       )
     })
     one?.querySelectorAll('.join').forEach(e => e.classList.toggle('quiet', at.r >= 0))
@@ -228,14 +228,14 @@ export const PAGE = () => {
       work = [...r.makes, ...r.ground].filter(x => stateOn(x, frame().d)),
       bad = r.problems.filter(x => !over(x, frame().d))
     const where = {
-      usable: `People have had this since ${say(n.since ?? frame().d)}.`,
-      built: 'It is built, but not out yet.',
+      usable: `Recorded since ${say(n.since ?? frame().d)}.`,
+      built: 'The work is finished. The outcome is still unconfirmed.',
       'being built': 'It is being worked on.',
       groundwork: 'Only the groundwork is there so far.',
       'not started': 'It has not been started.',
       'no ticket yet': '',
       dropped: 'It was given up.',
-      broken: 'It was built, but a problem stops it from working.'
+      broken: 'The work is finished, but a problem still stands in the way.'
     }[n.word]
     b.append(
       el('p', '', r.counts),
@@ -426,7 +426,7 @@ export const PAGE = () => {
         w.after(three)
       } else shut(3)
       heard(3, !at.w, at.s, frame().s[at.s].r[at.r], w, three)
-      announce(at.w ? 'Showing tickets and quotes.' : 'Hid tickets and quotes.')
+      announce(at.w ? 'Showing sources and quotes.' : 'Hid sources and quotes.')
       return three
     })
 
@@ -440,7 +440,7 @@ export const PAGE = () => {
           : e?.matches('.work,.go') || e?.closest?.('.three')
             ? 3
             : 0,
-      row = (layer === 1 || layer === 2) ? (layer === 1 ? spans.filter(x => x.matches('.s')) : phrases) : []
+      row = layer === 1 || layer === 2 ? (layer === 1 ? spans.filter(x => x.matches('.s')) : phrases) : []
     if (
       (v.key === 'Enter' || v.key === ' ') &&
       layer &&
@@ -584,7 +584,7 @@ export const PAGE = () => {
     const was = works(fact()),
       now = works(frame())
     box.append(
-      `Your view, with ${n} judgement call${n === 1 ? '' : 's'} changed: ${now} of ${fact().s.filter(s => !s.scene).length} promises work${was === now ? ', as before' : `, down from ${was}`}. Only you see this. `,
+      `Your view, with ${n} judgement call${n === 1 ? '' : 's'} changed: ${now} of ${fact().s.filter(s => !s.scene).length} promises hold${was === now ? ', as before' : `, down from ${was}`}. Only you see this. `,
       undo
     )
   }
@@ -611,16 +611,15 @@ export const PAGE = () => {
       return el('span', '', e, ' ' + l.means)
     }
     const ours = {
-      works: () => el('b', '', all ? 'All of this works today.' : 'Bold works today.'),
-      'not-yet': () => el('i', '', on.length ? 'Light does not yet.' : 'None of this works yet.'),
+      works: () => el('b', '', all ? 'All of this is in place.' : 'Bold shows what’s in place.'),
+      'not-yet': () => el('i', '', on.length ? 'Light means not yet.' : 'None of this is in place yet.'),
       stop: () => el('span', '', el('span', 'stop', 'Red'), ' is stopped.'),
       care: () => el('span', '', el('span', 'care', 'Amber'), ' has a risk.')
     }
     $('key').replaceChildren(
       ...['works', 'not-yet', 'stop', 'care', ...Object.keys(own).filter(k => !Object.hasOwn(ours, k))]
         .filter(k => seen.has(k))
-        .flatMap(k => [(own[k]?.own || own[k]?.say !== undefined ? show : ours[k])(k), ' ']),
-      ...(!window.sofar && real.length > 0 ? [el('span', '', 'Click any sentence for why.')] : [])
+        .flatMap(k => [(own[k]?.own || own[k]?.say !== undefined ? show : ours[k])(k), ' '])
     )
     // Each thing that needs attention leads to its own place in the story.
     const line = (id, label, pick) => {

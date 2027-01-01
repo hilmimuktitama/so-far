@@ -1,0 +1,52 @@
+{
+  "title": "Getting back into Yellowstone after the flood",
+  "promises": [
+    ["Visitors can drive the south loop again.", "the south loop admits visitors", "2022-06-13"],
+    ["They can also enter from the northeast.", "the road from the northeast admits visitors", "2022-06-21"],
+    [
+      "From Gardiner, a temporary road takes visitors through the north entrance to Mammoth Hot Springs.",
+      "the temporary road admits visitors from Gardiner",
+      "2022-06-15"
+    ]
+  ],
+  "sentences": [
+    {
+      "scene": true,
+      "text": "Floods tore out sections of road in northern Yellowstone and closed the park to visitors."
+    },
+    {
+      "text": "Visitors can drive the south loop again.",
+      "yet": "Visitors cannot drive the south loop yet.",
+      "because": [
+        {
+          "text": "the south loop admits visitors",
+          "counts": "The park reopens the south loop to public traffic, even with entry restrictions.",
+          "makes": ["2022-06-13"]
+        }
+      ]
+    },
+    {
+      "text": "They can also enter from the northeast.",
+      "yet": "The northeast entrance is still closed to visitors.",
+      "because": [
+        {
+          "text": "the road from the northeast admits visitors",
+          "counts": "The Northeast Entrance Road opens to public traffic.",
+          "makes": ["2022-06-21"]
+        }
+      ]
+    },
+    {
+      "text": "From Gardiner, a temporary road takes visitors through the north entrance to Mammoth Hot Springs.",
+      "yet": "From Gardiner, visitors still cannot drive through the north entrance to Mammoth Hot Springs.",
+      "because": [
+        {
+          "text": "the temporary road admits visitors from Gardiner",
+          "counts": "Visitors can make the drive. A road reserved for staff does not count.",
+          "makes": ["2022-06-15"],
+          "groundwork": ["2022-07-01"]
+        }
+      ]
+    }
+  ]
+}

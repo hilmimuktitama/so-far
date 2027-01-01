@@ -1,0 +1,39 @@
+{
+  "collected": "2018-09-11",
+  "tickets": [
+    {
+      "key": "beavers-arrive-in-the-forest-of-dean",
+      "url": "https://www.gov.uk/government/news/beavers-arrive-in-the-forest-of-dean",
+      "title": "Release into the Greathough Brook enclosure",
+      "text": "",
+      "history": [
+        ["2017-12-08", "todo"],
+        ["2018-07-24", "doing"],
+        ["2018-07-24", "done"]
+      ],
+      "shipped": "2018-07-24"
+    },
+    {
+      "key": "forest-of-dean-beavers-build-their-first-dams",
+      "url": "https://deframedia.blog.gov.uk/2018/09/11/forest-of-dean-beavers-build-their-first-dams/",
+      "title": "Water retained by dams on Greathough Brook",
+      "text": "",
+      "history": [
+        ["2017-12-08", "todo"],
+        ["2018-07-24", "doing"],
+        ["2018-09-11", "done"]
+      ],
+      "shipped": "2018-09-11"
+    },
+    {
+      "key": "environment-secretary-backs-release-of-beavers-in-forest-of-dean",
+      "url": "https://www.gov.uk/government/news/environment-secretary-backs-release-of-beavers-in-forest-of-dean",
+      "title": "Flood risk downstream at Lydbrook",
+      "text": "",
+      "history": [
+        ["2017-12-08", "todo"],
+        ["2018-07-24", "doing"]
+      ]
+    }
+  ]
+}
