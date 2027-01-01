@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fromGitHub, parseGitHubTarget, safeNextLink } from '../skills/so-far/scripts/github.mjs'
@@ -272,4 +272,153 @@ test('GitHub hardening: duplicate/WAI, safeNextLink, URL target parsing, and moc
   })
   assert.equal(live.status, 0, live.stderr)
   assert.ok(live.stdout.includes('2 tickets -> tickets.json.'))
+})
+
+test('GitHub: safeNextLink allows issue events and comments pages, rejects pulls', () => {
+  assert.ok(safeNextLink('<https://api.github.com/repositories/12345/issues/42/comments?page=2>; rel="next"', 'a/b'))
+  assert.ok(safeNextLink('<https://api.github.com/repositories/12345/issues/42/events?page=2>; rel="next"', 'a/b'))
+  assert.equal(
+    safeNextLink('<https://api.github.com/repositories/12345/pulls/42/comments?page=2>; rel="next"', 'a/b'),
+    null
+  )
+})
+
+test('GitHub: unlabeled in review falls back to doing or todo', () => {
+  const issue = (number, labels, events) => ({
+    number,
+    title: 'Work',
+    state: 'open',
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-01-05T00:00:00Z',
+    labels,
+    _events: events
+  })
+  const doingEvents = [
+    { event: 'labeled', created_at: '2026-01-02T00:00:00Z', label: { name: 'in progress' } },
+    { event: 'labeled', created_at: '2026-01-03T00:00:00Z', label: { name: 'in review' } },
+    { event: 'unlabeled', created_at: '2026-01-04T00:00:00Z', label: { name: 'in review' } }
+  ]
+  const todoEvents = [
+    { event: 'labeled', created_at: '2026-01-03T00:00:00Z', label: { name: 'in review' } },
+    { event: 'unlabeled', created_at: '2026-01-04T00:00:00Z', label: { name: 'in review' } }
+  ]
+  const [doing, todo] = fromGitHub([issue(1, [{ name: 'in progress' }], doingEvents), issue(2, [], todoEvents)])
+  assert.deepEqual(doing.history, [
+    ['2026-01-01', 'todo'],
+    ['2026-01-02', 'doing'],
+    ['2026-01-03', 'review'],
+    ['2026-01-04', 'doing']
+  ])
+  assert.deepEqual(todo.history, [
+    ['2026-01-01', 'todo'],
+    ['2026-01-03', 'review'],
+    ['2026-01-04', 'todo']
+  ])
+})
+
+test('GitHub: release published before manual close still matches by milestone or #number', () => {
+  const make = (number, extra) => ({
+    number,
+    title: 'Shipped',
+    state: 'closed',
+    state_reason: 'completed',
+    created_at: '2026-02-20T00:00:00Z',
+    updated_at: '2026-03-02T00:00:00Z',
+    closed_at: '2026-03-02T00:00:00Z',
+    labels: [],
+    ...extra
+  })
+  const releases = [
+    {
+      tag_name: 'v2.0',
+      name: 'Release 2.0',
+      draft: false,
+      prerelease: false,
+      published_at: '2026-03-01T12:00:00Z',
+      body: 'Also fixes #8.'
+    }
+  ]
+  const [byMilestone, byNumber] = fromGitHub(
+    [make(7, { milestone: { title: 'v2.0', state: 'closed' } }), make(8, {})],
+    releases
+  )
+  assert.equal(byMilestone.shipped, '2026-03-01')
+  assert.equal(byNumber.shipped, '2026-03-01')
+})
+
+test('lens: paragraph subcommand and finish <folder> write paragraph.html', t => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'lens-paragraph-')))
+  t.after(() => rmSync(dir, { recursive: true }))
+  const lens = join(root, 'skills/so-far/scripts/lens.mjs')
+  const out = join(dir, 'built.html')
+  const p = spawnSync(
+    process.execPath,
+    [lens, 'paragraph', join(root, 'examples/finished/tickets.json'), join(root, 'examples/finished/story.json'), out],
+    { cwd: dir, encoding: 'utf8' }
+  )
+  assert.equal(p.status, 0, p.stderr)
+  assert.equal(p.stdout.trim(), out)
+  assert.ok(existsSync(out))
+  const folder = join(dir, 'story')
+  cpSync(join(root, 'examples/finished'), folder, { recursive: true })
+  const f = spawnSync(process.execPath, [lens, 'finish', folder], { cwd: dir, encoding: 'utf8' })
+  assert.equal(f.status, 0, f.stderr)
+  assert.ok(existsSync(join(folder, 'paragraph.html')))
+  assert.ok(f.stdout.trim().length > 0)
+  cpSync(join(folder, 'story.json'), join(folder, 'story-before.json'))
+  cpSync(join(folder, 'tickets.json'), join(folder, 'tickets-before.json'))
+  const r = spawnSync(process.execPath, [lens, 'finish', 'refresh', folder], { cwd: dir, encoding: 'utf8' })
+  assert.equal(r.status, 0, r.stderr)
+  assert.ok(existsSync(join(folder, 'paragraph.html')))
+  assert.ok(!existsSync(join(dir, 'paragraph.html')))
+})
+
+test('GitHub: closed issues stay closed when labels change and releases cannot predate creation', () => {
+  const issue = {
+    number: 12,
+    title: 'Search',
+    state: 'closed',
+    created_at: '2026-04-03',
+    events: [
+      { event: 'closed', created_at: '2026-04-05' },
+      { event: 'labeled', created_at: '2026-04-06', label: { name: 'in review' } }
+    ]
+  }
+  const [ticket] = fromGitHub([issue], [{ published_at: '2026-04-01', body: 'Fixes #12' }])
+  assert.equal(ticket.shipped, undefined)
+  assert.deepEqual(ticket.history, [
+    ['2026-04-03', 'todo'],
+    ['2026-04-05', 'done']
+  ])
+})
+
+test('GitHub: a 429 stops queued issues and further pages across the four workers', t => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'github-limit-')))
+  t.after(() => rmSync(dir, { recursive: true }))
+  const mock = join(dir, 'limit.mjs')
+  writeFileSync(
+    mock,
+    `
+    const issues = Array.from({length:9}, (_,i) => ({
+      number:i+1,title:'Work',state:'open',created_at:'2026-01-01',comments:1
+    }))
+    globalThis.fetch = async url => {
+      if (url.includes('/issues?')) return Response.json(issues)
+      if (url.includes('/releases?')) return Response.json([])
+      console.log('detail request', url)
+      if (url.includes('/1/events')) return Response.json({}, {status:429})
+      await new Promise(resolve=>setTimeout(resolve,20))
+      return Response.json([], {headers:{link:'<'+url+'&page=2>; rel="next"'}})
+    }
+  `
+  )
+  const result = spawnSync(
+    process.execPath,
+    ['--import', mock, join(root, 'skills/so-far/scripts/github.mjs'), 'get', 'none', 'org/repo'],
+    { cwd: dir, encoding: 'utf8' }
+  )
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout.match(/detail request/g)?.length, 4)
+  assert.match(result.stderr, /429/)
+  assert.match(result.stderr, /skipped comments on 9 issues/)
 })

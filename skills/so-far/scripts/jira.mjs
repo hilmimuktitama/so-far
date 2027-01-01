@@ -55,6 +55,7 @@ export function buildAuthHeader(authArg, env = process.env) {
   }
   const raw = readFileSync(authArg, 'utf8').trim()
   if (!raw) throw new Error(`${authArg} is empty.`)
+  if (/^(?:bearer|basic)\s/i.test(raw)) return raw
   return raw.includes(':') ? `Basic ${Buffer.from(raw).toString('base64')}` : `Bearer ${raw}`
 }
 
@@ -119,13 +120,56 @@ async function findEpicField(site, headers, origin) {
   return null
 }
 
+async function fillTruncated(issues, ver, site, headers, origin) {
+  const warned = new Set()
+  for (const issue of issues) {
+    if (!issue?.key) continue
+    const fill = async (section, field, endpoint, responseField) => {
+      const inline = Array.isArray(section?.[field]) ? section[field] : []
+      if (!(section?.total > inline.length)) return
+      const warn = () => {
+        if (warned.has(endpoint)) return
+        warned.add(endpoint)
+        console.error(`Warning: Jira ${endpoint} entries were truncated for ${issue.key}.`)
+      }
+      if (ver === '2' && endpoint === 'changelog') return warn()
+      // Expanded histories may be the newest entries. Rebuild from the first page
+      // and retain any inline entries missing from an interrupted download.
+      const rebuild = endpoint === 'changelog' || section.startAt > 0
+      const rows = rebuild ? [] : [...inline]
+      const url = `${site}/rest/api/${ver}/issue/${encodeURIComponent(issue.key)}/${endpoint}`
+      for (let page = 0; page < 20 && rows.length < section.total; page++) {
+        try {
+          const data = await fetchJson(`${url}?startAt=${rows.length}&maxResults=100`, headers, origin)
+          const values = data?.[responseField]
+          if (!Array.isArray(values) || !values.length) break
+          rows.push(...values)
+        } catch {
+          break
+        }
+      }
+      const unique = new Map()
+      for (const row of rows) unique.set(row.id ?? JSON.stringify(row), row)
+      if (unique.size < section.total) {
+        for (const row of inline) unique.set(row.id ?? JSON.stringify(row), row)
+        if (unique.size < section.total) warn()
+      }
+      section[field] = [...unique.values()]
+    }
+    await fill(issue.changelog, 'histories', 'changelog', 'values')
+    await fill(issue.fields?.comment, 'comments', 'comment', 'comments')
+  }
+}
+
 async function searchJira(site, jql, fields, headers, origin) {
   const fParam = fields.join(',')
   let v3Err = null
   try {
     const out = [],
       seen = new Set()
-    let nextToken = null
+    let nextToken = null,
+      done = false,
+      lastData = null
     for (let p = 0; p < 50; p++) {
       const q = new URLSearchParams({
         jql,
@@ -136,11 +180,18 @@ async function searchJira(site, jql, fields, headers, origin) {
       })
       const data = await fetchJson(`${site}/rest/api/3/search/jql?${q}`, headers, origin)
       if (!Array.isArray(data.issues)) throw httpErr('Jira v3 search returned no issues array.', { nonJson: true })
+      lastData = data
       for (const x of data.issues) out.push(x)
-      if (data.isLast === true || !data.nextPageToken || seen.has(data.nextPageToken)) break
+      if (data.isLast === true || !data.nextPageToken || seen.has(data.nextPageToken)) {
+        done = true
+        break
+      }
       seen.add(data.nextPageToken)
       nextToken = data.nextPageToken
     }
+    if (!done && lastData && lastData.isLast !== true && lastData.nextPageToken)
+      console.error('Warning: Jira search results were truncated at 50 pages; narrow the JQL query.')
+    await fillTruncated(out, '3', site, headers, origin)
     return out
   } catch (err) {
     v3Err = err
@@ -148,7 +199,9 @@ async function searchJira(site, jql, fields, headers, origin) {
   }
   try {
     const out = []
-    let startAt = 0
+    let startAt = 0,
+      done = false,
+      lastTotal = undefined
     for (let p = 0; p < 50; p++) {
       const q = new URLSearchParams({
         jql,
@@ -159,11 +212,21 @@ async function searchJira(site, jql, fields, headers, origin) {
       })
       const data = await fetchJson(`${site}/rest/api/2/search?${q}`, headers, origin)
       if (!Array.isArray(data.issues)) throw httpErr('Jira v2 search returned no issues array.', { nonJson: true })
+      lastTotal = data.total
       for (const x of data.issues) out.push(x)
-      if (!data.issues.length) break
+      if (!data.issues.length) {
+        done = true
+        break
+      }
       startAt += data.issues.length
-      if (typeof data.total === 'number' && startAt >= data.total) break
+      if (typeof data.total === 'number' && startAt >= data.total) {
+        done = true
+        break
+      }
     }
+    if (!done && typeof lastTotal === 'number' && startAt < lastTotal)
+      console.error('Warning: Jira search results were truncated at 50 pages; narrow the JQL query.')
+    await fillTruncated(out, '2', site, headers, origin)
     return out
   } catch (v2Err) {
     if (v3Err?.status === 400 && isFallbackable(v2Err)) throw v3Err
@@ -184,7 +247,11 @@ export async function runJira(argv) {
     parsedSite = new URL(site),
     origin = parsedSite.origin
   const auth = buildAuthHeader(authArg)
-  if (auth && parsedSite.protocol === 'http:' && !['localhost', '127.0.0.1'].includes(parsedSite.hostname))
+  if (
+    auth &&
+    parsedSite.protocol === 'http:' &&
+    !['localhost', '127.0.0.1', '[::1]', '::1'].includes(parsedSite.hostname)
+  )
     throw new Error('Refusing to send Jira credentials over plaintext http://. Use https://.')
   const headers = { accept: 'application/json', 'user-agent': 'so-far', ...(auth && { authorization: auth }) }
   if (cmd === 'list') {

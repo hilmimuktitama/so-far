@@ -39,7 +39,8 @@ export {
 } from './tickets.mjs'
 export { escRe, groupBy } from './util.mjs'
 
-const HELP = `lens.mjs finish [refresh]   builds paragraph.html and prints the brief in the story folder
+const HELP = `lens.mjs finish [refresh] [folder]   builds paragraph.html and prints the brief in the story folder
+lens.mjs paragraph <tickets.json> <story.json> [out.html] [taste.json]
 lens.mjs check-update              checks claims.json against update.md and tickets.json in the folder
 lens.mjs finish-update             builds update.html and prints what does not match
 lens.mjs from-csv <export.csv> [map.json]       writes tickets.json from any CSV
@@ -143,15 +144,24 @@ async function main([cmd, a, b, c, d, ...more]) {
     return console.log(formatAudit(done))
   }
   const finish = cmd === 'finish'
+  let finishDir = '.'
   if (finish) {
-    if ((a && a !== 'refresh') || b) throw new Error('Use finish or finish refresh in the story folder.')
-    c = a === 'refresh' ? 'story-before.json' : undefined
-    d = c && 'tickets-before.json'
-    a = 'tickets.json'
-    b = 'story.json'
+    let refresh = false,
+      folder
+    for (const x of [a, b, c, d, ...more]) {
+      if (x === undefined) continue
+      if (x === 'refresh' && !refresh) refresh = true
+      else if (folder === undefined && x !== 'refresh') folder = x
+      else throw new Error('Use finish [refresh] [folder] in the story folder.')
+    }
+    finishDir = folder ?? '.'
+    c = refresh ? join(finishDir, 'story-before.json') : undefined
+    d = c && join(finishDir, 'tickets-before.json')
+    a = join(finishDir, 'tickets.json')
+    b = join(finishDir, 'story.json')
     cmd = 'brief'
   }
-  if (cmd === 'check' || cmd === 'view' || cmd === 'brief') {
+  if (cmd === 'check' || cmd === 'view' || cmd === 'brief' || cmd === 'paragraph') {
     if (!a || !b) {
       console.error(`lens.mjs ${cmd} <tickets.json> <story.json>`)
       process.exitCode = 1
@@ -163,6 +173,12 @@ async function main([cmd, a, b, c, d, ...more]) {
       console.error(bad.join('\n'))
       process.exitCode = 1
       return
+    }
+    if (cmd === 'paragraph') {
+      const { writePage } = await import('./paragraph.mjs')
+      const out = c ?? 'paragraph.html'
+      writePage(s, t, day, b, out, d)
+      return console.log(out)
     }
     if (cmd === 'check') {
       const q = questions(s, t, day, headings)
@@ -188,7 +204,7 @@ async function main([cmd, a, b, c, d, ...more]) {
       const reply = formatBrief(brief(s, t, day, before))
       if (finish) {
         const { writePage } = await import('./paragraph.mjs')
-        writePage(s, t, day, b, 'paragraph.html')
+        writePage(s, t, day, b, join(finishDir, 'paragraph.html'))
       }
       return console.log(reply)
     }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Linear to tickets.json. Read only: it sends queries, never changes.
 //   linear.mjs list <auto|env|key-file>                     teams and projects you can choose
-//   linear.mjs get  <auto|env|key-file> <team key or project name>   writes tickets.json
+//   linear.mjs get  <auto|env|key-file> <team key or project name, id or slugId>   writes tickets.json
 // "auto" and "env" read LINEAR_API_KEY from the environment. It is never printed or saved.
 import { readFileSync, realpathSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
@@ -63,7 +63,9 @@ export function fromLinear(issues) {
 
 async function main([cmd, file, name]) {
   if (!['list', 'get'].includes(cmd) || !file || (cmd === 'get' && !name)) {
-    console.error('linear.mjs list <auto|env|key-file>\nlinear.mjs get <auto|env|key-file> <team key or project name>')
+    console.error(
+      'linear.mjs list <auto|env|key-file>\nlinear.mjs get <auto|env|key-file> <team key or project name, id or slugId>'
+    )
     process.exitCode = 1
     return
   }
@@ -89,39 +91,45 @@ async function main([cmd, file, name]) {
   const pages = async (field, fields, size, args = '', vars = '', values = {}) => {
     const out = [],
       seen = new Set()
-    let after = null,
-      count = 0
-    do {
+    let after = null
+    for (let page = 0; page < 50; page++) {
       const c = (
         await ask(
           `query($after:String${vars}){ ${field}(first:${size}, after:$after${args}){ nodes{ ${fields} } pageInfo{ hasNextPage endCursor } } }`,
           { ...values, after }
         )
       )?.[field]
-      if (!c) break
-      for (const x of c.nodes ?? []) out.push(x)
-      const next = c.pageInfo?.hasNextPage ? c.pageInfo.endCursor : null
-      after = next && !seen.has(next) && ++count < 50 ? (seen.add(next), next) : null
-    } while (after)
+      if (!Array.isArray(c?.nodes)) throw new Error(`Linear returned no ${field} list.`)
+      out.push(...c.nodes)
+      if (!c.pageInfo?.hasNextPage) return out
+      after = c.pageInfo.endCursor
+      if (!after || seen.has(after)) throw new Error(`Linear pagination stalled for ${field}.`)
+      seen.add(after)
+    }
+    console.error(`Warning: Linear ${field} results were capped at 50 pages.`)
     return out
   }
   const teams = await pages('teams', 'key name', 50),
-    projects = await pages('projects', 'id name description content', 50)
+    projects = await pages('projects', 'id name slugId', 50)
   if (cmd === 'list') {
+    const dupes = new Map()
+    for (const p of projects) dupes.set(p.name, (dupes.get(p.name) ?? 0) + 1)
     console.log(
       'Teams\n' +
         teams.map(t => `  ${t.key}  ${t.name}`).join('\n') +
         '\nProjects\n' +
-        projects.map(p => `  ${p.name}`).join('\n')
+        projects.map(p => `  ${p.name}${dupes.get(p.name) > 1 ? `  ${p.slugId ?? p.id}` : ''}`).join('\n')
     )
     return
   }
   const team = teams.find(t => t.key === name),
-    found = projects.filter(p => p.name === name)
+    found = projects.filter(p => p.name === name || p.id === name || p.slugId === name)
   if (!team && found.length !== 1)
     throw new Error(
       found.length
-        ? `${found.length} projects are called "${name}".`
+        ? `${found.length} projects match "${name}": ${found
+            .map(p => `${p.name} (id ${p.id}${p.slugId ? `, slugId ${p.slugId}` : ''})`)
+            .join('; ')}. Pass one id or slugId.`
         : `No team key or project called "${name}". Run list.`
     )
   const H = 'nodes{ createdAt fromState{ name type } toState{ name type } } pageInfo{ hasNextPage endCursor }',
@@ -165,9 +173,12 @@ async function main([cmd, file, name]) {
     }
   }
   const tickets = fromLinear(issues)
+  const p = team
+    ? null
+    : (await ask(`query($id:String!){ project(id:$id){ description content } }`, { id: found[0].id }))?.project
   writeTickets(tickets)
-  if (!team && (found[0].description || found[0].content))
-    console.log('The project says:\n' + [found[0].description, found[0].content].filter(Boolean).join('\n\n'))
+  if (p?.description || p?.content)
+    console.log('The project says:\n' + [p.description, p.content].filter(Boolean).join('\n\n'))
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href)
   main(process.argv.slice(2)).catch(e => {

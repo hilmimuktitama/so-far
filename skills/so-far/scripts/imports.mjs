@@ -135,11 +135,23 @@ export function fromJira(raw, site, words = {}) {
         history.push([date < history.at(-1)[0] ? history.at(-1)[0] : date, guess(lastStatus)])
       }
     const pending = PENDING_RELEASE_RE.test(st.name)
-    const shipped = (f.fixVersions ?? [])
+    const stage = guess(st.name)
+    const isDropped =
+      NON_FIX_RE.test(st.name ?? '') ||
+      ((cat === 'done' || (!cat && stage === 'done')) && NON_FIX_RE.test(f.resolution?.name ?? ''))
+    const category = cat === 'done' ? 'done' : cat === 'new' ? 'todo' : stage === 'todo' ? 'doing' : stage
+    const now = ownWord(st.name) ?? (isDropped ? 'dropped' : stage === 'review' ? stage : category)
+    const closed = normalizeDay(f.resolutiondate),
+      updated = normalizeDay(f.updated)
+    const hasUnreleased = f.fixVersions?.some(v => v && v.released === false && !/^n\/?a$/i.test(v.name ?? ''))
+    const releases = (f.fixVersions ?? [])
       .filter(v => v && v.released && v.releaseDate)
       .map(v => normalizeDay(v.releaseDate))
       .filter(Boolean)
-      .sort()[0]
+      .sort()
+    const doneDays = history.filter(([, s]) => s === 'done').map(([d]) => d)
+    const latestDone = now === 'done' ? (closed ?? doneDays.at(-1)) : doneDays.at(-1)
+    const shipped = hasUnreleased && latestDone ? releases.find(date => date >= latestDone) : releases[0]
     const left = {}
     let into
     // A ticket can leave an epic so that the epic can close. The epic does not show that. The ticket does.
@@ -151,30 +163,17 @@ export function fromJira(raw, site, words = {}) {
           if (x.toString) delete left[x.toString]
           into = /^[A-Z][A-Z0-9_]*-\d+$/.test(x.toString ?? '') ? x.toString : undefined
         }
-    const isDropped = NON_FIX_RE.test(st.name ?? '') || (cat === 'done' && NON_FIX_RE.test(f.resolution?.name ?? ''))
-    const stage = guess(st.name)
-    const category = cat === 'done' ? 'done' : cat === 'new' ? 'todo' : stage === 'todo' ? 'doing' : stage
-    const now = ownWord(st.name) ?? (isDropped ? 'dropped' : stage === 'review' ? stage : category)
-    const unreleased =
-      pending || (!shipped && f.fixVersions?.some(v => v && v.released === false && !/^n\/?a$/i.test(v.name ?? '')))
+    const unreleased = pending || (!shipped && hasUnreleased)
     // The epic it is in: a parent, an epic link field, or the last epic it was moved to.
-    const proj = typeof i.key === 'string' && i.key.includes('-') ? i.key.split('-')[0] + '-' : ''
     const cfVals = Object.entries(f)
       .filter(([n, v]) => n.startsWith('customfield_') && typeof v === 'string' && /^[A-Z][A-Z0-9_]*-\d+$/.test(v))
       .map(([, v]) => v)
-    const link =
-      f.parent?.key ??
-      into ??
-      cfVals.find(v => knownKeys.has(v)) ??
-      (proj ? cfVals.find(v => v.startsWith(proj)) : undefined) ??
-      cfVals[0]
+    const link = f.parent?.key ?? into ?? cfVals.find(v => knownKeys.has(v))
     const desc = toPlain(f.description),
       comments = (f.comment?.comments ?? [])
         .filter(c => c && typeof c === 'object')
         .map(c => toPlain(c.body))
         .filter(Boolean)
-    const closed = normalizeDay(f.resolutiondate),
-      updated = normalizeDay(f.updated)
     // Only correct a guessed category for the same status. A different status is a transition.
     const at = (now === 'done' || now === 'dropped' ? closed : null) ?? updated ?? created
     if (lastStatus && lastStatus === st.name && at <= history.at(-1)[0]) history.at(-1)[1] = now

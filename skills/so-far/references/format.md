@@ -96,6 +96,8 @@ node SKILL/scripts/linear.mjs list auto
 node SKILL/scripts/linear.mjs get auto "Team key or project name"
 ```
 
+If projects share a name, pass the project ID or the slug shown by `list`.
+
 Pass a key file path instead of `auto` (or `env`) if the key is in a file. Linear does not know when work was released, so name the launch ticket in `release`, or ask the person what "out" means here.
 
 #### GitHub

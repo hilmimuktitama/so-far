@@ -35,21 +35,23 @@ const labelStage = l => {
   return st === 'review' || st === 'doing' ? st : null
 }
 
+function activeStage(labels) {
+  const stages = [...labels].map(labelStage)
+  return stages.includes('review') ? 'review' : stages.includes('doing') ? 'doing' : 'todo'
+}
+
 function releaseDay(issue, releases) {
+  const created = day(issue.created_at) ?? ''
   const pub = (Array.isArray(releases) ? releases : [])
-    .filter(r => r && !r.draft && !r.prerelease && day(r.published_at))
+    .filter(r => r && !r.draft && !r.prerelease && day(r.published_at) >= created && day(r.published_at))
     .sort((a, b) => (a.published_at < b.published_at ? -1 : a.published_at > b.published_at ? 1 : 0))
-  const closedDay = day(issue.closed_at),
-    afterClose = r => !closedDay || day(r.published_at) >= closedDay
+  const closedDay = day(issue.closed_at)
   const ms = norm(issue.milestone?.title)
-  if (ms) {
-    const hit = pub.find(r => (norm(r.tag_name) === ms || norm(r.name) === ms) && afterClose(r))
-    if (hit) return day(hit.published_at)
-  }
   const num = Number(issue.number)
-  if (!Number.isInteger(num) || num <= 0) return undefined
-  const ref = new RegExp(`(?<![\\w-])#${num}\\b`),
-    hit = pub.find(r => ref.test(r.body ?? '') && afterClose(r))
+  const ref = Number.isInteger(num) && num > 0 ? new RegExp(`(?<![\\w-])#${num}\\b`) : null
+  const pick = list =>
+    (ms && list.find(r => norm(r.tag_name) === ms || norm(r.name) === ms)) || list.find(r => ref?.test(r.body ?? ''))
+  const hit = (closedDay && pick(pub.filter(r => day(r.published_at) >= closedDay))) || pick(pub)
   return hit ? day(hit.published_at) : undefined
 }
 
@@ -71,15 +73,19 @@ export function fromGitHub(issues, releases = []) {
         }
       const active = new Set(),
         rawEvents = Array.isArray(i._events) ? i._events : Array.isArray(i.events) ? i.events : []
+      let isClosed = false
       for (const e of [...rawEvents].filter(e => e && typeof e === 'object').sort(byTime)) {
         const d = day(e.created_at)
         if (!d) continue
-        if (e.event === 'labeled' && e.label?.name) {
-          active.add(e.label.name)
-          const st = labelStage(e.label.name)
-          if (st) push(d, st)
-        } else if (e.event === 'unlabeled' && e.label?.name) active.delete(e.label.name)
-        else if (e.event === 'closed') {
+        if ((e.event === 'labeled' || e.event === 'unlabeled') && e.label?.name) {
+          if (e.event === 'labeled') active.add(e.label.name)
+          else active.delete(e.label.name)
+          if (!isClosed && labelStage(e.label.name)) {
+            const stage = activeStage(active)
+            if (stage !== history.at(-1)[1]) push(d, stage)
+          }
+        } else if (e.event === 'closed') {
+          isClosed = true
           const drop =
             e.state_reason === 'not_planned' ||
             e.state_reason === 'duplicate' ||
@@ -87,7 +93,10 @@ export function fromGitHub(issues, releases = []) {
               (e.state_reason === 'completed' ? HARD_DROPPED : NON_FIX_LABEL_RE).test(stripScope(l))
             )
           push(d, drop ? 'dropped' : 'done')
-        } else if (e.event === 'reopened') push(d, 'todo')
+        } else if (e.event === 'reopened') {
+          isClosed = false
+          push(d, activeStage(active))
+        }
       }
       const hasHardDrop = labels.some(l => HARD_DROPPED.test(stripScope(l)))
       const isDropped =
@@ -96,17 +105,7 @@ export function fromGitHub(issues, releases = []) {
           i.state_reason === 'duplicate' ||
           hasHardDrop ||
           (i.state_reason !== 'completed' && labels.some(l => NON_FIX_LABEL_RE.test(stripScope(l)))))
-      const stages = labels.map(labelStage)
-      const now =
-        i.state === 'closed'
-          ? isDropped
-            ? 'dropped'
-            : 'done'
-          : stages.includes('review')
-            ? 'review'
-            : stages.includes('doing')
-              ? 'doing'
-              : 'todo'
+      const now = i.state === 'closed' ? (isDropped ? 'dropped' : 'done') : activeStage(labels)
       const shipped = now === 'done' ? releaseDay(i, releases) : undefined,
         updatedDay = day(i.updated_at)
       const unreleased = now === 'done' && !shipped && i.milestone?.state === 'open'
@@ -191,7 +190,7 @@ export const safeNextLink = (linkHeader, repo) => {
     const u = new URL(raw)
     if (u.origin !== 'https://api.github.com' || u.username || u.password) return null
     return u.pathname.startsWith(`/repos/${repo}/`) ||
-      /^\/repositories\/\d+\/(?:issues|milestones|labels|releases)$/.test(u.pathname)
+      /^\/repositories\/\d+\/(?:issues(?:\/\d+\/(?:events|comments))?|milestones|labels|releases)$/.test(u.pathname)
       ? u.href
       : null
   } catch {
@@ -267,15 +266,21 @@ async function main([cmd, ...args]) {
       )
     return { data: j, next: safeNextLink(r.headers.get('link'), repo) }
   }
+  let rateLimited = false
   const pages = async url => {
     const out = [],
       seen = new Set()
-    for (let u = url, n = 0; u && !seen.has(u) && n < 50; n++) {
+    let u = url,
+      n = 0
+    for (; u && !seen.has(u) && n < 50; n++) {
+      if (rateLimited) throw new Error('GitHub rate limit reached.')
       seen.add(u)
       const { data, next } = await ask(u)
       if (Array.isArray(data)) for (const x of data) out.push(x)
       u = next
     }
+    if (u && n >= 50 && !seen.has(u))
+      console.error('Warning: GitHub results were capped at 50 pages; some results may be missing.')
     return out
   }
   if (cmd === 'list') {
@@ -316,8 +321,7 @@ async function main([cmd, ...args]) {
   }
   if (label) q.set('labels', label)
   const issues = await pages(`${api}/issues?${q}`)
-  let releases = [],
-    rateLimited = false
+  let releases = []
   try {
     releases = await pages(`${api}/releases?per_page=100`)
   } catch (e) {
@@ -326,8 +330,9 @@ async function main([cmd, ...args]) {
   }
   const only = issues.filter(i => i && typeof i === 'object' && !i.pull_request)
   let missedEvents = 0,
-    missedComments = 0
-  for (const i of only) {
+    missedComments = 0,
+    nextIssue = 0
+  const handle = async i => {
     const num = Number(i.number)
     if (rateLimited || !Number.isInteger(num) || num <= 0) {
       i._events = []
@@ -336,7 +341,7 @@ async function main([cmd, ...args]) {
         missedEvents++
         if (i.comments > 0) missedComments++
       }
-      continue
+      return
     }
     try {
       i._events = await pages(`${api}/issues/${num}/events?per_page=100`)
@@ -355,8 +360,15 @@ async function main([cmd, ...args]) {
           console.error(`Warning: could not fetch issue comments (${e.message}); comment quotes may be missing.`)
         if (/\b(403|429)\b/.test(e.message)) rateLimited = true
       }
-    } else i._comments = []
+    } else {
+      if (i.comments > 0) missedComments++
+      i._comments = []
+    }
   }
+  const worker = async () => {
+    while (nextIssue < only.length) await handle(only[nextIssue++])
+  }
+  await Promise.all(Array.from({ length: Math.min(4, only.length) }, worker))
   if (missedEvents > 1) console.error(`Warning: skipped timeline events on ${missedEvents} issues.`)
   if (missedComments > 1) console.error(`Warning: skipped comments on ${missedComments} issues.`)
   writeTickets(fromGitHub(only, releases))

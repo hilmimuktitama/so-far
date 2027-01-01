@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { buildAuthHeader, buildEpicJql, parseJiraTarget } from '../skills/so-far/scripts/jira.mjs'
+import { fromJira } from '../skills/so-far/scripts/imports.mjs'
 
 const root = join(import.meta.dirname, '..')
 const jiraCli = join(root, 'skills/so-far/scripts/jira.mjs')
@@ -220,4 +221,209 @@ test('Jira CLI get works against mocked Jira Cloud v3 (nextPageToken + cycle gua
   })
   assert.equal(httpAuth.status, 1)
   assert.ok(httpAuth.stderr.includes('plaintext http://'))
+})
+
+test('P3: Jira paginates truncated inline changelog/comments and keeps pre-prefixed token files', t => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'jira-p3-')))
+  t.after(() => rmSync(dir, { recursive: true }))
+
+  const tokFile = join(dir, 'tok')
+  writeFileSync(tokFile, 'Bearer pat-abc\n')
+  assert.equal(buildAuthHeader(tokFile, {}), 'Bearer pat-abc')
+  writeFileSync(tokFile, 'basic dXNlcjpwYXNz\n')
+  assert.equal(buildAuthHeader(tokFile, {}), 'basic dXNlcjpwYXNz')
+
+  writeFileSync(tokFile, 'Bearer pat-abc\n')
+  const mock = join(dir, 'p3.mjs')
+  writeFileSync(
+    mock,
+    `
+    globalThis.fetch = async (url, opts) => {
+      if (opts.headers.authorization !== 'Bearer pat-abc')
+        return new Response(JSON.stringify({ message: 'bad auth ' + opts.headers.authorization }), { status: 401 })
+      if (url.endsWith('/rest/api/3/field')) return new Response(JSON.stringify([]), { status: 200 })
+      if (url.includes('/rest/api/3/search/jql')) {
+        return new Response(JSON.stringify({
+          isLast: true,
+          issues: [{
+            key: 'SHOP-7',
+            fields: {
+              summary: 'Paginated issue',
+              status: { name: 'Done', statusCategory: { key: 'done' } },
+              created: '2026-01-01T00:00:00Z',
+              resolutiondate: '2026-01-10T00:00:00Z',
+              comment: { total: 3, comments: [{ body: 'first comment' }] }
+            },
+            changelog: {
+              total: 2,
+              histories: [{ created: '2026-01-08T00:00:00Z', items: [{ field: 'status', fromString: 'In Progress', toString: 'Done' }] }]
+            }
+          }]
+        }), { status: 200 })
+      }
+      if (url.includes('/rest/api/3/issue/SHOP-7/changelog')) {
+        if (!url.includes('startAt=0')) return new Response('', { status: 400 })
+        return new Response(JSON.stringify({
+          values: [{ created: '2026-01-03T00:00:00Z', items: [{ field: 'status', fromString: 'To Do', toString: 'In Progress' }] }, { created: '2026-01-08T00:00:00Z', items: [{ field: 'status', fromString: 'In Progress', toString: 'Done' }] }]
+        }), { status: 200 })
+      }
+      if (url.includes('/rest/api/3/issue/SHOP-7/comment')) {
+        if (!url.includes('startAt=1')) return new Response('', { status: 400 })
+        return new Response(JSON.stringify({ comments: [{ body: 'second comment' }, { body: 'third comment' }] }), { status: 200 })
+      }
+      return new Response(JSON.stringify({ message: 'Unexpected URL: ' + url }), { status: 404 })
+    }
+  `
+  )
+  const res = spawnSync(
+    process.execPath,
+    ['--import', mock, jiraCli, 'get', tokFile, 'https://acme.atlassian.net/browse/SHOP-7'],
+    {
+      cwd: dir,
+      encoding: 'utf8'
+    }
+  )
+  assert.equal(res.status, 0, res.stderr)
+  const saved = JSON.parse(readFileSync(join(dir, 'tickets.json'), 'utf8'))
+  const ticket = saved.tickets[0]
+  assert.ok(ticket.text.includes('first comment'))
+  assert.ok(ticket.text.includes('second comment') && ticket.text.includes('third comment'))
+  assert.deepEqual(ticket.history, [
+    ['2026-01-01', 'todo'],
+    ['2026-01-03', 'doing'],
+    ['2026-01-08', 'done']
+  ])
+})
+
+test('P3: fromJira handles reopened releases, unrelated custom fields, and missing statusCategory', () => {
+  const reopened = {
+    key: 'SHOP-10',
+    fields: {
+      summary: 'Reopened after release',
+      status: { name: 'Done', statusCategory: { key: 'done' } },
+      created: '2026-01-01T00:00:00Z',
+      resolutiondate: '2026-01-25T00:00:00Z',
+      fixVersions: [
+        { name: '1.0', released: true, releaseDate: '2026-01-10' },
+        { name: '2.0', released: false, releaseDate: '2026-03-01' }
+      ]
+    },
+    changelog: {
+      histories: [
+        { created: '2026-01-20T00:00:00Z', items: [{ field: 'status', fromString: 'In Progress', toString: 'Done' }] },
+        { created: '2026-01-25T00:00:00Z', items: [{ field: 'status', fromString: 'Done', toString: 'Reopened' }] }
+      ]
+    }
+  }
+  const unrelated = {
+    key: 'SHOP-11',
+    fields: {
+      summary: 'Unrelated link field',
+      status: { name: 'To Do', statusCategory: { key: 'new' } },
+      created: '2026-01-01T00:00:00Z',
+      customfield_99999: 'SHOP-999'
+    }
+  }
+  const dropped = {
+    key: 'SHOP-12',
+    fields: {
+      summary: 'Closed without category',
+      status: { name: 'Closed' },
+      resolution: { name: "Won't Fix" },
+      created: '2026-01-01T00:00:00Z',
+      resolutiondate: '2026-01-05T00:00:00Z'
+    }
+  }
+  const out = fromJira({ issues: [reopened, unrelated, dropped] }, 'https://acme.atlassian.net')
+  const byKey = Object.fromEntries(out.map(x => [x.key, x]))
+  assert.equal(byKey['SHOP-10'].unreleased, true)
+  assert.equal(byKey['SHOP-10'].shipped, undefined)
+  reopened.fields.fixVersions.push({ name: '1.1', released: true, releaseDate: '2026-01-30' })
+  assert.equal(fromJira({ issues: [reopened] }, 'https://example.org')[0].shipped, '2026-01-30')
+  assert.equal(byKey['SHOP-11'].parent, undefined)
+  assert.equal(byKey['SHOP-12'].history.at(-1)[1], 'dropped')
+})
+
+test('P3: Linear CLI avoids fetching project descriptions, disambiguates duplicates, and accepts id/slugId', t => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'linear-p3-')))
+  t.after(() => rmSync(dir, { recursive: true }))
+  const logFile = join(dir, 'requests.jsonl')
+  const mock = join(dir, 'linear.mjs')
+  writeFileSync(
+    mock,
+    `
+    import { appendFileSync } from 'node:fs'
+    const log = ${JSON.stringify(logFile)}
+    globalThis.fetch = async (url, opts) => {
+      const body = JSON.parse(opts.body)
+      if (body.query.includes('project(id:') && body.variables.id === 'p3')
+        return Response.json({errors: [{message: 'Project unavailable'}]})
+      appendFileSync(log, JSON.stringify({ query: body.query, variables: body.variables }) + '\\n')
+      const data = body.query.includes('project(id:')
+        ? { project: { description: 'Project description here', content: 'Project notes here' } }
+        : body.query.includes('projects(')
+          ? {
+              projects: {
+                nodes: [
+                  { id: 'p1', name: 'Alpha', slugId: 'alpha-1' },
+                  { id: 'p2', name: 'Alpha', slugId: 'alpha-2' }, {id:'p3', name:'Beta',slugId:'beta-1'}
+                ],
+                pageInfo: { hasNextPage: false, endCursor: null }
+              }
+            }
+          : body.query.includes('teams(')
+            ? { teams: { nodes: [{ key: 'ENG', name: 'Engineering' }], pageInfo: { hasNextPage: false, endCursor: null } } }
+            : body.query.includes('issues(')
+              ? { issues: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } } }
+              : {}
+      return new Response(JSON.stringify({ data }), { status: 200 })
+    }
+  `
+  )
+  const linearCli = join(root, 'skills/so-far/scripts/linear.mjs')
+  const run = args =>
+    spawnSync(process.execPath, ['--import', mock, linearCli, ...args], {
+      cwd: dir,
+      encoding: 'utf8',
+      env: { ...process.env, LINEAR_API_KEY: 'test-key' }
+    })
+
+  const listRes = run(['list', 'auto'])
+  assert.equal(listRes.status, 0, listRes.stderr)
+  assert.ok(listRes.stdout.includes('Engineering') && listRes.stdout.includes('Alpha'))
+  const listLog = readFileSync(logFile, 'utf8')
+    .trim()
+    .split('\n')
+    .map(l => JSON.parse(l))
+  const projectsQuery = listLog.find(x => x.query.includes('projects('))
+  assert.ok(projectsQuery && !projectsQuery.query.includes('description') && !projectsQuery.query.includes('content'))
+  assert.ok(projectsQuery.query.includes('slugId'))
+
+  writeFileSync(logFile, '')
+  const dupRes = run(['get', 'auto', 'Alpha'])
+  assert.equal(dupRes.status, 1)
+  assert.ok(dupRes.stderr.includes('p1') && dupRes.stderr.includes('p2'))
+  assert.ok(dupRes.stderr.includes('alpha-1') && dupRes.stderr.includes('alpha-2'))
+
+  writeFileSync(logFile, '')
+  const slugRes = run(['get', 'auto', 'alpha-2'])
+  assert.equal(slugRes.status, 0, slugRes.stderr)
+  assert.ok(slugRes.stdout.includes('The project says:'))
+  assert.ok(slugRes.stdout.includes('Project description here'))
+  const slugLog = readFileSync(logFile, 'utf8')
+    .trim()
+    .split('\n')
+    .map(l => JSON.parse(l))
+  const projectQuery = slugLog.find(x => x.query.includes('project(id:'))
+  assert.deepEqual(projectQuery.variables, { id: 'p2' })
+
+  const idRes = run(['get', 'auto', 'p1'])
+  assert.equal(idRes.status, 0, idRes.stderr)
+  assert.ok(idRes.stdout.includes('Project notes here'))
+  const file = join(dir, 'tickets.json')
+  writeFileSync(file, 'previous export')
+  const failed = run(['get', 'auto', 'p3'])
+  assert.equal(failed.status, 1)
+  assert.match(failed.stderr, /Project unavailable/)
+  assert.equal(readFileSync(file, 'utf8'), 'previous export')
 })

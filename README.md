@@ -120,7 +120,7 @@ Taste decides how a sentence looks, never whether it is true. Tracking staging-o
 Or build one locally:
 
 ```sh
-node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json
+node skills/so-far/scripts/lens.mjs paragraph examples/checkout/tickets.json examples/checkout/story.json
 ```
 
 <details>
@@ -128,13 +128,16 @@ node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples
 
 ```sh
 # Build the illustrative checkout example with a taste
-node skills/so-far/scripts/paragraph.mjs examples/checkout/tickets.json examples/checkout/story.json paragraph.html examples/tastes/book.json
+node skills/so-far/scripts/lens.mjs paragraph examples/checkout/tickets.json examples/checkout/story.json paragraph.html examples/tastes/book.json
 
 # Build the Kafka snapshots
-node skills/so-far/scripts/paragraph.mjs examples/finished/tickets.json examples/finished/story.json
-node skills/so-far/scripts/paragraph.mjs examples/in-progress/tickets.json examples/in-progress/story.json
+node skills/so-far/scripts/lens.mjs paragraph examples/finished/tickets.json examples/finished/story.json
+node skills/so-far/scripts/lens.mjs paragraph examples/in-progress/tickets.json examples/in-progress/story.json
 
-# Run tests, story checks, and example + taste builds
+# Build in a story folder and print the brief
+node skills/so-far/scripts/lens.mjs finish examples/checkout
+
+# Run tests and story checks. Verification removes its temporary builds.
 npm test
 npm run check:examples
 npm run verify
