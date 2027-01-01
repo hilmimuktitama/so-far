@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Script } from 'node:vm'
+import { Script, createContext, runInContext } from 'node:vm'
 import { join } from 'node:path'
 import { brief, check, formatBrief, open, page as fullPage } from '../skills/so-far/scripts/lens.mjs'
 import { data, page as paragraphPage } from '../skills/so-far/scripts/paragraph.mjs'
@@ -177,6 +177,359 @@ test('the reply names a promise that was given up, and the day a built one is pl
   assert.ok(!later.includes('Given up') && later.includes('No change in availability'))
 })
 
+
+test('P2: top row shows the note first and the title/as-of line outside the hidden drawer', () => {
+  const { list, story, day } = open(
+    join(root, 'examples/checkout/tickets.json'),
+    join(root, 'examples/checkout/story.json')
+  )
+  const html = paragraphPage(story, list, day)
+  const note = html.indexOf('<p id="note">AI can make mistakes.</p>')
+  const meta = html.indexOf('<span id="meta-line">')
+  const drawer = html.indexOf('<div id="drawer" hidden>')
+  assert.ok(note >= 0 && meta > note && drawer > meta, 'meta-line sits in the top row before the drawer')
+  assert.ok(html.includes('<div id="top">'))
+})
+
+test('P2: print CSS keeps blockers and given-up promises, and stop/care differ beyond color', () => {
+  const { list, story, day } = open(
+    join(root, 'examples/checkout/tickets.json'),
+    join(root, 'examples/checkout/story.json')
+  )
+  const html = paragraphPage(story, list, day)
+  const print = html.slice(html.indexOf('@media print {'))
+  assert.ok(print.includes('#p-care') && print.includes('#p-gone'))
+  assert.ok(!/#more,\s*#bar,\s*#p-care/.test(print), 'print hide list must not include #p-care')
+  assert.ok(!/,\s*#p-gone,/.test(print), 'print hide list must not include #p-gone')
+  assert.match(html, /\.ask\.stop\s*\{[^}]*underline dashed/)
+  assert.match(html, /\.ask\.care\s*\{[^}]*underline dotted/)
+  assert.match(html, /#p-care,\s*#p-gone\s*\{[^}]*display:\s*block\s*!important/)
+})
+
+function mockPage(html, { canvasContext = null } = {}) {
+  const byId = new Map()
+  class El {
+    constructor(tag = 'div') {
+      this._tag = String(tag).toUpperCase()
+      this.children = []
+      this.className = ''
+      this._attrs = {}
+      this.dataset = {}
+      this.hidden = false
+      this.value = ''
+      this.style = { setProperty: (k, v) => (this.style[k] = v) }
+      this._id = ''
+    }
+    get tagName() {
+      return this._tag
+    }
+    get id() {
+      return this._id
+    }
+    set id(v) {
+      this._id = String(v)
+      this._attrs.id = this._id
+      byId.set(this._id, this)
+    }
+    get classList() {
+      const self = this,
+        list = () => self.className.split(/\s+/).filter(Boolean)
+      return {
+        contains: c => list().includes(c),
+        add: c => {
+          if (!list().includes(c)) self.className = [...list(), c].join(' ')
+        },
+        remove: c => {
+          self.className = list()
+            .filter(x => x !== c)
+            .join(' ')
+        },
+        toggle: (c, force) => {
+          const on = force === undefined ? !list().includes(c) : force
+          if (on) {
+            if (!list().includes(c)) self.className = [...list(), c].join(' ')
+          } else self.className = list()
+            .filter(x => x !== c)
+            .join(' ')
+          return on
+        }
+      }
+    }
+    get textContent() {
+      return this.children.map(c => (typeof c === 'string' ? c : c.textContent)).join('')
+    }
+    set textContent(v) {
+      this.children = [String(v)]
+    }
+    append(...k) {
+      for (const c of k) {
+        if (typeof c === 'object' && c !== null) c.parent = this
+        this.children.push(c)
+      }
+    }
+    replaceChildren(...k) {
+      this.children = []
+      this.append(...k)
+    }
+    after(...k) {
+      if (!this.parent) return
+      const at = this.parent.children.indexOf(this)
+      for (const c of k) {
+        if (typeof c === 'object' && c !== null) c.parent = this.parent
+      }
+      this.parent.children.splice(at + 1, 0, ...k)
+    }
+    remove() {
+      if (!this.parent) return
+      const at = this.parent.children.indexOf(this)
+      if (at >= 0) this.parent.children.splice(at, 1)
+    }
+    setAttribute(k, v) {
+      this._attrs[k] = String(v)
+      if (k === 'id') this.id = v
+    }
+    getAttribute(k) {
+      return this._attrs[k] ?? null
+    }
+    hasAttribute(k) {
+      return k in this._attrs
+    }
+    matches(sel) {
+      return sel.split(',').some(part => {
+        const s = part.trim()
+        if (!s) return false
+        if (s.startsWith('.')) return this.classList.contains(s.slice(1))
+        if (s.startsWith('[')) return false
+        return this.tagName === s.toUpperCase()
+      })
+    }
+    closest(sel) {
+      let n = this
+      while (n) {
+        if (n.matches?.(sel)) return n
+        n = n.parent
+      }
+      return null
+    }
+    contains(n) {
+      if (n === this) return true
+      return n instanceof El && this.children.some(c => typeof c !== 'string' && c.contains(n))
+    }
+    querySelectorAll(sel) {
+      const out = []
+      const walk = e => {
+        for (const c of e.children) {
+          if (typeof c === 'string') continue
+          if (c.matches(sel)) out.push(c)
+          walk(c)
+        }
+      }
+      walk(this)
+      return out
+    }
+    querySelector(sel) {
+      return this.querySelectorAll(sel)[0] ?? null
+    }
+    focus() {}
+    click() {}
+    getClientRects() {
+      return []
+    }
+    getBoundingClientRect() {
+      return { top: 0, bottom: 0 }
+    }
+    animate() {}
+    scrollIntoView() {}
+    getContext() {
+      return canvasContext
+    }
+  }
+  const document = {
+    documentElement: new El('html'),
+    body: new El('body'),
+    activeElement: null,
+    createElement: tag => new El(tag),
+    getElementById: id => byId.get(id) ?? null,
+    fonts: { load: () => Promise.resolve() }
+  }
+  for (const m of html.matchAll(/<(\w+)[^>]*\bid="([^"]+)"/g)) {
+    const e = new El(m[1])
+    e.id = m[2]
+  }
+  const ctx = {
+    document,
+    HTMLElement: El,
+    matchMedia: () => ({ matches: true }),
+    getComputedStyle: () => ({
+      getPropertyValue: w => ({ '--light': '300', '--bold': '700', '--font': 'sans-serif' })[w] ?? ''
+    }),
+    addEventListener() {},
+    scrollTo() {},
+    scrollBy() {},
+    innerHeight: 800,
+    scrollY: 0,
+    history: { replaceState() {} },
+    location: { hash: '' },
+    getSelection: () => '',
+    console,
+    Promise,
+    Set,
+    Map,
+    JSON,
+    Object,
+    String,
+    Number,
+    Math,
+    Date,
+    Array,
+    Boolean,
+    Error
+  }
+  ctx.window = ctx
+  ctx.parent = ctx
+  ctx.name = ''
+  const context = createContext(ctx)
+  for (const code of inlineScripts(html)) runInContext(code, context)
+  return { document, byId, El }
+}
+
+test('P2: page runtime renders as-of, aria labels, click hint, and survives a null canvas context', async () => {
+  const { list, story, day } = open(
+    join(root, 'examples/checkout/tickets.json'),
+    join(root, 'examples/checkout/story.json')
+  )
+  const { document, byId } = mockPage(paragraphPage(story, list, day), { canvasContext: null })
+  assert.ok(byId.get('asof').textContent.length > 0, '#asof is populated')
+  const spans = byId.get('p').children.filter(c => typeof c !== 'string' && c.tagName === 'SPAN')
+  assert.ok(spans.length > 0)
+  for (const s of spans) {
+    const label = s.getAttribute('aria-label') ?? ''
+    assert.match(label, /\((?:works today|not usable yet)(?:, stopped|, has a risk)?\)$/)
+    assert.ok(label.includes(s.textContent))
+  }
+  assert.ok(spans.some(s => s.getAttribute('aria-label').includes('works today')))
+  assert.ok(spans.some(s => s.getAttribute('aria-label').includes('not usable yet')))
+  assert.ok(byId.get('key').textContent.includes('Click any sentence for why.'))
+  await new Promise(r => setTimeout(r, 0))
+  assert.equal(document.documentElement.style['--font'], undefined, 'null canvas context does not overwrite the font')
+})
+
+test('P2: calls() ignores a level-4 reason inside a sentence that is still light', async () => {
+  const L = [
+    {
+      key: 'M-1',
+      title: 'Works',
+      text: '',
+      url: 'https://ex/M-1',
+      shipped: '2026-01-05',
+      history: [
+        ['2026-01-01', 'todo'],
+        ['2026-01-04', 'done']
+      ]
+    },
+    {
+      key: 'M-2',
+      title: 'Later',
+      text: '',
+      url: 'https://ex/M-2',
+      history: [['2026-01-12', 'todo']]
+    },
+    {
+      key: 'P-1',
+      title: 'Open problem',
+      text: 'something is open',
+      url: 'https://ex/P-1',
+      history: [['2026-01-10', 'todo']]
+    }
+  ]
+  const S = {
+    title: 'Demo',
+    promises: [['Users log in', 'login works', 'M-1']],
+    sentences: [
+      {
+        text: 'Users log in.',
+        because: [
+          {
+            text: 'login works',
+            counts: 'They log in.',
+            makes: ['M-1'],
+            trouble: ['P-1'],
+            quotes: [['P-1', 'something is open']]
+          },
+          { text: 'and it stays later', counts: 'Later.', makes: ['M-2'] }
+        ]
+      }
+    ]
+  }
+  const { byId } = mockPage(paragraphPage(S, L, '2026-01-15'))
+  const d = data(S, L, '2026-01-15'),
+    f = d.frames.at(-1)
+  assert.ok(f.s[0].level < 4, 'sentence is light')
+  assert.ok(f.s[0].r.some(r => r.level === 4))
+  assert.ok(d.s[0].r.some((r, j) => f.s[0].r[j].level === 4 && r.problems.some(p => p.k === 'P-1')))
+  assert.equal(byId.get('b-calls').textContent, 'Judgement calls (0)')
+  assert.ok(!byId.get('p-calls').textContent.includes('Open problem'))
+  await new Promise(r => setTimeout(r, 0))
+})
+
+test('P2: doubting one judgement call preserves unrelated and shared risks from remaining open problems', async () => {
+  const L = [
+    {
+      key: 'M-1',
+      title: 'Works',
+      text: '',
+      url: 'https://ex/M-1',
+      shipped: '2026-01-05',
+      history: [['2026-01-01', 'done']]
+    },
+    { key: 'P-1', title: 'Crash 1', text: 'crashes on save', url: 'https://ex/P-1', history: [['2026-01-06', 'todo']] },
+    { key: 'P-2', title: 'Crash 2', text: 'crashes on load', url: 'https://ex/P-2', history: [['2026-01-06', 'todo']] },
+    { key: 'P-3', title: 'Slow', text: 'slow response', url: 'https://ex/P-3', history: [['2026-01-06', 'todo']] }
+  ]
+  const S = {
+    title: 'Demo',
+    promises: [['Feature works', 'works', 'M-1']],
+    sentences: [
+      {
+        text: 'Feature works.',
+        yet: 'Feature does not work yet.',
+        because: [
+          {
+            text: 'works',
+            counts: 'It works.',
+            makes: ['M-1'],
+            trouble: ['P-1', 'P-2', 'P-3'],
+            risk: [
+              ['P-1', 'can crash'],
+              ['P-2', 'can crash'],
+              ['P-3', 'can be slow']
+            ],
+            quotes: [
+              ['P-1', 'crashes on save'],
+              ['P-2', 'crashes on load'],
+              ['P-3', 'slow response']
+            ]
+          }
+        ]
+      }
+    ]
+  }
+  const { byId } = mockPage(paragraphPage(S, L, '2026-01-15'))
+  const doubts = byId.get('p-calls').querySelectorAll('.doubt')
+  assert.equal(doubts.length, 3)
+  // Doubt P-1 ("can crash"): P-2 still carries "can crash", P-3 still carries "can be slow"
+  doubts[0].onclick()
+  assert.ok(byId.get('stuck').textContent.includes('can crash'))
+  assert.ok(byId.get('risk').textContent.includes('can crash'), 'shared risk stays while P-2 is not doubted')
+  assert.ok(byId.get('risk').textContent.includes('can be slow'), 'unrelated risk stays')
+  // Also doubt P-2 ("can crash"): "can crash" leaves risk and is deduplicated in stuck, while "can be slow" stays
+  const doubtsAfter = byId.get('p-calls').querySelectorAll('.doubt')
+  doubtsAfter[1].onclick()
+  assert.equal(byId.get('stuck').textContent.match(/can crash/g)?.length, 1, 'broke is deduplicated')
+  assert.ok(!byId.get('risk').textContent.includes('can crash'), 'risk clears once all carriers are doubted')
+  assert.ok(byId.get('risk').textContent.includes('can be slow'), 'unrelated risk still remains')
+  await new Promise(r => setTimeout(r, 0))
+})
 
 test('P0: stuck-only and quote-only tickets carry metadata for the page and full story', () => {
   const L = [

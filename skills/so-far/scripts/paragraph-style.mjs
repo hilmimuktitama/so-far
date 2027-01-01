@@ -18,8 +18,16 @@ main {
   margin: 0 auto;
   padding: clamp(3.5rem, 18vh, 10rem) 1.25rem 4rem;
 }
-#note {
+#top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  flex-wrap: wrap;
   margin: 0 0 1.6rem;
+}
+#note {
+  margin: 0;
   font-size: 0.75rem;
   opacity: var(--note);
 }
@@ -75,6 +83,12 @@ em {
 .care,
 .ask.care {
   color: var(--care);
+}
+.ask.stop {
+  text-decoration: underline dashed 1px color-mix(in srgb, currentColor 45%, transparent);
+}
+.ask.care {
+  text-decoration: underline dotted 1px color-mix(in srgb, currentColor 45%, transparent);
 }
 .tag {
   font-weight: 500;
@@ -215,8 +229,8 @@ a:hover {
   gap: 0.25rem 0.9rem;
 }
 #meta-line {
-  font-size: 0.78rem;
-  opacity: 0.48;
+  font-size: 0.75rem;
+  opacity: var(--note);
 }
 .tab {
   background: none;
@@ -339,13 +353,19 @@ input {
   }
   #more,
   #bar,
-  #p-care,
   #p-calls,
   #p-past,
   #p-out,
-  #p-gone,
   #back,
   #front {
+    display: none !important;
+  }
+  #p-care,
+  #p-gone {
+    display: block !important;
+  }
+  #p-care:empty,
+  #p-gone:empty {
     display: none !important;
   }
   #drawer {

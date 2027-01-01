@@ -322,24 +322,38 @@ const quiet = (t, from, least) => {
 // Taste as CSS variables. paragraph.mjs holds the only stylesheet that reads them.
 export function tasteStyle(own = {}) {
   const t = { ...DEFAULT, ...own },
-    two = v => {
+    pick = (v, i) => {
       const [a, b = a] = [v].flat()
-      return `light-dark(${a},${b})`
-    }
-  // A page inside another page takes its colours from there, unless someone chose their own.
-  const inherit = t.paper === null && t.ink === null,
-    paper = t.paper !== null ? two(t.paper) : inherit ? 'var(--background,Canvas)' : 'Canvas',
-    ink = t.ink !== null ? two(t.ink) : inherit ? 'var(--foreground,CanvasText)' : 'CanvasText'
-  const family = [...new Set([...names(t.font), 'system-ui', 'sans-serif'])]
-    .map(n => (GENERIC.includes(n) ? n : `"${n}"`))
-    .join(',')
-  const faces = t.fontFiles
-    .map(
-      f =>
-        `@font-face{font-family:"${names(t.font)[0]}";font-weight:${f.weight};font-style:${f.italic ? 'italic' : 'normal'};src:url(data:font/${extname(f.file).slice(1).toLowerCase()};base64,${readFileSync(f.file).toString('base64')}) format("${FONT[extname(f.file).toLowerCase()]}")}\n`
-    )
-    .join('')
-  return `${faces}:root{color-scheme:${t.mode === 'auto' ? 'light dark' : t.mode};--paper:${paper};--ink:${ink};--stop:${two(t.stop)};--care:${two(t.care)};--font:${family};--light:${t.light};--bold:${t.bold};--not-yet:${NOT_YET * 100}%;--size:${t.size};--line:${t.line};--width:${t.width}rem;--tracking:${t.tracking}em;--note:${quiet(t, 0.38, 2.6)};--key:${quiet(t, 0.52, 3.9)};--veil:${veilOf(t) * 100}%}${t.motion === 'none' ? '\n*{transition:none!important}' : ''}`
+      return i ? b : a
+    },
+    // A page inside another page takes its colours from there, unless someone chose their own.
+    inherit = t.paper === null && t.ink === null,
+    colours = i => ({
+      paper: t.paper !== null ? pick(t.paper, i) : inherit ? 'var(--background,Canvas)' : 'Canvas',
+      ink: t.ink !== null ? pick(t.ink, i) : inherit ? 'var(--foreground,CanvasText)' : 'CanvasText',
+      stop: pick(t.stop, i),
+      care: pick(t.care, i)
+    }),
+    light = colours(0),
+    dark = colours(1),
+    mode = t.mode === 'dark' ? 1 : 0,
+    chosen = colours(mode),
+    darkOver = Object.entries(dark).filter(([k, v]) => v !== light[k]),
+    family = [...new Set([...names(t.font), 'system-ui', 'sans-serif'])]
+      .map(n => (GENERIC.includes(n) ? n : `"${n}"`))
+      .join(','),
+    faces = t.fontFiles
+      .map(
+        f =>
+          `@font-face{font-family:"${names(t.font)[0]}";font-weight:${f.weight};font-style:${f.italic ? 'italic' : 'normal'};src:url(data:font/${extname(f.file).slice(1).toLowerCase()};base64,${readFileSync(f.file).toString('base64')}) format("${FONT[extname(f.file).toLowerCase()]}")}\n`
+      )
+      .join(''),
+    root = `:root{color-scheme:${t.mode === 'auto' ? 'light dark' : t.mode};--paper:${chosen.paper};--ink:${chosen.ink};--stop:${chosen.stop};--care:${chosen.care};--font:${family};--light:${t.light};--bold:${t.bold};--not-yet:${NOT_YET * 100}%;--size:${t.size};--line:${t.line};--width:${t.width}rem;--tracking:${t.tracking}em;--note:${quiet(t, 0.38, 2.6)};--key:${quiet(t, 0.52, 3.9)};--veil:${veilOf(t) * 100}%}`,
+    auto =
+      t.mode === 'auto' && darkOver.length
+        ? `\n@media (prefers-color-scheme:dark){:root{${darkOver.map(([k, v]) => `--${k}:${v}`).join(';')}}}`
+        : ''
+  return `${faces}${root}${auto}${t.motion === 'none' ? '\n*{transition:none!important}' : ''}`
 }
 
 // The person's own files, as they go into the page. They work as in an ordinary folder: styles and scripts can point at what lies next to them.

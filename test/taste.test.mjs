@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { page } from '../skills/so-far/scripts/paragraph.mjs'
+import { page as fullStoryPage } from '../skills/so-far/scripts/full-story.mjs'
 import { checkTaste, openTaste, plainTaste, tasteStyle, wildFiles, DEFAULT } from '../skills/so-far/scripts/taste.mjs'
 
 const c = t => checkTaste(t).join('\n'),
@@ -623,6 +624,92 @@ test('taste security: quote breakout, {file} bypass, font weight type, symlink l
 
   assert.ok(page(story, L, '2026-01-01').includes("base-uri 'none'"))
   assert.ok(page(story, L, '2026-01-01', { script: f('q/app.mjs') }).includes("base-uri 'none'"))
+})
+test('dark mode works without light-dark() in older browsers', () => {
+  const own = {
+      paper: ['#ffffff', '#111111'],
+      ink: ['#111111', '#eeeeee'],
+      stop: ['#b3261e', '#ff7f70'],
+      care: ['#8a5a00', '#e0a33a']
+    },
+    light = tasteStyle({ ...own, mode: 'light' }),
+    dark = tasteStyle({ ...own, mode: 'dark' }),
+    auto = tasteStyle({ ...own, mode: 'auto' })
+  for (const css of [light, dark, auto]) assert.ok(!css.includes('light-dark('), css)
+  assert.ok(light.includes('--paper:#ffffff;--ink:#111111;--stop:#b3261e;--care:#8a5a00'))
+  assert.ok(dark.includes('--paper:#111111;--ink:#eeeeee;--stop:#ff7f70;--care:#e0a33a'))
+  assert.ok(auto.includes(':root{color-scheme:light dark;--paper:#ffffff;--ink:#111111;--stop:#b3261e;--care:#8a5a00'))
+  assert.ok(
+    auto.includes(
+      '@media (prefers-color-scheme:dark){:root{--paper:#111111;--ink:#eeeeee;--stop:#ff7f70;--care:#e0a33a}}'
+    )
+  )
+  const system = tasteStyle({ mode: 'auto', stop: '#b3261e', care: '#8a5a00' })
+  assert.ok(system.includes('--paper:var(--background,Canvas);--ink:var(--foreground,CanvasText)'))
+  assert.ok(!system.includes('@media (prefers-color-scheme:dark)'))
+  const all = new Set([...auto.matchAll(/(--[\w-]+):/g)].map(m => m[1]))
+  for (const v of ['paper', 'ink', 'stop', 'care', 'font', 'light', 'bold', 'not-yet', 'size', 'line', 'width', 'tracking', 'note', 'key', 'veil'])
+    assert.ok(all.has('--' + v), v)
+})
+test('effects on/off is remembered for each page, not every page on the site', () => {
+  const h = page(story, L, '2026-01-01', { looks: { stop: 'x' } })
+  assert.ok(h.includes("'so-far-effects:' + location.pathname"))
+  assert.ok(h.includes('localStorage.setItem(EFFECTS,'))
+  assert.ok(!h.includes("'so-far-effects'"))
+})
+test('the full story shows yet, more, and survives a ticket created after asOf', () => {
+  const S = {
+      title: 't',
+      sentences: [
+        {
+          text: 'It holds.',
+          yet: 'It does not hold yet.',
+          because: [{ text: 'reason', counts: 'c', more: 'More detail.', makes: ['A'] }]
+        }
+      ],
+      aside: {}
+    },
+    T = [
+      {
+        key: 'A',
+        title: 'A',
+        url: 'u',
+        history: [
+          ['2026-01-10', 'todo'],
+          ['2026-01-11', 'done']
+        ],
+        shipped: '2026-01-11'
+      }
+    ],
+    h = fullStoryPage(S, T, '2026-01-05')
+  assert.ok(h.includes('s.yet ?? s.text'))
+  assert.ok(h.includes('if (r.more) b.append'))
+  assert.ok(h.includes('if (!days.length) days.push(DATA.asOf)'))
+  const make = () => ({
+      textContent: '',
+      value: '0',
+      max: '0',
+      style: {},
+      children: [],
+      append(...x) {
+        this.children.push(...x)
+      },
+      replaceChildren() {
+        this.children = []
+      },
+      setAttribute() {},
+      addEventListener() {},
+      scrollIntoView() {}
+    }),
+    nodes = {},
+    document = {
+      getElementById: id => (nodes[id] ??= make()),
+      createElement: () => make()
+    },
+    code = h.slice(h.indexOf('<script>') + '<script>'.length, h.lastIndexOf('</script>'))
+  runInNewContext(code, { document })
+  assert.equal(nodes.date.textContent, '5 January 2026')
+  assert.ok(!code.includes('Invalid Date'))
 })
 test('without 3D, the letter looks still tell what works from what does not', () => {
   for (const name of ['city', 'balloons']) {

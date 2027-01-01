@@ -32,15 +32,18 @@ export const PAGE = () => {
         s: f.s.map((s, i) => {
           if (s.scene) return s
           const r = s.r.map((r, j) => {
-            const l = D.s[i].r[j].problems.filter(x => doubts.has(`${i}.${j}.${x.k}`) && open(x))
+            const all = D.s[i].r[j].problems,
+              isDoubt = x => doubts.has(`${i}.${j}.${x.k}`) && open(x),
+              l = all.filter(isDoubt),
+              rest = all.filter(x => open(x) && !isDoubt(x))
             if (!l.length || r.level < 3) return r
             return {
               ...r,
               level: 2,
               word: 'broken',
               tone: 'stop',
-              broke: [...r.broke, ...l.map(x => x.risk ?? x.t)],
-              risk: r.risk.filter(n => !l.some(x => x.risk === n)),
+              broke: [...new Set([...r.broke, ...l.map(x => x.risk ?? x.t)])],
+              risk: r.risk.filter(n => !l.some(x => x.risk === n) || rest.some(x => x.risk === n)),
               other: r.other - l.filter(x => !x.risk).length
             }
           })
@@ -185,6 +188,11 @@ export const PAGE = () => {
       tint(e, worst(s))
       e.classList.toggle('quiet', at.s >= 0 && at.s !== i)
       e.setAttribute('aria-expanded', at.s === i)
+      const t = worst(s)
+      e.setAttribute(
+        'aria-label',
+        `${says} (${s.level === 4 ? 'works today' : 'not usable yet'}${t === 'stop' ? ', stopped' : t === 'care' ? ', has a risk' : ''})`
+      )
     })
     one?.querySelectorAll('.join').forEach(e => e.classList.toggle('quiet', at.r >= 0))
     phrases.forEach((e, i) => {
@@ -432,8 +440,13 @@ export const PAGE = () => {
           : e?.matches('.work,.go') || e?.closest?.('.three')
             ? 3
             : 0,
-      row = layer === 1 ? spans.filter(x => x.matches('.s')) : layer === 2 ? phrases : []
-    if ((v.key === 'Enter' || v.key === ' ') && layer) {
+      row = (layer === 1 || layer === 2) ? (layer === 1 ? spans.filter(x => x.matches('.s')) : phrases) : []
+    if (
+      (v.key === 'Enter' || v.key === ' ') &&
+      layer &&
+      e?.tagName !== 'A' &&
+      (v.key !== ' ' || e?.getAttribute?.('role') === 'button')
+    ) {
       v.preventDefault()
       e.click()
     } else if ((v.key === 'ArrowDown' || v.key === 'ArrowUp') && row.length) {
@@ -499,7 +512,7 @@ export const PAGE = () => {
   let everyCall = false
   function calls() {
     const l = fact().s.flatMap((s, i) =>
-        s.scene
+        s.scene || s.level < 4
           ? []
           : s.r.flatMap((r, j) => (r.level < 4 ? [] : D.s[i].r[j].problems.filter(open).map(x => ({ x, i, j }))))
       ),
@@ -556,7 +569,7 @@ export const PAGE = () => {
     const n = [...doubts].filter(id => {
         const [i, j] = id.split('.'),
           k = id.slice(i.length + j.length + 2)
-        return D.s[i].r[j].problems.some(x => x.k === k && open(x)) && fact().s[i].r[j].level === 4
+        return D.s[i].r[j].problems.some(x => x.k === k && open(x)) && fact().s[i].level === 4
       }).length,
       box = $('mine')
     box.replaceChildren()
@@ -606,7 +619,8 @@ export const PAGE = () => {
     $('key').replaceChildren(
       ...['works', 'not-yet', 'stop', 'care', ...Object.keys(own).filter(k => !Object.hasOwn(ours, k))]
         .filter(k => seen.has(k))
-        .flatMap(k => [(own[k]?.own || own[k]?.say !== undefined ? show : ours[k])(k), ' '])
+        .flatMap(k => [(own[k]?.own || own[k]?.say !== undefined ? show : ours[k])(k), ' ']),
+      ...(!window.sofar && real.length > 0 ? [el('span', '', 'Click any sentence for why.')] : [])
     )
     // Each thing that needs attention leads to its own place in the story.
     const line = (id, label, pick) => {
@@ -804,6 +818,7 @@ export const PAGE = () => {
   const weigh = w => {
     const c = document.createElement('canvas'),
       x = c.getContext('2d')
+    if (!x) return 0
     c.width = 480
     c.height = 60
     x.font = face(w)
@@ -814,7 +829,9 @@ export const PAGE = () => {
     Promise.all(['--light', '--bold'].map(w => document.fonts.load(face(w))))
       .catch(() => {})
       .then(() => {
-        if (weigh('--bold') < weigh('--light') * 1.06)
+        const light = weigh('--light'),
+          bold = weigh('--bold')
+        if (light > 0 && bold < light * 1.06)
           document.documentElement.style.setProperty('--font', 'system-ui,sans-serif')
       })
   const hash = sealed ? window.name.slice(6) : location.hash

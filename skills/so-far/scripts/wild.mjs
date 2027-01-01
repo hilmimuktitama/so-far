@@ -229,14 +229,15 @@ const BOOT = ({ files, looks, network }, saved) => {
 const SHELL = () => {
   const button = document.querySelector('button')
   let frame, on
-  const saved = (k = 'so-far-effects') => {
+  const EFFECTS = 'so-far-effects:' + location.pathname,
+    KEEP = 'so-far-taste:' + location.pathname,
+    saved = (k = EFFECTS) => {
       try {
         return localStorage.getItem(k)
       } catch {
         return null
       }
-    },
-    KEEP = 'so-far-taste:' + location.pathname
+    }
   const safeSaved = () => {
     const raw = saved(KEEP)
     if (!raw) return 'null'
@@ -280,7 +281,7 @@ const SHELL = () => {
   button.onclick = () => {
     show(!on)
     try {
-      localStorage.setItem('so-far-effects', on ? 'on' : 'off')
+      localStorage.setItem(EFFECTS, on ? 'on' : 'off')
     } catch {}
   }
   // The page inside can ask for three things: to remember the place, to keep a value for the next visit, and to open a ticket this story really has. With the whole network, any page.

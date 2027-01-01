@@ -16,7 +16,10 @@ export { data } from './paragraph-data.mjs'
 
 // The empty page. paragraph-browser.mjs fills it in from D.
 const HTML = title => `<main id="read">
-<p id="note">AI can make mistakes.</p>
+<div id="top">
+  <p id="note">AI can make mistakes.</p>
+  <span id="meta-line">${title} · <span id="asof"></span></span>
+</div>
 <div id="p"></div>
 <div id="foot">
   <div id="row">
@@ -27,7 +30,6 @@ const HTML = title => `<main id="read">
   <div id="drawer" hidden>
     <div id="nav">
       <div id="bar"></div>
-      <span id="meta-line">${title} · <span id="asof"></span></span>
     </div>
     <div id="p-care" hidden><p id="stuck"></p><p id="risk"></p><p id="gaps"></p></div>
     <div id="p-calls" hidden></div>

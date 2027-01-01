@@ -26,6 +26,7 @@ const PAGE = () => {
     floor = new Date(end.getTime() - 10000 * 86400000)
   for (let d = new Date(Math.max(start.getTime(), floor.getTime())); d <= end; d.setUTCDate(d.getUTCDate() + 1))
     days.push(d.toISOString().slice(0, 10))
+  if (!days.length) days.push(DATA.asOf)
   const say = d =>
       new Date(d + 'T00:00Z').toLocaleDateString('en-GB', {
         day: 'numeric',
@@ -71,6 +72,7 @@ const PAGE = () => {
   function detail(r, day) {
     const b = el('blockquote'),
       live = k => T[k] && stateOn(T[k], day) && !over(T[k], day)
+    if (r.more) b.append(el('p', r.more))
     b.append(el('p', 'Counts as progress: ' + r.counts))
     if (r.missing) b.append(el('p', 'Missing: ' + r.missing))
     if (r.limit) b.append(el('p', 'Known limit: ' + r.limit))
@@ -151,7 +153,7 @@ const PAGE = () => {
         continue
       }
       const p = el('p'),
-        h = el('span', stop(s.text))
+        h = el('span', stop(sent(s, day) < 4 ? (s.yet ?? s.text) : s.text))
       h.style.cssText = `font-size:1.45em;font-weight:${W[sent(s, day)]}`
       p.append(h, ' Because ')
       s.because.forEach((r, i) => {
