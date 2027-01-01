@@ -13,6 +13,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { runInNewContext } from 'node:vm'
 import { page } from '../skills/so-far/scripts/paragraph.mjs'
 import { checkTaste, openTaste, plainTaste, tasteStyle, wildFiles, DEFAULT } from '../skills/so-far/scripts/taste.mjs'
 
@@ -324,17 +325,176 @@ test('a wild taste works like an ordinary folder: modules, libraries, folders, a
 test('the network is a choice of the taste, and only of a wild one', t => {
   const f = temp(t)
   f('a.js', '')
-  const csp = n =>
-    /Content-Security-Policy" content="([^"]+)"/.exec(
-      page(story, L, '2026-01-01', { script: f('a.js'), ...(n !== undefined && { network: n }) })
-    )[1]
-  assert.ok(!/https?:|\*/.test(csp()) && csp().includes("form-action 'none'"))
-  assert.ok(csp(['https://x.example']).includes('connect-src data: blob: https://x.example;'))
-  assert.ok(csp(true).includes('connect-src data: blob: *;'))
-  assert.ok(page(story, L, '2026-01-01', { script: f('a.js'), network: true }).includes('allow-popups'))
+  const html = n =>
+      page(story, L, '2026-01-01', { script: f('a.js'), ...(n !== undefined && { network: n }) }),
+    outerCsp = h => /Content-Security-Policy" content="([^"]+)"/.exec(h)[1],
+    innerCsp = h => JSON.parse(h.slice(h.indexOf('WILD=') + 5, h.lastIndexOf(',MARKS=')))[2]
+  for (const n of [undefined, [], ['https://x.example'], true]) {
+    const h = html(n)
+    // Outer shell must match the wild ceiling so srcdoc iframes can load data:/blob:/network assets; PLAIN tightens back to POLICY.
+    assert.equal(outerCsp(h), innerCsp(h))
+    assert.ok(h.includes('default-src \'none\'; script-src \'unsafe-inline\';'))
+  }
+  const off = innerCsp(html()),
+    offEmpty = innerCsp(html([])),
+    allow = innerCsp(html(['https://x.example'])),
+    all = innerCsp(html(true))
+  for (const x of [off, offEmpty]) {
+    assert.ok(x.includes("frame-src 'none';") && x.includes("form-action 'none'"))
+    assert.ok(!/https?:|\*/.test(x))
+  }
+  assert.ok(
+    allow.includes('frame-src data: blob: https://x.example;') &&
+      allow.includes('connect-src data: blob: https://x.example;')
+  )
+  assert.ok(
+    all.includes('frame-src data: blob: *;') &&
+      all.includes('connect-src data: blob: *;') &&
+      all.includes('form-action *') &&
+      !all.includes('form-action  *')
+  )
+  assert.ok(html(true).includes('allow-popups'))
   assert.ok(/default-src 'none'; script-src 'unsafe-inline';/.test(page(story, L, '2026-01-01', { network: true })))
   for (const bad of ['yes', ['https://x.example; script-src *'], [3]])
     assert.ok(c({ network: bad }).includes('"network" is true'))
+})
+test('a wild frame has least privilege and no wildcard-all network', () => {
+  const h = page(story, L, '2026-01-01', { looks: { stop: 'x' } })
+  assert.ok(h.includes('MAY='))
+  for (const forbidden of [
+    'fullscreen',
+    'allow-modals',
+    'allow-pointer-lock',
+    'allow-downloads',
+    'allow-forms',
+    'clipboard-read',
+    'clipboard-write',
+    'bluetooth',
+    'usb',
+    'serial',
+    'hid',
+    'local-fonts',
+    'web-share'
+  ])
+    assert.ok(!new RegExp(`(^|[\\s;"]|\\b)${forbidden}(\\b|$)`).test(h.match(/MAY=(\[.*?\]),LINKS=/)[1]))
+  const may = JSON.parse(h.match(/MAY=(\[.*?\]),LINKS=/)[1])
+  assert.ok(may[0].startsWith('allow-scripts ') && !may[0].includes('allow-same-origin'))
+  const allowed = may[1].split('; ').map(x => x.split(' ')[0])
+  assert.ok(allowed.includes('autoplay') && allowed.includes('picture-in-picture') && !allowed.includes('fullscreen'))
+  for (const bad of [['https://*'], ['http://*'], ['wss://*'], ['ws://*'], ['https://*:'], ['https://*.']])
+    assert.ok(c({ network: bad }).includes('"network" is true'))
+  for (const ok of [
+    ['https://cdn.jsdelivr.net'],
+    ['https://*.example.com'],
+    ['http://localhost:8080'],
+    ['wss://socket.example.com'],
+    ['https://127.0.0.1:9000']
+  ])
+    assert.equal(c({ network: ok }), '')
+})
+test('boot survives about:srcdoc and closes the offline WebRTC edge', () => {
+  const bootOf = network => {
+      const h = page(story, L, '2026-01-01', { looks: { stop: 'x' }, network }),
+        wild = JSON.parse(h.slice(h.indexOf('WILD=') + 5, h.lastIndexOf(',MARKS='))),
+        m = /<script>\(([\s\S]*?)\)\(\{"files":[\s\S]*?\},\/\*saved\*\/null\)<\/script>/.exec(wild[0])
+      assert.ok(m, 'boot script is present')
+      const el = () => {
+          class E {
+            get src() {
+              return ''
+            }
+            set src(v) {}
+          }
+          return E
+        },
+        [A, B, C] = [el(), el(), el()],
+        sandbox = {
+          document: {
+            baseURI: 'about:srcdoc',
+            documentElement: { classList: { add() {} } },
+            body: { append() {} },
+            createElement: () => ({
+              id: '',
+              style: {},
+              clientWidth: 0,
+              clientHeight: 0,
+              width: 0,
+              height: 0,
+              classList: { add() {} },
+              setAttribute() {},
+              append() {},
+              remove() {}
+            })
+          },
+          ResizeObserver: class {
+            observe() {}
+          },
+          XMLHttpRequest: class {
+            open() {}
+          },
+          HTMLImageElement: A,
+          HTMLMediaElement: B,
+          HTMLSourceElement: C,
+          Audio: function Audio() {},
+          Worker: function Worker() {},
+          fetch: () => {},
+          addEventListener() {},
+          matchMedia: () => ({ addEventListener() {} }),
+          RTCPeerConnection: class {},
+          webkitRTCPeerConnection: class {},
+          mozRTCPeerConnection: class {}
+        }
+      sandbox.window = sandbox
+      runInNewContext(`(${m[1]})({"files":{},"looks":{},"network":${network ? 'true' : 'false'}},null)`, sandbox)
+      return sandbox
+    },
+    off = bootOf(false)
+  assert.equal(typeof off.sofar.url, 'function')
+  assert.equal(off.sofar.url('hello'), 'hello')
+  for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConnection'])
+    assert.equal(typeof off.window[k], 'undefined')
+  const on = bootOf(true)
+  assert.equal(typeof on.window.RTCPeerConnection, 'function')
+  assert.equal(typeof on.window.mozRTCPeerConnection, 'function')
+})
+test('imports are rewritten only in real code, and missing static imports fail', t => {
+  const f = temp(t),
+    text = u => Buffer.from(u.split(',')[1], 'base64').toString()
+  f(
+    'main.mjs',
+    `const re = /'/;
+const re2 = /"/;
+const n = a / b / c;
+// import './comment.mjs'
+/* from './block.mjs' */
+const s = "import './str.mjs'"
+const tpl = \`import './tpl.mjs' and \${"'"}\`
+import { x } from './helper.mjs'
+import('./dynamic.mjs')
+`
+  )
+  f('helper.mjs', 'export const x = 1')
+  f('dynamic.mjs', 'export const d = 2')
+  f('taste.json', { script: 'main.mjs' })
+  const w = wildFiles(openTaste(f('story.json'), undefined, 'none')),
+    mainName = w.script[0].module,
+    main = text(w.imports[mainName]),
+    helperEntry = Object.entries(w.imports).find(([k]) => k.includes('helper.mjs'))
+  assert.ok(helperEntry && text(helperEntry[1]).includes('export const x = 1'))
+  assert.ok(main.includes(`import { x } from '${helperEntry[0]}'`))
+  assert.ok(!main.includes("from './helper.mjs'"))
+  assert.ok(main.includes("import './comment.mjs'"))
+  assert.ok(main.includes("from './block.mjs'"))
+  assert.ok(main.includes("import './str.mjs'"))
+  assert.ok(main.includes("import './tpl.mjs'"))
+  assert.ok(main.includes("const re = /'/;") && main.includes('const re2 = /"/;'))
+  assert.ok(main.includes('const n = a / b / c;'))
+  const dynEntry = Object.entries(w.imports).find(([k]) => k.includes('dynamic.mjs'))
+  assert.ok(dynEntry && main.includes(`import('${dynEntry[0]}')`))
+  f('main.mjs', "import './missing.mjs'")
+  assert.throws(() => wildFiles(openTaste(f('story.json'), undefined, 'none')), /there is no file/)
+  f('main.mjs', "import('./gone.js')")
+  assert.ok(wildFiles(openTaste(f('story.json'), undefined, 'none')).imports[mainName])
 })
 test('a wild taste may break every rule of a simple one, and the plain page behind it stays clear', t => {
   const f = temp(t)

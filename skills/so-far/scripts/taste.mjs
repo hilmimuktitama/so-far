@@ -204,7 +204,12 @@ function look(own) {
   if (
     typeof t.network !== 'boolean' &&
     !(
-      Array.isArray(t.network) && t.network.every(x => typeof x === 'string' && /^(https?|wss?):\/\/[\w.*:-]+$/.test(x))
+      Array.isArray(t.network) &&
+      t.network.every(
+        x =>
+          typeof x === 'string' &&
+          /^(https?|wss?):\/\/(?:\*\.)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*(?::\d+)?$/i.test(x)
+      )
     )
   )
     out.push('"network" is true, or a list of places such as ["https://cdn.jsdelivr.net"].')
@@ -356,15 +361,220 @@ const embed = (css, dir, root = dir, seen = new Set()) =>
       return `${at}url("${data(x)}")`
     }
   )
-// Comment/string-aware JS import specifier rewriter so URLs, comments, and template text are never misread.
-const IMPORT_RE =
-  /((?<!\\)\/\/[^\n]*|\/\*[\s\S]*?\*\/|`(?:\\[\s\S]|[^`\\])*`)|((?<!\.)\b(?:from|import)\s*(?:\(\s*)?)(['"])([^'"\n]+)\3|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")/g
+// Comment/string/template/regex-aware JS import specifier rewriter so URLs, comments and template text are never misread.
+const BLOCKS_REGEX = new Set([')', ']', '}', '++', '--']),
+  WORD_BEFORE_REGEX = new Set(
+    'return throw case in of typeof void delete await yield else do new instanceof'.split(' ')
+  )
 function rewriteImports(code, resolveSpec) {
-  return code.replace(IMPORT_RE, (m, skip, head, q, spec, str) => {
-    if (skip || str) return m
-    const rep = resolveSpec(spec)
-    return rep == null ? m : head + q + rep.replace(/\\/g, '\\\\').replaceAll(q, '\\' + q) + q
-  })
+  const n = code.length
+  let i = 0,
+    out = '',
+    prev = null
+  const isWord = c => /[\w$]/.test(c),
+    regexOk = p => (!p ? true : p.k === 'v' ? false : p.k === 'p' ? !BLOCKS_REGEX.has(p.t) : WORD_BEFORE_REGEX.has(p.t)),
+    skipLine = () => {
+      while (i < n && code[i] !== '\n') i++
+    },
+    skipBlock = () => {
+      i += 2
+      while (i < n && !(code[i] === '*' && code[i + 1] === '/')) i++
+      i = Math.min(n, i + 2)
+    },
+    readString = q => {
+      i++
+      while (i < n) {
+        const c = code[i++]
+        if (c === '\\') {
+          if (i < n) i++
+          continue
+        }
+        if (c === q || c === '\n') break
+      }
+    },
+    readRegex = () => {
+      i++
+      let cls = false
+      while (i < n) {
+        const c = code[i++]
+        if (c === '\\') {
+          if (i < n) i++
+          continue
+        }
+        if (c === '[') cls = true
+        else if (c === ']') cls = false
+        else if (c === '/' && !cls) break
+        else if (c === '\n') break
+      }
+      while (i < n && /[a-z]/i.test(code[i])) i++
+    },
+    readTemplate = () => {
+      i++
+      while (i < n) {
+        const c = code[i]
+        if (c === '\\') {
+          i += 2
+          continue
+        }
+        if (c === '`') {
+          i++
+          return
+        }
+        if (c === '$' && code[i + 1] === '{') {
+          i += 2
+          readExpr()
+          continue
+        }
+        i++
+      }
+    },
+    readExpr = () => {
+      let depth = 1,
+        p = null
+      while (i < n && depth) {
+        const c = code[i]
+        if (c === '/' && code[i + 1] === '/') {
+          skipLine()
+          continue
+        }
+        if (c === '/' && code[i + 1] === '*') {
+          skipBlock()
+          continue
+        }
+        if (c === '"' || c === "'") {
+          readString(c)
+          p = { k: 'v' }
+          continue
+        }
+        if (c === '`') {
+          readTemplate()
+          p = { k: 'v' }
+          continue
+        }
+        if (c === '/' && regexOk(p)) {
+          readRegex()
+          p = { k: 'v' }
+          continue
+        }
+        if (/\s/.test(c)) {
+          i++
+          continue
+        }
+        if (isWord(c)) {
+          const s = i
+          while (i < n && isWord(code[i])) i++
+          p = /[0-9]/.test(code[s]) ? { k: 'v' } : { k: 'w', t: code.slice(s, i) }
+          continue
+        }
+        if (c === '{') depth++
+        else if (c === '}') depth--
+        if (c === '+' && code[i + 1] === '+') {
+          i += 2
+          p = { k: 'p', t: '++' }
+          continue
+        }
+        if (c === '-' && code[i + 1] === '-') {
+          i += 2
+          p = { k: 'p', t: '--' }
+          continue
+        }
+        i++
+        p = { k: 'p', t: c }
+      }
+    }
+  while (i < n) {
+    const c = code[i]
+    if (c === '/' && code[i + 1] === '/') {
+      const s = i
+      skipLine()
+      out += code.slice(s, i)
+      continue
+    }
+    if (c === '/' && code[i + 1] === '*') {
+      const s = i
+      skipBlock()
+      out += code.slice(s, i)
+      continue
+    }
+    if (c === '"' || c === "'") {
+      const s = i
+      readString(c)
+      out += code.slice(s, i)
+      prev = { k: 'v' }
+      continue
+    }
+    if (c === '`') {
+      const s = i
+      readTemplate()
+      out += code.slice(s, i)
+      prev = { k: 'v' }
+      continue
+    }
+    if (c === '/' && regexOk(prev)) {
+      const s = i
+      readRegex()
+      out += code.slice(s, i)
+      prev = { k: 'v' }
+      continue
+    }
+    if (/\s/.test(c)) {
+      out += c
+      i++
+      continue
+    }
+    if (isWord(c)) {
+      const s = i
+      while (i < n && isWord(code[i])) i++
+      const w = code.slice(s, i)
+      if ((w === 'import' || w === 'from') && !(prev && prev.k === 'p' && prev.t === '.')) {
+        let j = i
+        while (j < n && /\s/.test(code[j])) j++
+        let dynamic = false
+        if (w === 'import' && code[j] === '(') {
+          dynamic = true
+          j++
+          while (j < n && /\s/.test(code[j])) j++
+        }
+        if (code[j] === '"' || code[j] === "'") {
+          const q = code[j]
+          let e = j + 1
+          while (e < n && code[e] !== q && code[e] !== '\n') {
+            if (code[e] === '\\') e++
+            e++
+          }
+          if (code[e] === q) {
+            const spec = code.slice(j + 1, e),
+              rep = resolveSpec(spec, { dynamic })
+            if (rep != null) {
+              out += w + code.slice(i, j + 1) + rep.replace(/\\/g, '\\\\').replaceAll(q, '\\' + q) + q
+              i = e + 1
+              prev = { k: 'v' }
+              continue
+            }
+          }
+        }
+      }
+      out += code.slice(s, i)
+      prev = /[0-9]/.test(w[0]) ? { k: 'v' } : { k: 'w', t: w }
+      continue
+    }
+    if (c === '+' && code[i + 1] === '+') {
+      out += '++'
+      i += 2
+      prev = { k: 'p', t: '++' }
+      continue
+    }
+    if (c === '-' && code[i + 1] === '-') {
+      out += '--'
+      i += 2
+      prev = { k: 'p', t: '--' }
+      continue
+    }
+    out += c
+    i++
+    prev = { k: 'p', t: c }
+  }
+  return out
 }
 // Scripts can import each other, and libraries. Everything found is packed into the page under a name of its own.
 const isModule = f => {
@@ -401,9 +611,11 @@ function scripts(t) {
         ? data(f)
         : pack(
             'text/javascript',
-            rewriteImports(readFileSync(f, 'utf8'), x => {
+            rewriteImports(readFileSync(f, 'utf8'), (x, { dynamic }) => {
               const [g, r] = find(x, f, root)
-              return g && existsSync(g) && statSync(g).isFile() ? visit(inside(r, g), r) : null
+              if (g && existsSync(g) && statSync(g).isFile()) return visit(inside(r, g), r)
+              if (g && !dynamic) throw new Error(`there is no file ${g}.`)
+              return null
             })
           )
     return name

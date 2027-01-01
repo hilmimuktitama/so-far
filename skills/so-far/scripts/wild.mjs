@@ -12,13 +12,12 @@ export const policy = network => {
             .map(x => ' ' + x)
             .join(''),
     own = `data: blob:${net}`
-  return `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' ${own}; style-src 'unsafe-inline' ${own}; ${['img', 'media', 'font', 'connect', 'worker', 'frame'].map(k => `${k}-src ${own}`).join('; ')}; base-uri 'none'; form-action ${net || "'none'"}`
+  return `default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' ${own}; style-src 'unsafe-inline' ${own}; ${['img', 'media', 'font', 'connect', 'worker'].map(k => `${k}-src ${own}`).join('; ')}; frame-src ${net ? own : "'none'"}; base-uri 'none'; form-action${net || " 'none'"}`
 }
 // Only what would let a taste reach the notice and the button is missing here. A browser refuses a camera, a microphone and the place of the reader in a sealed frame.
-const SANDBOX =
-    'allow-scripts allow-pointer-lock allow-modals allow-downloads allow-forms allow-orientation-lock allow-presentation',
+const SANDBOX = 'allow-scripts allow-orientation-lock allow-presentation',
   ALLOW =
-    'accelerometer autoplay bluetooth clipboard-read clipboard-write encrypted-media fullscreen gamepad gyroscope hid local-fonts magnetometer midi picture-in-picture screen-wake-lock serial usb web-share xr-spatial-tracking'
+    'accelerometer autoplay encrypted-media gamepad gyroscope magnetometer midi picture-in-picture screen-wake-lock xr-spatial-tracking'
       .split(' ')
       .map(x => x + ' *')
       .join('; ')
@@ -52,10 +51,14 @@ const BOOT = ({ files, looks, network }, saved) => {
     return c
   }
   // Without the network, the policy does not cover calls between browsers. This closes the plain way, not every way: see "Someone else's taste" in taste.md.
-  if (!network) for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection']) delete window[k]
+  if (!network)
+    for (const k of ['RTCPeerConnection', 'webkitRTCPeerConnection', 'mozRTCPeerConnection']) delete window[k]
   // The person's files lie inside the page. Code that asks for them by name, as in an ordinary folder, finds them.
-  const base = new URL('.', document.baseURI).href,
-    unpct = s => {
+  let base = ''
+  try {
+    base = new URL('.', document.baseURI).href
+  } catch {}
+  const unpct = s => {
       try {
         return decodeURI(s)
       } catch {
@@ -64,7 +67,7 @@ const BOOT = ({ files, looks, network }, saved) => {
     }
   const url = x => {
     const s = String(x),
-      name = (s.startsWith(base) ? unpct(s.slice(base.length)) : s).replace(/^\.\//, '').replace(/[?#].*$/, ''),
+      name = (base && s.startsWith(base) ? unpct(s.slice(base.length)) : s).replace(/^\.\//, '').replace(/[?#].*$/, ''),
       end = s.slice(s.lastIndexOf('/') + 1)
     return Object.hasOwn(files, name)
       ? files[name]
@@ -313,6 +316,7 @@ export function seal(plain, w, { title, look, links }) {
       )
       .join(''),
     all = w.network === true
+  // An iframe srcdoc inherits and intersects the parent CSP, so the outer shell carries policy(w.network) as the ceiling while PLAIN tightens back to POLICY when Effects are off.
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy(w.network)}"><meta name="viewport" content="width=device-width"><title>${title}</title><style>${look}
 html,body{margin:0;height:100%;background:var(--paper)}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 #bar{position:fixed;z-index:1;top:.6rem;right:.6rem;padding:.25rem .7rem;border-radius:1rem;background:var(--paper);color:var(--ink);font:.75rem/1.5 system-ui,sans-serif}

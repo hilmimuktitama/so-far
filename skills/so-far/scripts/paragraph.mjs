@@ -103,4 +103,6 @@ export function writePage(S, L, day, storyFile, out, chosen) {
     console.error(
       `This page can use the internet${Array.isArray(taste.network) ? `: ${taste.network.join(', ')}` : ''}, because its taste says so.`
     )
+  else if (Object.values(taste.imports ?? {}).some(v => /^(https?:)?\/\//.test(v)))
+    console.error('Remote "imports" need "network" in taste.json. The page cannot reach them without it.')
 }
