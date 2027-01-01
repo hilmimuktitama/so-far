@@ -1,9 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { createContext, runInContext } from 'node:vm'
 import { page as paragraph } from '../skills/so-far/scripts/paragraph.mjs'
 import {
   progress,
+  stateOn,
+  over,
+  sentence,
+  LEVELS,
   check as strict,
+  checkTickets,
   fromJira,
   reopened,
   page,
@@ -1222,4 +1228,157 @@ test('the brief explains the bold and names what is light for no stated reason',
   assert.match(out, /Built, not out yet — return U\./)
   assert.match(out, /Not available yet — gift N\./)
   assert.doesNotMatch(say(one('return', 'U')), /Built, not out yet/)
+})
+
+
+test('P0: a late-created, dropped or post-launch makes ticket cannot make a sentence usable', () => {
+  const t = (key, history, shipped) => ({
+    key,
+    title: key,
+    text: '',
+    url: 'u',
+    history,
+    ...(shipped && { shipped })
+  })
+  const late = {
+      'T-1': t('T-1', [['2026-01-01', 'todo'], ['2026-01-10', 'done']], '2026-01-10'),
+      'T-2': t('T-2', [['2026-02-01', 'todo']])
+    },
+    partial = {
+      'T-1': t('T-1', [['2026-01-01', 'todo'], ['2026-01-10', 'done']], '2026-01-10'),
+      'T-2': t('T-2', [['2026-01-01', 'todo'], ['2026-01-05', 'dropped']])
+    },
+    launch = {
+      'REL-1': t('REL-1', [['2026-01-01', 'todo'], ['2026-01-10', 'done']], '2026-01-10'),
+      'T-1': t('T-1', [['2026-01-01', 'todo'], ['2026-02-01', 'done']])
+    }
+  const records = {
+    late: { makes: ['T-1', 'T-2'] },
+    partial: { makes: ['T-1', 'T-2'] }
+  }
+
+  const lateLevel = progress(records.late, late, [], '2026-01-15').level
+  assert.equal(lateLevel, 2)
+  assert.ok(lateLevel !== 3 && lateLevel !== 4)
+
+  const partialLevel = progress(records.partial, partial, [], '2026-01-15').level
+  assert.ok(partialLevel < 3, `expected < 3, got ${partialLevel}`)
+  const flagged = questions(
+    { title: 't', sentences: [{ text: 'It works', because: [{ text: 'one part', counts: 'c', ...records.partial }] }] },
+    Object.values(partial),
+    '2026-01-15'
+  ).join('\n')
+  assert.match(flagged, /points to dropped tickets/)
+
+  const launchLevel = progress({ makes: ['T-1'] }, launch, ['REL-1'], '2026-02-01').level
+  assert.equal(launchLevel, 3)
+})
+
+test('P0: progress helpers serialise and run in a clean VM context', () => {
+  const ctx = createContext({})
+  runInContext(
+    `
+    const LEVELS = ${JSON.stringify(LEVELS)};
+    const stateOn = ${stateOn.toString()};
+    const over = ${over.toString()};
+    const progress = ${progress.toString()};
+    const sentence = ${sentence.toString()};
+    const moments = ${moments.toString()};
+    const closed = ${closed.toString()};
+    const reopened = ${reopened.toString()};
+    `,
+    ctx
+  )
+  const t = (key, history, shipped) => ({
+    key,
+    title: key,
+    text: '',
+    url: 'u',
+    history,
+    ...(shipped && { shipped })
+  })
+  const late = {
+      'T-1': t('T-1', [['2026-01-01', 'todo'], ['2026-01-10', 'done']], '2026-01-10'),
+      'T-2': t('T-2', [['2026-02-01', 'todo']])
+    },
+    partial = {
+      'T-1': t('T-1', [['2026-01-01', 'todo'], ['2026-01-10', 'done']], '2026-01-10'),
+      'T-2': t('T-2', [['2026-01-01', 'todo'], ['2026-01-05', 'dropped']])
+    },
+    launch = {
+      'REL-1': t('REL-1', [['2026-01-01', 'todo'], ['2026-01-10', 'done']], '2026-01-10'),
+      'T-1': t('T-1', [['2026-01-01', 'todo'], ['2026-02-01', 'done']])
+    }
+  ctx.late = late
+  ctx.partial = partial
+  ctx.launch = launch
+  const levels = runInContext(
+    `[
+      progress({ makes: ['T-1', 'T-2'] }, late, [], '2026-01-15').level,
+      progress({ makes: ['T-1', 'T-2'] }, partial, [], '2026-01-15').level,
+      progress({ makes: ['T-1'] }, launch, ['REL-1'], '2026-02-01').level
+    ]`,
+    ctx
+  )
+  assert.equal(levels[0], 2)
+  assert.ok(levels[1] < 3)
+  assert.equal(levels[2], 3)
+})
+
+test('P0: brief says built but not out yet when every built reason has a future release date', () => {
+  const list = [{ key: 'A', title: 'a', text: '', url: 'u', history: [['2026-01-01', 'todo'], ['2026-01-10', 'done']], shipped: '2026-04-01' }]
+  const story = { title: 't', sentences: [{ text: 'People can pay.', because: [{ text: 'payment works', counts: 'c', makes: ['A'] }] }] }
+  const b = brief(story, list, '2026-02-01')
+  const out = formatBrief(b)
+  assert.match(out, /Some features are built, but none are out yet\./)
+  assert.doesNotMatch(out, /Release is unconfirmed\./)
+  assert.match(out, /Built, not out yet — payment works \(planned for 1 April 2026\)\./)
+  assert.match(out, /\*As of 1 February 2026\. Some features are built, but none are out yet\.\*\n\nBuilt, not out yet — payment works \(planned for 1 April 2026\)\./)
+})
+
+test('P0: headings, design comments and check validations hold their edges', () => {
+  assert.deepEqual(headingsOf('## C#\n## Title ##\n'), [
+    { name: 'C#', under: [] },
+    { name: 'Title', under: [] }
+  ])
+  assert.equal(toDesign('<!-- a > b <h2>Secret</h2> --><h1>Real</h1>'), '# Real\n')
+
+  const ticket = { key: 'A', title: 'A', text: 'ok', url: 'u', history: [['2026-01-01', 'done']], shipped: '2026-01-02' }
+  const base = extra => ({
+    title: 't',
+    promises: [['p', 'r']],
+    sentences: [{ text: 'It works.', because: [{ text: 'r', counts: 'c', makes: ['A'], ...extra }] }]
+  })
+  assert.ok(strict(base({ more: '   ' }), [ticket]).some(x => x.includes('"more"')))
+  assert.ok(
+    strict(
+      {
+        title: 't',
+        promises: [['p', 'r']],
+        sentences: [
+          { text: 'One works.', because: [{ text: 'same', counts: 'a', makes: ['A'] }] },
+          { text: 'Two works.', because: [{ text: 'same', counts: 'b', makes: ['A'] }] }
+        ]
+      },
+      [ticket]
+    ).some(x => x.includes('two different reasons have this text'))
+  )
+  assert.ok(
+    strict(
+      {
+        title: 't',
+        promises: [['p', 'r']],
+        sentences: [
+          {
+            text: 'It works.',
+            yet: Array.from({ length: 121 }, () => 'word').join(' '),
+            because: [{ text: 'r', counts: 'c', makes: ['A'] }]
+          }
+        ]
+      },
+      [ticket]
+    ).some(x => x.includes('at most 120 words'))
+  )
+  const badCollected = checkTickets({ collected: 'not-a-day', tickets: [ticket] })
+  assert.ok(badCollected.errors.some(x => /"collected"/.test(x) && /not-a-day/.test(x)))
 })

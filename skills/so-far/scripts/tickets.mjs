@@ -53,14 +53,16 @@ export function classifyState(raw, words = {}, resolution = '') {
   for (const k of Object.keys(words)) if (k.toLowerCase() === low) return { state: words[k], matched: true }
   const clean = s.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '').trim()
   if (clean && Object.hasOwn(words, clean)) return { state: words[clean], matched: true }
+  if (!clean) return { state: 'todo', matched: true }
+  // Given up wins over any open word: "Closed - Not Planned" is not planned work. A reopened ticket keeps its old resolution.
+  if (NON_FIX_RE.test(clean) || (NON_FIX_RE.test(res) && !/\breopen/i.test(clean)))
+    return { state: 'dropped', matched: true }
   if (
-    !clean ||
-    /\b(reopened|not[\s_-]?started|unstarted|not[\s_-]+(?:in[\s_-]+)?(?:progress|dev|ready|done)|to[\s_-]?do|backlog|triage|unassigned|selected for|ready for (?:dev|build|work)|unverified|planned|icebox|upcoming|new|open(?:ed)?)\b/i.test(
+    /\b(reopened|not[\s_-]?started|unstarted|not[\s_-]+(?:in[\s_-]+)?(?:progress|dev|ready|done)|to[\s_-]?do|backlog|triage|unassigned|selected for|ready for (?:dev|build|work)|unverified|icebox|upcoming)\b/i.test(
       clean
     )
   )
     return { state: 'todo', matched: true }
-  if (NON_FIX_RE.test(res) || NON_FIX_RE.test(clean)) return { state: 'dropped', matched: true }
   const notReview = /\b(?:not[\s_-]+(?:in[\s_-]+)?|no[\s_-]+)(?:review|qa|testing)\b/i
   if (
     DONE_HEAD_RE.test(clean) &&
@@ -80,6 +82,8 @@ export function classifyState(raw, words = {}, resolution = '') {
     )
   )
     return { state: 'doing', matched: true }
+  // Open, new or planned only say "not started" when nothing more exact does.
+  if (/\b(planned|new|open(?:ed)?)\b/i.test(clean)) return { state: 'todo', matched: true }
   if (notReview.test(clean)) return { state: 'todo', matched: true }
   if (DONE_HEAD_RE.test(clean.split(/\s*[-(/:|]/)[0].trim())) return { state: 'done', matched: true }
   return { state: 'todo', matched: false }
@@ -102,8 +106,21 @@ export function ticketDates(history, now, { closed, updated, shipped, unreleased
   return facts
 }
 
-export function checkTickets(list) {
-  const errors = [],
+// tickets.json may say on which day it was collected. Pages read every day from that, so it must be a real day.
+export const collectedError = raw =>
+  raw && typeof raw === 'object' && !Array.isArray(raw) && raw.collected !== undefined && !isValidIsoDay(raw.collected)
+    ? `"collected" is the day the tickets were collected, YYYY-MM-DD. It says ${JSON.stringify(raw.collected)}.`
+    : ''
+
+export function checkTickets(input) {
+  // The whole file, { collected, tickets }, is checked too. A plain list is checked as it always was.
+  if (input && typeof input === 'object' && !Array.isArray(input) && Array.isArray(input.tickets)) {
+    const bad = collectedError(input),
+      inner = checkTickets(input.tickets)
+    return { errors: [...(bad ? [bad] : []), ...inner.errors], notes: inner.notes }
+  }
+  const list = input,
+    errors = [],
     notes = []
   if (!Array.isArray(list))
     return {

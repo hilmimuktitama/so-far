@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path'
 import { checkDesign, checkReason, hedged } from './check.mjs'
 import { headingsOf } from './files.mjs'
 import { over, progress, stateOn } from './progress.mjs'
-import { checkTickets, isValidIsoDay, safeUrl } from './tickets.mjs'
+import { checkTickets, collectedError, isValidIsoDay, safeUrl } from './tickets.mjs'
 
 export const SAYS = [
   'usable',
@@ -81,7 +81,8 @@ export function checkClaims(file, tickets, md, headings = []) {
       if (!hasT(k)) out.push(`${at}: there is no ticket ${k}.`)
     },
     paras = paragraphs(md),
-    texts = new Set()
+    texts = new Set(),
+    countable = new Set()
   for (const k of Object.keys(file))
     if (!FILE_KEYS.includes(k)) out.push(`"${k}" is not something the agent may decide.`)
   if (file.written !== undefined && !isValidIsoDay(file.written))
@@ -115,6 +116,9 @@ export function checkClaims(file, tickets, md, headings = []) {
       if (![undefined, 'usable', 'not usable'].includes(c.counts))
         out.push(`${at}: "counts" is "usable" or "not usable".`)
       if (!list(c.of).length) out.push(`${at}: "of" lists the "text" of everything that was counted.`)
+      const of = list(c.of)
+      for (const x of new Set(of.filter((x, i) => of.indexOf(x) !== i)))
+        out.push(`${at}: "of" names "${x}" more than once.`)
     } else if (c.says === 'detail') {
       if (c.text) texts.add(c.text)
       for (const [k, q] of list(c.against).filter(Array.isArray))
@@ -124,6 +128,7 @@ export function checkClaims(file, tickets, md, headings = []) {
     } else {
       if (typeof c.text !== 'string' || !c.text.trim()) out.push(`${at}: "text" names what the claim is about.`)
       texts.add(c.text)
+      countable.add(c.text)
     }
     if (c.against !== undefined && c.says !== 'detail')
       out.push(`${at}: "against" is only for a detail. Code compares the rest.`)
@@ -134,11 +139,12 @@ export function checkClaims(file, tickets, md, headings = []) {
     if (typeof s?.text !== 'string' || !s.text.trim()) out.push(`${at}: needs "text".`)
     if (texts.has(s?.text)) out.push(`${at}: the update does talk about this.`)
     texts.add(s?.text)
+    countable.add(s?.text)
   }
   for (const c of file.claims)
     if (c?.says === 'count')
       for (const x of list(c.of))
-        if (!texts.has(x)) out.push(`"${c.quote}": "of" names "${x}", which is no claim's "text".`)
+        if (!countable.has(x)) out.push(`"${c.quote}": "of" names "${x}", which is no claim's "text".`)
   checkDesign(
     { design: file.design },
     [...texts].map(x => [x]),
@@ -164,12 +170,33 @@ export function checkClaims(file, tickets, md, headings = []) {
 }
 
 const day = d =>
-  new Date(d + 'T00:00Z').toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC'
-  })
+  isValidIsoDay(d)
+    ? new Date(d + 'T00:00Z').toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC'
+      })
+    : String(d ?? '')
+
+// The day a ticket last became done, on or before d. The same rule as in progress.mjs.
+const doneOn = (t, d) => {
+  let at = '',
+    was = null
+  for (const [x, to] of t.history) {
+    if (x > d) break
+    if (to === 'done' && was !== 'done') at = x
+    was = to
+  }
+  return at
+}
+// The day the designated launch went out, on or before d.
+const launchOn = (T, release, d) =>
+  release
+    .map(k => T[k].shipped || doneOn(T[k], d))
+    .filter(x => x && x <= d)
+    .sort()
+    .at(-1)
 
 // What the tickets say about one thing on one day, in words, with no opinion from the agent.
 function standing(c, T, release, d) {
@@ -184,24 +211,45 @@ function standing(c, T, release, d) {
     named = new Map(list(c.risk)),
     stops = r.breaks.filter(k => stateOn(T[k], d) && !over(T[k], d)),
     finished = r.makes.length > 0 && r.makes.every(k => stateOn(T[k], d) === 'done')
-  const out = p.level === 4 ? last : undefined,
+  // A launch gates availability too, so people do not have it until both the work and the launch are out.
+  const launch = release.length ? launchOn(T, release, d) : undefined,
+    out = p.level === 4 ? [last, launch].filter(Boolean).sort().at(-1) : undefined,
     due = last && last > d ? last : undefined,
     fixes = stops
       .map(k => T[k].shipped)
       .filter(x => x > d)
       .sort(),
+    plain = {
+      usable: out ? `People have had this since ${day(out)}.` : 'It is out.',
+      built: due ? `It is built, and planned for ${day(due)}.` : 'It is built, but not out yet.',
+      'being built': 'It is being worked on.',
+      groundwork: 'Only the groundwork is there.',
+      'not started': r.makes.length ? 'It has not been started.' : 'No ticket covers it.',
+      'no ticket yet': 'No ticket covered it yet.',
+      dropped: 'It was given up.'
+    },
+    problem = `a problem stops it: ${stops.map(k => named.get(k) ?? T[k].title).join('; ')}.${fixes.length ? ` The fix is planned for ${day(fixes.at(-1))}.` : ''}`,
+    // Only built work can be said to be built. Work under way that a problem stops is still under way.
     word =
-      p.word === 'broken' || (stops.length && p.level === 2)
-        ? `It was built, but a problem stops it: ${stops.map(k => named.get(k) ?? T[k].title).join('; ')}.${fixes.length ? ` The fix is planned for ${day(fixes.at(-1))}.` : ''}`
-        : {
-            usable: out ? `People have had this since ${day(out)}.` : 'It is out.',
-            built: due ? `It is built, and planned for ${day(due)}.` : 'It is built, but not out yet.',
-            'being built': 'It is being worked on.',
-            groundwork: 'Only the groundwork is there.',
-            'not started': r.makes.length ? 'It has not been started.' : 'No ticket covers it.',
-            'no ticket yet': 'No ticket covered it yet.',
-            dropped: 'It was given up.'
-          }[p.word]
+      p.word === 'broken'
+        ? `It was built, but ${problem}`
+        : stops.length && plain[p.word]
+          ? `${plain[p.word].replace(/[.]+$/, '')}, and ${problem}`
+          : plain[p.word]
+  // Every day on which it came out, whatever happened to it afterwards. Problems that stop it do not undo that.
+  const bare = { makes: r.makes, groundwork: r.groundwork },
+    seen = [
+      ...new Set(
+        [...r.makes, ...release].flatMap(k => [...T[k].history.map(h => h[0]), T[k].shipped]).filter(x => x && x <= d)
+      )
+    ].sort(),
+    outs = []
+  let was = false
+  for (const x of seen) {
+    const is = progress(bare, T, release, x).level === 4
+    if (is && !was) outs.push(x)
+    was = is
+  }
   return {
     ...p,
     word: p.word,
@@ -209,7 +257,8 @@ function standing(c, T, release, d) {
     out,
     due: due ?? fixes.at(-1),
     finished,
-    first: finished && last && r.makes.every(k => over(T[k], d)) ? last : undefined,
+    first: outs[0],
+    outs,
     carried: r.makes.length + r.groundwork.length > 0
   }
 }
@@ -227,7 +276,8 @@ function verdict(c, T, file, d) {
   if (c.says === 'count') {
     const all = [...file.claims, ...list(file.silent)],
       n = c.of.filter(x => {
-        const y = all.find(y => y.text === x)
+        // A detail with the same words says nothing about use. Count the claim, or what was left out.
+        const y = all.find(y => y?.text === x && y.says !== 'detail')
         return y && (standing(y, T, list(file.release), d).level === 4) === (c.counts !== 'not usable')
       }).length
     return {
@@ -240,12 +290,18 @@ function verdict(c, T, file, d) {
     say = ok => ({ is: ok ? 'holds' : 'wrong', fact })
   if (c.says === 'not usable') return say(s.level < 4)
   if (!s.carried) return { is: c.says === 'not started' ? 'holds' : 'none', fact: 'No ticket shows this.' }
-  if (c.says === 'usable') return say(s.level === 4 && (!c.on || !s.out || s.out.startsWith(c.on)))
+  if (c.says === 'usable') {
+    // A day that no ticket gives cannot be confirmed, only left open.
+    if (s.level === 4 && c.on && !s.out) return { is: 'none', fact: `${fact} No ticket gives a day.` }
+    return say(s.level === 4 && (!c.on || s.out.startsWith(c.on)))
+  }
   // It came out, whatever happened to it afterwards.
   if (c.says === 'released')
     return {
-      is: s.first?.startsWith(c.on ?? '') ? 'holds' : 'wrong',
-      fact: s.first ? `It came out on ${day(s.first)}.` : fact
+      is: s.first && s.outs.some(x => x.startsWith(c.on ?? '')) ? 'holds' : 'wrong',
+      fact: s.first
+        ? `It came out on ${day(c.on ? (s.outs.find(x => x.startsWith(c.on)) ?? s.first) : s.first)}.`
+        : fact
     }
   if (c.says === 'built') return say(s.finished)
   if (c.says === 'started') return say(s.level > 0)
@@ -420,7 +476,9 @@ export function openUpdate(folder) {
         throw new Error(`${f}: this is not valid JSON. ${e.message}`)
       }
     },
-    t = json('tickets.json')
+    t = json('tickets.json'),
+    bad = collectedError(t)
+  if (bad) throw new Error(`tickets.json: ${bad}`)
   return {
     tickets: t.tickets ?? t,
     day: t.collected ?? new Date().toLocaleDateString('sv'),

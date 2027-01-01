@@ -14,7 +14,7 @@ import { headingsOf, open, toDesign } from './files.mjs'
 import { page } from './full-story.mjs'
 import { apiError, fromJira, fromRecords, importMessages, parseCsv } from './imports.mjs'
 import { inspectTickets } from './inspect.mjs'
-import { checkTickets, uniqueIssues, writeTickets } from './tickets.mjs'
+import { checkTickets, collectedError, uniqueIssues, writeTickets } from './tickets.mjs'
 
 // Everything a script may import, in one place.
 export { brief, formatBrief } from './brief.mjs'
@@ -28,6 +28,7 @@ export { closed, LEVELS, moments, over, progress, reopened, sentence, stateOn } 
 export {
   checkTickets,
   classifyState,
+  collectedError,
   HARD_DROPPED,
   isValidIsoDay,
   NON_FIX_LABEL_RE,
@@ -82,7 +83,7 @@ async function main([cmd, a, b, c, d, ...more]) {
   if (cmd === 'check-tickets' && a) {
     const raw = read(a),
       list = raw.tickets ?? raw,
-      { errors, notes } = checkTickets(list)
+      { errors, notes } = checkTickets(raw)
     if (errors.length) {
       console.error(errors.join('\n'))
       process.exitCode = 1
@@ -95,7 +96,9 @@ async function main([cmd, a, b, c, d, ...more]) {
   }
   if (cmd === 'inspect' && a) {
     const raw = read(a),
-      list = raw.tickets ?? raw
+      list = raw.tickets ?? raw,
+      bad = collectedError(raw)
+    if (bad) throw new Error(`${a}: ${bad}`)
     return console.log(inspectTickets(list, raw.collected))
   }
   if (cmd === 'from-jira' && a) {
@@ -175,6 +178,7 @@ async function main([cmd, a, b, c, d, ...more]) {
       let before
       if (c) {
         const bt = d ? read(d) : null
+        if (bt && collectedError(bt)) throw new Error(`${d}: ${collectedError(bt)}`)
         if (!bt)
           console.error(
             'Note: tickets-before.json was not passed; comparing earlier story against current tickets.json.'

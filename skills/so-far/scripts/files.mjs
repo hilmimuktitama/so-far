@@ -1,6 +1,7 @@
 // Reads the files of one story folder: the tickets, the story and the design document.
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { collectedError } from './tickets.mjs'
 
 // A design document as plain text that keeps its headings. Takes a web page, or a wiki's JSON answer.
 export function toDesign(raw) {
@@ -36,6 +37,7 @@ export function toDesign(raw) {
       )
       .replace(/&amp;/g, '&')
   b = b
+    .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, x) =>
       x.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -60,7 +62,8 @@ export function headingsOf(md) {
   const at = [],
     out = []
   for (const l of md.replace(/^(```|~~~)[\s\S]*?^\1/gm, '').split('\n')) {
-    const m = /^(#{1,6}) +(.+?)\s*#*$/.exec(l)
+    // A closing run of # needs a space before it, so "C#" stays a name.
+    const m = /^(#{1,6}) +(.+?)(?:\s+#+)?\s*$/.exec(l)
     if (!m) continue
     at.length = m[1].length - 1
     out.push({ name: m[2], under: at.filter(Boolean) })
@@ -72,7 +75,9 @@ export function headingsOf(md) {
 export function open(ticketsFile, storyFile) {
   const read = f => JSON.parse(readFileSync(f, 'utf8')),
     t = read(ticketsFile),
-    md = join(dirname(storyFile), 'design.md')
+    md = join(dirname(storyFile), 'design.md'),
+    bad = collectedError(t)
+  if (bad) throw new Error(`${ticketsFile}: ${bad}`)
   return {
     list: t.tickets ?? t,
     day: t.collected ?? new Date().toLocaleDateString('sv'),

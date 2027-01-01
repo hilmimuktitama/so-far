@@ -94,7 +94,16 @@ const PAGE = () => {
       ['Makes it true', r.makes],
       ['Groundwork', r.groundwork],
       ['Stops it from being true', r.breaks],
-      ['Other known problems', r.trouble]
+      ['Other known problems', r.trouble],
+      [
+        'Waiting on',
+        [...new Set((r.stuck || []).map(([k]) => k))].filter(
+          k =>
+            T[k] &&
+            ![...(r.makes || []), ...(r.groundwork || []), ...(r.breaks || []), ...(r.trouble || [])].includes(k) &&
+            !over(T[k], day)
+        )
+      ]
     ]) {
       const k = (l || []).filter(k => stateOn(T[k], day))
       if (!k.length) continue

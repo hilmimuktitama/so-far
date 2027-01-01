@@ -91,19 +91,30 @@ export function data(S, L, today) {
       t: s.text,
       yet: s.yet,
       was: s.was ?? [],
-      r: (s.because ?? []).map(r => ({
-        t: r.text,
-        more: r.more,
-        counts: r.counts,
-        limit: r.limit,
-        quotes: r.quotes ?? [],
-        makes: (r.makes ?? []).map(link),
-        ground: (r.groundwork ?? []).map(link),
-        problems: [...(r.breaks ?? []), ...(r.trouble ?? [])].map(k => ({
-          ...link(k),
-          risk: r.risk?.find(([x]) => x === k)?.[1]
-        }))
-      }))
+      r: (s.because ?? []).map(r => {
+        const shown = new Set([...(r.makes ?? []), ...(r.groundwork ?? []), ...(r.breaks ?? []), ...(r.trouble ?? [])]),
+          // What it waits on, when no other list names that ticket.
+          stuckTickets = uniq((r.stuck ?? []).map(([k]) => k)).filter(k => Object.hasOwn(T, k) && !shown.has(k)),
+          // A quote can come from any ticket. Its day and link come with it, and nothing more.
+          quoteTickets = uniq((r.quotes ?? []).map(([k]) => k))
+            .filter(k => Object.hasOwn(T, k) && !shown.has(k) && !stuckTickets.includes(k))
+            .map(k => ({ k, u: safeUrl(T[k].url), history: T[k].history }))
+        return {
+          t: r.text,
+          more: r.more,
+          counts: r.counts,
+          limit: r.limit,
+          quotes: r.quotes ?? [],
+          makes: (r.makes ?? []).map(link),
+          ground: (r.groundwork ?? []).map(link),
+          problems: [...(r.breaks ?? []), ...(r.trouble ?? [])].map(k => ({
+            ...link(k),
+            risk: r.risk?.find(([x]) => x === k)?.[1]
+          })),
+          stuckTickets: stuckTickets.map(link),
+          quoteTickets
+        }
+      })
     })),
     gone: S.gone ?? [],
     aside: Object.entries(groupBy(Object.entries(S.aside ?? {}), ([, why]) => why)).map(([why, l]) => ({

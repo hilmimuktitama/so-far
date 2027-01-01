@@ -254,12 +254,30 @@ export function parseCsv(text) {
     if (row.some(x => x.trim() !== '')) rows.push(row)
   }
   if (rows.length < 2) return []
-  const head = rows[0].map(h => h.trim())
-  return rows.slice(1).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? '').trim()])))
+  const head = rows[0].map(h => h.trim()),
+    times = new Map()
+  for (const h of head) times.set(h, (times.get(h) ?? 0) + 1)
+  // A header that repeats, like Jira's Comment, Labels or Fix Version/s, keeps every value, not only the last.
+  return rows.slice(1).map(r => {
+    const row = new Map()
+    head.forEach((h, i) => {
+      const v = (r[i] ?? '').trim()
+      if (times.get(h) === 1) row.set(h, v)
+      else row.set(h, [...(row.get(h) ?? []), v])
+    })
+    return Object.fromEntries(
+      [...row].map(([h, v]) => {
+        if (!Array.isArray(v)) return [h, v]
+        const l = v.filter(Boolean)
+        return [h, l.length ? l : '']
+      })
+    )
+  })
 }
 
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 }
-export function normalizeDay(v) {
+// dmy: the export writes 05/03/2026 for the fifth of March. Without it, a first number above 12 still means a day.
+export function normalizeDay(v, { dmy = false } = {}) {
   if (v == null || v === '') return null
   if (typeof v === 'number') {
     if (!Number.isFinite(v) || v < 1e8) return null
@@ -281,9 +299,9 @@ export function normalizeDay(v) {
     }
   let m
   if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:$|[\sT])/.exec(s))) return ok(m[1], m[2], m[3])
-  if ((m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s))) return ok(m[3], m[2], m[1])
-  if ((m = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(s)))
-    return +m[1] > 12 ? ok(m[3], m[2], m[1]) : ok(m[3], m[1], m[2])
+  if ((m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:$|[\sT,])/.exec(s))) return ok(m[3], m[2], m[1])
+  if ((m = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:$|[\sT,])/.exec(s)))
+    return +m[1] > 12 || (dmy && +m[2] <= 12) ? ok(m[3], m[2], m[1]) : ok(m[3], m[1], m[2])
   if ((m = /^(\d{1,2})[\s-]+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s,-]+(\d{4})(?:$|\s)/i.exec(s)))
     return ok(m[3], MONTHS[m[2].toLowerCase()], m[1])
   if (
@@ -381,6 +399,12 @@ function fieldReader(row, fields) {
   }
 }
 
+const CREATED = ['created', 'created_at', 'createdAt', 'date_created', 'opened_at'],
+  UPDATED = ['updated', 'updated_at', 'updatedAt', 'last_edited', 'date_updated', 'dateLastActivity'],
+  CLOSED = ['closed', 'completed'],
+  CLOSED_AT = ['closed_at', 'closedAt', 'completed_at', 'completedAt', 'resolved_at', 'date_closed'],
+  SHIPPED = ['shipped', 'released_at', 'release_date', 'releaseDate']
+
 export function fromRecords(input, map = {}, meta = null) {
   const cfg = map && typeof map === 'object' && !Array.isArray(map) ? map : {}
   const err = apiError(input)
@@ -402,117 +426,134 @@ export function fromRecords(input, map = {}, meta = null) {
   const unknownStatuses = new Set()
   // Tickets that say in their text that they are not out yet. Only a reader can see that, so the map can name them.
   const held = new Set(Array.isArray(cfg.unreleased) ? cfg.unreleased.map(String) : [])
-  const out = raw
-    .filter(r => r && typeof r === 'object' && Object.keys(r).length > 0 && !r.pull_request)
-    .map(r => {
+  const rows = raw.filter(r => r && typeof r === 'object' && Object.keys(r).length > 0 && !r.pull_request)
+  // One export writes every date the same way. A first number above 12 somewhere, and a second one above 12 nowhere,
+  // means day/month/year throughout, so that 05/03/2026 is March like 15/03/2026 beside it.
+  const slashed = rows
+    .flatMap(r => {
       const pick = fieldReader(r, fields)
-      const id = pick('key', [
-        'key',
-        'issue_key',
-        'ticket_id',
-        'identifier',
-        'iid',
-        'number',
-        'idShort',
-        'code',
-        'gid',
-        'id'
-      ])
-      const key = String(id && typeof id === 'object' ? (id.key ?? id.id ?? '') : (id ?? '')).trim()
-      const title = toPlain(pick('title', ['title', 'summary', 'name', 'task_name', 'subject', 'task']) ?? '').trim()
-      const desc = toPlain(
-        pick('text', ['text', 'description', 'body', 'notes', 'content', 'desc', 'task_content']) ?? ''
-      )
-      const rawComments = pick('comments', ['comments', 'comment'])
-      const comments = Array.isArray(rawComments)
-        ? rawComments.map(c => (typeof c === 'string' ? c : toPlain(c?.body ?? c?.text ?? ''))).filter(Boolean)
-        : typeof rawComments === 'string' && rawComments.trim()
-          ? [rawComments.trim()]
-          : []
-      const rawLabels = pick('labels', ['labels', 'tags'])
-      const labels = Array.isArray(rawLabels)
-        ? rawLabels.map(unwrap).filter(Boolean)
-        : typeof rawLabels === 'string' && rawLabels.trim()
-          ? rawLabels
-              .split(/[;,]/)
-              .map(x => x.trim())
-              .filter(Boolean)
-          : []
-      const listName = r.idList != null && Object.hasOwn(listsById, r.idList) ? listsById[r.idList] : undefined
-      const closed = pick('closed', ['closed', 'completed'])
-      const flag = String(closed ?? '')
-        .trim()
-        .toLowerCase()
-      const current = unwrap(pick('status', ['status', 'state', 'stage', 'column', 'list']) ?? listName).trim()
-      const closedAt =
-        normalizeDay(closed) ??
-        normalizeDay(
-          pick('closed', ['closed_at', 'closedAt', 'completed_at', 'completedAt', 'resolved_at', 'date_closed'])
-        )
-      const statusRaw =
-        current || (/^(true|yes|1)$/.test(flag) || (!/^(false|no|0)$/.test(flag) && closedAt) ? 'done' : 'todo')
-      const resRaw = unwrap(pick('resolution', ['resolution', 'state_reason', 'outcome']) ?? '').trim()
-      let { state: now, matched } = classifyState(statusRaw, words, resRaw)
-      if (!matched && statusRaw) unknownStatuses.add(statusRaw)
-      if (listName && r.closed === true && !['done', 'dropped'].includes(now)) now = 'dropped'
-      if (
-        now === 'done' &&
-        labels.some(l => {
-          const s = stripScope(l)
-          return resRaw.toLowerCase() === 'completed' ? HARD_DROPPED.test(s) : NON_FIX_LABEL_RE.test(s)
-        })
-      )
-        now = 'dropped'
-      if (now === 'todo' && labels.length) {
-        const stages = labels.map(l => classifyState(stripScope(l), words).state)
-        if (stages.includes('review')) now = 'review'
-        else if (stages.includes('doing')) now = 'doing'
-      }
-      const created = normalizeDay(pick('created', ['created', 'created_at', 'createdAt', 'date_created', 'opened_at']))
-      const updated = normalizeDay(
-        pick('updated', ['updated', 'updated_at', 'updatedAt', 'last_edited', 'date_updated', 'dateLastActivity'])
-      )
-      const startDay = created ?? updated ?? closedAt ?? today
-      let history
-      if (
-        Array.isArray(r.history) &&
-        r.history.length &&
-        r.history.every(e => Array.isArray(e) && normalizeDay(e[0]) && STATES.includes(e[1]))
-      ) {
-        history = r.history
-          .map(([d, st]) => [normalizeDay(d), st])
-          .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
-        if (!current && !flag) now = history.at(-1)[1]
-      } else {
-        const changed = (now === 'done' || now === 'dropped' ? closedAt : null) ?? updated
-        history = [[startDay, changed && changed > startDay ? 'todo' : now]]
-      }
-      const url = safeUrl(
-        String(pick('url', ['url', 'html_url', 'web_url', 'link', 'shortUrl']) ?? '').trim() ||
-          (key && cfg.urlPrefix ? `${cfg.urlPrefix}${key}` : '')
-      )
-      const parent = unwrap(pick('parent', ['parent', 'parent_id', 'parent_key', 'epic', 'epic_key']) ?? '').trim()
-      const pending =
-        held.has(key) ||
-        String(pick('unreleased', ['unreleased']))
-          .trim()
-          .toLowerCase() === 'true' ||
-        PENDING_RELEASE_RE.test(statusRaw)
-      const shipped = normalizeDay(pick('shipped', ['shipped', 'released_at', 'release_date', 'releaseDate']))
-      const unreleased = pending || (!shipped && ['open', 'active'].includes(r.milestone?.state))
-      const dates = ticketDates(history, now, { closed: closedAt, updated, shipped, unreleased, collected: today })
-      return {
-        key,
-        url,
-        title,
-        text: [desc, ...comments].filter(Boolean).join('\n\n'),
-        status: resRaw ? `${statusRaw}, ${resRaw}` : statusRaw,
-        assigned: isAssigned(pick('assigned', ['assigned', 'assignee', 'assignees', 'owner', 'idMembers'])),
-        ...(labels.length && { labels }),
-        ...dates,
-        ...(parent && { parent })
-      }
+      return [
+        pick('created', CREATED),
+        pick('updated', UPDATED),
+        pick('closed', CLOSED),
+        pick('closed', CLOSED_AT),
+        pick('shipped', SHIPPED),
+        ...(Array.isArray(r.history) ? r.history.map(e => (Array.isArray(e) ? e[0] : undefined)) : [])
+      ].flat()
     })
+    .map(v => (typeof v === 'string' ? /^\s*(\d{1,2})[/-](\d{1,2})[/-]\d{4}(?:$|[\sT,])/.exec(v) : null))
+    .filter(Boolean)
+  const dmy = slashed.some(m => +m[1] > 12) && !slashed.some(m => +m[2] > 12)
+  // A repeated CSV column gives a list of strings. One value is read from its first, a day from its earliest.
+  const strings = v => Array.isArray(v) && v.every(x => typeof x === 'string'),
+    one = v => (strings(v) ? v.find(Boolean) : v),
+    dayOf = v =>
+      strings(v)
+        ? (v
+            .map(x => normalizeDay(x, { dmy }))
+            .filter(Boolean)
+            .sort()[0] ?? null)
+        : normalizeDay(v, { dmy })
+  const out = rows.map(r => {
+    const pick = fieldReader(r, fields)
+    const id = one(
+      pick('key', ['key', 'issue_key', 'ticket_id', 'identifier', 'iid', 'number', 'idShort', 'code', 'gid', 'id'])
+    )
+    const key = String(id && typeof id === 'object' ? (id.key ?? id.id ?? '') : (id ?? '')).trim()
+    const title = toPlain(one(pick('title', ['title', 'summary', 'name', 'task_name', 'subject', 'task'])) ?? '').trim()
+    const rawText = pick('text', ['text', 'description', 'body', 'notes', 'content', 'desc', 'task_content'])
+    const desc = Array.isArray(rawText)
+      ? rawText
+          .map(toPlain)
+          .map(x => x.trim())
+          .filter(Boolean)
+          .join('\n\n')
+      : toPlain(rawText ?? '')
+    const rawComments = pick('comments', ['comments', 'comment'])
+    const comments = Array.isArray(rawComments)
+      ? rawComments.map(c => (typeof c === 'string' ? c : toPlain(c?.body ?? c?.text ?? ''))).filter(Boolean)
+      : typeof rawComments === 'string' && rawComments.trim()
+        ? [rawComments.trim()]
+        : []
+    const rawLabels = pick('labels', ['labels', 'tags'])
+    const labels = Array.isArray(rawLabels)
+      ? rawLabels
+          .flatMap(v => (typeof v === 'string' ? v.split(/[;,]/) : [unwrap(v)]))
+          .map(x => x.trim())
+          .filter(Boolean)
+      : typeof rawLabels === 'string' && rawLabels.trim()
+        ? rawLabels
+            .split(/[;,]/)
+            .map(x => x.trim())
+            .filter(Boolean)
+        : []
+    const listName = r.idList != null && Object.hasOwn(listsById, r.idList) ? listsById[r.idList] : undefined
+    const closed = one(pick('closed', CLOSED))
+    const flag = String(closed ?? '')
+      .trim()
+      .toLowerCase()
+    const current = unwrap(one(pick('status', ['status', 'state', 'stage', 'column', 'list'])) ?? listName).trim()
+    const closedAt = dayOf(closed) ?? dayOf(pick('closed', CLOSED_AT))
+    const statusRaw =
+      current || (/^(true|yes|1)$/.test(flag) || (!/^(false|no|0)$/.test(flag) && closedAt) ? 'done' : 'todo')
+    const resRaw = unwrap(one(pick('resolution', ['resolution', 'state_reason', 'outcome'])) ?? '').trim()
+    let { state: now, matched } = classifyState(statusRaw, words, resRaw)
+    if (!matched && statusRaw) unknownStatuses.add(statusRaw)
+    if (listName && r.closed === true && !['done', 'dropped'].includes(now)) now = 'dropped'
+    if (
+      now === 'done' &&
+      labels.some(l => {
+        const s = stripScope(l)
+        return resRaw.toLowerCase() === 'completed' ? HARD_DROPPED.test(s) : NON_FIX_LABEL_RE.test(s)
+      })
+    )
+      now = 'dropped'
+    if (now === 'todo' && labels.length) {
+      const stages = labels.map(l => classifyState(stripScope(l), words).state)
+      if (stages.includes('review')) now = 'review'
+      else if (stages.includes('doing')) now = 'doing'
+    }
+    const created = dayOf(pick('created', CREATED))
+    const updated = dayOf(pick('updated', UPDATED))
+    const startDay = created ?? updated ?? closedAt ?? today
+    let history
+    if (
+      Array.isArray(r.history) &&
+      r.history.length &&
+      r.history.every(e => Array.isArray(e) && dayOf(e[0]) && STATES.includes(e[1]))
+    ) {
+      history = r.history.map(([d, st]) => [dayOf(d), st]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+      if (!current && !flag) now = history.at(-1)[1]
+    } else {
+      const changed = (now === 'done' || now === 'dropped' ? closedAt : null) ?? updated
+      history = [[startDay, changed && changed > startDay ? 'todo' : now]]
+    }
+    const url = safeUrl(
+      String(one(pick('url', ['url', 'html_url', 'web_url', 'link', 'shortUrl'])) ?? '').trim() ||
+        (key && cfg.urlPrefix ? `${cfg.urlPrefix}${key}` : '')
+    )
+    const parent = unwrap(one(pick('parent', ['parent', 'parent_id', 'parent_key', 'epic', 'epic_key'])) ?? '').trim()
+    const pending =
+      held.has(key) ||
+      String(one(pick('unreleased', ['unreleased'])))
+        .trim()
+        .toLowerCase() === 'true' ||
+      PENDING_RELEASE_RE.test(statusRaw)
+    const shipped = dayOf(pick('shipped', SHIPPED))
+    const unreleased = pending || (!shipped && ['open', 'active'].includes(r.milestone?.state))
+    const dates = ticketDates(history, now, { closed: closedAt, updated, shipped, unreleased, collected: today })
+    return {
+      key,
+      url,
+      title,
+      text: [desc, ...comments].filter(Boolean).join('\n\n'),
+      status: resRaw ? `${statusRaw}, ${resRaw}` : statusRaw,
+      assigned: isAssigned(pick('assigned', ['assigned', 'assignee', 'assignees', 'owner', 'idMembers'])),
+      ...(labels.length && { labels }),
+      ...dates,
+      ...(parent && { parent })
+    }
+  })
   const missing = [...held].filter(k => !out.some(t => t.key === k))
   if (missing.length)
     throw new Error(`map "unreleased" names tickets that are not in the export: ${missing.join(', ')}.`)

@@ -124,6 +124,9 @@ export function formatBrief(b) {
   const partial = (b.sentences ?? [])
     .filter(s => s.level < 4)
     .flatMap(s => (s.reasons ?? []).filter(r => r.level === 4))
+  // Built, and every built part has a day it is planned to come out on.
+  const builtReasons = (b.sentences ?? []).filter(s => !s.scene).flatMap(s => (s.reasons ?? []).filter(r => r.level === 3))
+  const allPlanned = builtReasons.length > 0 && builtReasons.every(r => r.out)
   const keyLine =
     partial.length && !b.usable
       ? 'Some parts are available. The full promise is still open.'
@@ -132,7 +135,9 @@ export function formatBrief(b) {
         : b.usable
           ? `Bold shows what’s available.${partial.length ? ' Some other parts are available too.' : ''}`
           : built
-            ? 'Some features are built. Release is unconfirmed.'
+            ? allPlanned
+              ? 'Some features are built, but none are out yet.'
+              : 'Some features are built. Release is unconfirmed.'
             : 'No features are available yet.'
   const date = b.day ? `As of ${sayDay(b.day)}. ` : ''
   const lines = ['AI can make mistakes.', '', b.paragraph, '', `*${date}${keyLine}*`]
@@ -142,7 +147,8 @@ export function formatBrief(b) {
     const text = items.join('; ')
     lines.push(`${label} — ${text}${/[.!?…]$/.test(text) ? '' : '.'}`)
   }
-  if (stopped.length || risk.length || gaps.length) lines.push('')
+  // One blank line before the notes, whichever of them there are.
+  const notesFrom = lines.length
   const attention = (label, items, added = []) => {
     note(
       label,
@@ -160,15 +166,13 @@ export function formatBrief(b) {
         .flatMap(s => s.reasons ?? [])
         .filter(r => r.level < 4 && !r.stuck?.length && !r.broke?.length && !r.gap)
     note('Available now', unique(partial))
+    const planned = r => ({ text: `${r.text} (planned for ${sayDay(r.out)})` })
     if (b.usable || partial.length) {
-      note(
-        'Built, not out yet',
-        unique(
-          quiet.filter(r => r.level === 3).map(r => (r.out ? { text: `${r.text} (planned for ${sayDay(r.out)})` } : r))
-        )
-      )
+      note('Built, not out yet', unique(quiet.filter(r => r.level === 3).map(r => (r.out ? planned(r) : r))))
       note('Not available yet', unique(quiet.filter(r => r.level < 3)))
-    }
+    } else
+      // Nothing is out yet, but a known day to come out is news. Built work with no day is said by the line above.
+      note('Built, not out yet', unique(quiet.filter(r => r.level === 3 && r.out).map(planned)))
   }
   // A promise the design still makes must not vanish without a word. After a refresh, only a new one is news.
   const bare = x => x.trim().replace(/[.!…]+$/, '')
@@ -176,6 +180,7 @@ export function formatBrief(b) {
     'Given up',
     (b.changes?.newGone ?? b.gone ?? []).map(g => `${bare(g.text)} (${bare(g.why)})`)
   )
+  if (lines.length > notesFrom) lines.splice(notesFrom, 0, '')
   if (b.changes) {
     const c = b.changes
     lines.push('')

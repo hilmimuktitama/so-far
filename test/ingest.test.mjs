@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkTickets, fromRecords, normalizeDay, normalizeState, parseCsv } from '../skills/so-far/scripts/lens.mjs'
+import { checkTickets, classifyState, fromRecords, normalizeDay, normalizeState, parseCsv } from '../skills/so-far/scripts/lens.mjs'
 
 const root = join(import.meta.dirname, '..')
 const lensCli = join(root, 'skills/so-far/scripts/lens.mjs')
@@ -544,4 +544,36 @@ test('a map can hold back finished tickets whose text says they are not out', ()
   assert.equal(fromRecords(rows, {})[0].unreleased, undefined)
   assert.equal(fromRecords(rows, { unreleased: ['A'] })[0].unreleased, true)
   assert.throws(() => fromRecords(rows, { unreleased: ['B'] }), /not in the export: B/)
+})
+
+test('P0: classifyState maps not-planned, open progress and review variants', () => {
+  for (const raw of ['Not Planned', 'Closed - Not Planned', 'Closed, not planned', 'Done (not planned)'])
+    assert.equal(classifyState(raw).state, 'dropped', raw)
+  for (const raw of ['Open - In Progress', 'Open - Blocked']) assert.equal(classifyState(raw).state, 'doing', raw)
+  for (const raw of ['Open for Review', 'New Review']) assert.equal(classifyState(raw).state, 'review', raw)
+})
+
+test('P0: duplicate CSV headers keep every non-empty comment and label', () => {
+  const rows = parseCsv(
+    'Key,Summary,Status,Comment,Comment,Labels,Labels\n' +
+      'K-1,First,Done,one,,red,\n' +
+      'K-2,Second,Done,,two,,blue\n' +
+      'K-3,Third,Done,three,four,"bug, wontfix",blue\n'
+  )
+  const tickets = fromRecords(rows)
+  assert.equal(tickets[0].text, 'one')
+  assert.deepEqual(tickets[0].labels, ['red'])
+  assert.equal(tickets[1].text, 'two')
+  assert.deepEqual(tickets[1].labels, ['blue'])
+  assert.equal(tickets[2].text, 'three\n\nfour')
+  assert.deepEqual(tickets[2].labels, ['bug', 'wontfix', 'blue'])
+  assert.equal(tickets[2].history.at(-1)[1], 'dropped')
+})
+
+test('P0: day-first timestamps and European CSV exports infer DMY across the file', () => {
+  assert.equal(normalizeDay('15/02/2026 14:30:00'), '2026-02-15')
+  const csv = 'Key,Title,Status,Created\nE-1,First,Done,15/03/2026\nE-2,Second,Done,05/03/2026\n'
+  const tickets = fromRecords(parseCsv(csv))
+  assert.deepEqual(tickets[0].history, [['2026-03-15', 'done']])
+  assert.deepEqual(tickets[1].history, [['2026-03-05', 'done']])
 })

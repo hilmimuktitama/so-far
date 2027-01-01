@@ -102,7 +102,10 @@ export function checkReason(r, { T, hasT, use, out }) {
   const at = `"${r.text}"`
   for (const k of Object.keys(r))
     if (!REASON_KEYS.includes(k)) out.push(`${at}: "${k}" is not something the agent may decide.`)
-  if (r.more !== undefined && (typeof r.more !== 'string' || r.more.split(/\s+/).length > 30))
+  if (
+    r.more !== undefined &&
+    (typeof r.more !== 'string' || !r.more.trim() || r.more.trim().split(/\s+/).length > 30)
+  )
     out.push(`${at}: "more" is one sentence of at most 30 words.`)
   if (typeof r.counts !== 'string' || !r.counts.trim()) out.push(`${at}: say what counts as progress.`)
   for (const field of ['makes', 'groundwork', 'breaks', 'trouble', 'stuck', 'risk', 'quotes'])
@@ -226,12 +229,30 @@ export function check(story, list, before, headings = []) {
     .filter(Boolean).length
   if (story.sentences.length > 7 || words > 100)
     out.push(`One paragraph is at most 7 sentences and 100 words. This has ${story.sentences.length} and ${words}.`)
+  // Until a promise holds, the page reads its "yet". That paragraph must stay short too.
+  const yetWords = story.sentences
+    .map(s => (typeof s?.yet === 'string' ? s.yet : typeof s?.text === 'string' ? s.text : ''))
+    .join(' ')
+    .split(/\s+/)
+    .filter(Boolean).length
+  if (yetWords > 120)
+    out.push(`Read with every "yet", the paragraph is at most 120 words. This has ${yetWords}. Shorten the "yet" wording.`)
   if (story.sentences.filter(s => s?.scene).length > 2) out.push('At most 2 sentences may only set the scene.')
   if (story.sentences.every(s => s?.scene)) out.push('The story promises nothing.')
   checkEarlier(story, gone, before, out)
   if (story.release !== undefined && !Array.isArray(story.release)) out.push('"release" must be a list of ticket keys.')
   else story.release?.forEach(k => use(k, 'release'))
   if (story.closes) use(story.closes, 'closes')
+  // A promise names its reason by text, so two different reasons with the same text cannot be told apart.
+  // The same reason repeated under two sentences says one thing, and stays allowed.
+  const reasonTexts = new Map()
+  for (const r of story.sentences.flatMap(s => (Array.isArray(s?.because) ? s.because : [])))
+    if (r && typeof r === 'object' && typeof r.text === 'string') {
+      const same = JSON.stringify(r)
+      if (reasonTexts.has(r.text) && reasonTexts.get(r.text) !== same)
+        out.push(`"${r.text}": two different reasons have this text. Each reason needs its own.`)
+      else reasonTexts.set(r.text, same)
+    }
   for (const s of story.sentences) {
     if (!s || typeof s !== 'object') {
       out.push('Each sentence must be an object.')
@@ -337,11 +358,17 @@ export function questions(story, list, day, headings = []) {
     out.push(
       `Closed with no release, so the page takes the problem as over and gives the bold back. Is the fix really out? If the ticket says it is not, import again with its key in "unreleased" in map.json.\n    ${some(merged)}`
     )
-  for (const r of reasons)
+  for (const r of reasons) {
+    const gone = (r.makes ?? []).filter(k => Object.hasOwn(T, k) && stateOn(T[k], day) === 'dropped')
     if (progress(r, T, story.release ?? [], day).word === 'dropped')
       out.push(
         `"${r.text}" only points to dropped tickets, so it can never become bold. Was the promise given up, or moved to another ticket?`
       )
+    else if (gone.length)
+      out.push(
+        `"${r.text}" points to dropped tickets, so it cannot count as built while they stay in "makes": ${gone.map(name).join('; ')}. Was that part given up, or moved to another ticket?`
+      )
+  }
   for (const r of reasons)
     for (const k of r.breaks ?? [])
       if (Object.hasOwn(T, k) && !over(T[k], day))

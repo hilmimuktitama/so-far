@@ -176,3 +176,66 @@ test('the reply names a promise that was given up, and the day a built one is pl
   const later = formatBrief(brief(story, list, '2026-02-02', { story, list, day: '2026-02-01' }))
   assert.ok(!later.includes('Given up') && later.includes('No change in availability'))
 })
+
+
+test('P0: stuck-only and quote-only tickets carry metadata for the page and full story', () => {
+  const L = [
+    {
+      key: 'S-1',
+      title: 'Build feature',
+      text: '',
+      url: 'https://ex/S-1',
+      shipped: '2026-01-10',
+      history: [
+        ['2026-01-01', 'todo'],
+        ['2026-01-05', 'done']
+      ]
+    },
+    {
+      key: 'ST-1',
+      title: 'Waiting on design',
+      text: 'design question',
+      url: 'https://ex/ST-1',
+      history: [['2026-01-12', 'todo']]
+    },
+    {
+      key: 'Q-1',
+      title: 'Quote ticket',
+      text: 'the exact words',
+      url: 'https://ex/Q-1',
+      history: [['2026-01-12', 'todo']]
+    }
+  ]
+  const S = {
+    title: 'Feature',
+    promises: [['Users can use it', 'it works', 'S-1']],
+    sentences: [
+      {
+        text: 'Users can use it.',
+        because: [
+          {
+            text: 'it works',
+            counts: 'They use it.',
+            makes: ['S-1'],
+            stuck: [['ST-1', 'design sign-off']],
+            quotes: [['Q-1', 'the exact words']]
+          }
+        ]
+      }
+    ]
+  }
+  const d = data(S, L, '2026-01-15'),
+    r = d.s[0].r[0]
+  const st = r.stuckTickets.find(x => x.k === 'ST-1'),
+    q = r.quoteTickets.find(x => x.k === 'Q-1')
+  assert.ok(st, 'stuck-only ticket metadata is present')
+  assert.equal(st.u, 'https://ex/ST-1')
+  assert.deepEqual(st.history, [['2026-01-12', 'todo']])
+  assert.ok(q, 'quote-only ticket metadata is present')
+  assert.equal(q.u, 'https://ex/Q-1')
+  assert.deepEqual(q.history, [['2026-01-12', 'todo']])
+
+  const html = fullPage(S, L, '2026-01-15')
+  assert.ok(html.includes('ST-1'))
+  assert.ok(html.includes('Waiting on design'))
+})

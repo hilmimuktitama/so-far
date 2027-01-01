@@ -311,10 +311,16 @@ export const PAGE = () => {
       'Known problems',
       sort(r.problems).filter(x => !over(x, day))
     )
+    few(
+      'Waiting on',
+      sort(r.stuckTickets ?? []).filter(x => !over(x, day))
+    )
     few('What makes it true', sort(r.makes))
     few('What prepared the way', sort(r.ground))
     for (const [k, q] of r.quotes) {
-      const x = [...r.makes, ...r.ground, ...r.problems].find(x => x.k === k)
+      const x = [...r.makes, ...r.ground, ...r.problems, ...(r.stuckTickets ?? []), ...(r.quoteTickets ?? [])].find(
+        x => x.k === k
+      )
       if (!x || stateOn(x, day)) {
         const p = el('p', 'aside', `“${q}” `)
         if (x && /^https?:\/\//i.test(x.u ?? '')) {
@@ -704,7 +710,8 @@ export const PAGE = () => {
               risks: r.risk,
               makes: tickets(w.makes),
               groundwork: tickets(w.ground),
-              problems: tickets(w.problems)
+              problems: tickets(w.problems),
+              waiting: tickets(w.stuckTickets ?? [])
             }
           })
         }

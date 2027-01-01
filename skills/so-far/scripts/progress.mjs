@@ -19,17 +19,38 @@ export function progress(r, tickets, release, day) {
     ground = known(r.groundwork).filter(k => st(k) !== 'dropped')
   const moved = k => st(k) !== 'todo',
     done = k => st(k) === 'done'
+  // The day a ticket last became done, on or before this day.
+  const doneOn = k => {
+    let at = '',
+      was = null
+    for (const [d, to] of tickets[k].history) {
+      if (d > day) break
+      if (to === 'done' && was !== 'done') at = d
+      was = to
+    }
+    return at
+  }
+  // A ticket that does not exist yet, or was given up, leaves part of the promise unbuilt.
+  const whole = makes.length === (r.makes || []).length
   let level = ground.some(moved) ? 1 : 0
   if (makes.some(moved)) level = 2
   // Something the agent found missing keeps a sentence from ever counting as built.
-  if (makes.length && makes.every(done) && !r.missing) level = 3
+  if (makes.length && makes.every(done) && !r.missing) level = whole ? 3 : 2
   // A designated launch can supply a missing date, but never override a known release constraint.
-  if (
-    level === 3 &&
-    makes.every(k => over(tickets[k], day) && (release.length || tickets[k].shipped)) &&
-    release.every(k => done(k) && over(tickets[k], day))
-  )
-    level = 4
+  // Work finished after the launch did not go out with it.
+  if (level === 3 && release.every(k => done(k) && over(tickets[k], day))) {
+    let launch = ''
+    for (const k of release) {
+      const d = tickets[k].shipped || doneOn(k)
+      if (d > launch) launch = d
+    }
+    if (
+      makes.every(
+        k => over(tickets[k], day) && (tickets[k].shipped || (release.length && doneOn(k) && doneOn(k) <= launch))
+      )
+    )
+      level = 4
+  }
   // A problem that stops the promise from holding takes the bold away. Any other problem is only shown.
   const open = l => known(l).filter(k => !over(tickets[k], day)).length,
     broken = open(r.breaks)

@@ -181,3 +181,141 @@ test('a release is remembered after it broke, a month is enough, and what cannot
   )
   assert.match(formatAudit(a), /“soon” \(Refunds\)\. A ticket says: “nobody can pay”\.\n/)
 })
+
+test('P0: usable with an on date cannot hold without a ticket date, including release-based projects', () => {
+  const done = { history: [['2026-01-01', 'todo'], ['2026-01-05', 'done']] },
+    list = [ticket('A', null, done), ticket('R', '2026-01-10')],
+    file = {
+      release: ['R'],
+      claims: [{ quote: 'It is out', says: 'usable', text: 'it', makes: ['A'], on: '1999-01-01' }]
+    }
+  const got = audit(file, list, 'It is out', '2026-02-01').claims[0]
+  assert.notEqual(got.is, 'holds')
+  assert.equal(got.is, 'wrong')
+  const noDate = audit(
+    { claims: [{ quote: 'It is out', says: 'usable', text: 'it', makes: ['A'], on: '1999-01-01' }] },
+    [ticket('A', null, done)],
+    'It is out',
+    '2026-02-01'
+  ).claims[0]
+  assert.notEqual(noDate.is, 'holds')
+})
+
+test('P0: released holds for a release-based project and for work shipped in January then reopened', () => {
+  const done = { history: [['2026-01-01', 'todo'], ['2026-01-05', 'done']] },
+    releaseProject = [ticket('A', null, done), ticket('R', '2026-01-10')],
+    relClaim = audit(
+      {
+        release: ['R'],
+        claims: [{ quote: 'It came out', says: 'released', text: 'it', makes: ['A'], on: '2026-01' }]
+      },
+      releaseProject,
+      'It came out',
+      '2026-02-01'
+    ).claims[0]
+  assert.equal(relClaim.is, 'holds')
+
+  const reopenedTicket = ticket('A', '2026-01-10', {
+    history: [
+      ['2026-01-01', 'todo'],
+      ['2026-01-10', 'done'],
+      ['2026-02-01', 'doing']
+    ]
+  })
+  const reopenedClaim = one(
+    'It came out',
+    { says: 'released', on: '2026-01', makes: ['A'] },
+    [reopenedTicket]
+  )
+  assert.equal(reopenedClaim.is, 'holds')
+})
+
+test('P0: a problem stopping in-progress work is not described as built', () => {
+  const doing = key =>
+    ticket(key, null, {
+      text: key === 'B' ? 'stuck on payment' : '',
+      history: [
+        ['2026-01-01', 'todo'],
+        ['2026-01-05', 'doing']
+      ]
+    })
+  const got = one(
+    'It is out',
+    { says: 'usable', makes: ['A'], breaks: ['B'], quotes: [['B', 'stuck on payment']] },
+    [doing('A'), doing('B')]
+  )
+  assert.doesNotMatch(got.fact, /It was built/)
+  assert.match(got.fact, /being worked on/i)
+})
+
+test('P0: count rejects duplicate of entries and detail claims cannot shadow real feature claims', () => {
+  const list = [ticket('A', '2026-01-10'), ticket('B', '2026-01-10', { text: 'nobody can pay' })],
+    text = 'Soon this. People pay. One works.',
+    file = {
+      claims: [
+        { quote: 'Soon this', says: 'detail', text: 'a', against: [['B', 'nobody can pay']] },
+        { quote: 'People pay', says: 'usable', text: 'a', makes: ['A'] },
+        { quote: 'One works', says: 'count', counts: 'usable', number: 1, of: ['a'] }
+      ]
+    }
+  const errors = checkClaims(
+    {
+      claims: [
+        { quote: 'Soon this', says: 'detail', text: 'a', against: [['B', 'nobody can pay']] },
+        { quote: 'People pay', says: 'usable', text: 'a', makes: ['A'] },
+        { quote: 'One works', says: 'count', counts: 'usable', number: 1, of: ['a', 'a'] }
+      ]
+    },
+    list,
+    text
+  )
+  assert.ok(errors.some(x => /"of" names "a" more than once/.test(x)))
+  const detailOnlyErrors = checkClaims(
+    {
+      claims: [
+        { quote: 'Soon this', says: 'detail', text: 'only-detail', against: [['B', 'nobody can pay']] },
+        { quote: 'One works', says: 'count', counts: 'usable', number: 1, of: ['only-detail'] }
+      ]
+    },
+    list,
+    'Soon this. One works.'
+  )
+  assert.ok(detailOnlyErrors.some(x => /which is no claim's "text"/.test(x)))
+  const result = audit(file, list, text, '2026-02-01')
+  assert.equal(result.claims[2].is, 'holds')
+})
+
+test('P0: release gate dates usable claims even when makes has an earlier shipped date', () => {
+  const list = [
+      ticket('A', '2026-01-05', { history: [['2026-01-01', 'done']] }),
+      ticket('R', null, { history: [['2026-01-01', 'todo'], ['2026-01-10', 'done']] })
+    ],
+    got = audit(
+      {
+        release: ['R'],
+        claims: [
+          { quote: 'Out on 10 Jan', says: 'usable', on: '2026-01-10', text: 'a', makes: ['A'] },
+          { quote: 'Out on 5 Jan', says: 'usable', on: '2026-01-05', text: 'b', makes: ['A'] }
+        ]
+      },
+      list,
+      'Out on 10 Jan. Out on 5 Jan.',
+      '2026-02-01'
+    )
+  assert.equal(got.claims[0].is, 'holds')
+  assert.equal(got.claims[1].is, 'wrong')
+})
+
+test('P0: updatePage handles an invalid day and keeps valid inline script syntax', () => {
+  const list = [ticket('A', '2026-01-10')],
+    a = audit(
+      { claims: [{ quote: 'People pay', says: 'usable', text: 'a', makes: ['A'] }] },
+      list,
+      'People pay',
+      'not-a-day'
+    )
+  a.day = '2026-02-31'
+  const html = updatePage(a)
+  assert.ok(!html.includes('Invalid Date'))
+  for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) assert.doesNotThrow(() => new Script(m[1]))
+})

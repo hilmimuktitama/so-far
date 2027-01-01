@@ -2,6 +2,7 @@
 import { headline } from './claims.mjs'
 import { STYLE } from './paragraph-style.mjs'
 import { plainTaste, tasteStyle } from './taste.mjs'
+import { isValidIsoDay } from './tickets.mjs'
 import { escHtml } from './util.mjs'
 import { POLICY } from './wild.mjs'
 
@@ -94,14 +95,16 @@ const PAGE = () => {
     const box = el('div', 'para'),
       here = D.claims.filter(c => c.at[0] === n).sort((a, b) => a.at[1] - b.at[1])
     let at = 0
-    for (const c of here) {
-      const e = button(p.slice(c.at[1], c.at[2]), c, 'claim ' + c.is),
-        mark = p.slice(c.at[2]).match(/^[.,;:!?…)\]"'”’]*/)[0],
+    here.forEach((c, i) => {
+      // Punctuation after a claim stays with it, but never reaches into the next claim.
+      const next = here[i + 1],
+        e = button(p.slice(c.at[1], c.at[2]), c, 'claim ' + c.is),
+        mark = p.slice(c.at[2], next ? Math.max(c.at[2], next.at[1]) : undefined).match(/^[.,;:!?…)\]"'”’]*/)[0],
         tail = el('span', 'plain', mark)
       box.append(el('span', 'plain', p.slice(at, c.at[1])), e, tail)
       tails.set(e, tail)
       at = c.at[2] + mark.length
-    }
+    })
     box.append(el('span', 'plain', p.slice(at)))
     $('p').append(box)
   })
@@ -138,12 +141,14 @@ const MORE = `
 `
 
 export function updatePage(a, title = 'A checked update') {
-  const d = new Date(a.day + 'T00:00Z').toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'UTC'
-    }),
+  const d = isValidIsoDay(a.day)
+      ? new Date(a.day + 'T00:00Z').toLocaleDateString('en-GB', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'UTC'
+        })
+      : '',
     key = [
       a.holds && '<span>Dark words match the tickets.</span>',
       a.wrong && '<span><span class="stop">Red</span> does not.</span>',
@@ -162,7 +167,7 @@ export function updatePage(a, title = 'A checked update') {
 </head>
 <body><main id="read">
 <p id="note">AI can make mistakes.</p>
-<p id="head"><b>${escHtml(headline(a))}</b> As of ${d}.</p>
+<p id="head"><b>${escHtml(headline(a))}</b>${d ? ` As of ${d}.` : ''}</p>
 <div id="p"></div>
 <div id="silent"></div>
 <div id="foot"><p id="key">${key.join(' ')}</p></div>
